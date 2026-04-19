@@ -1,0 +1,371 @@
+---
+title: "Simulation template - simulation name goes here"
+author: "Authors names go here"
+date: today
+format:
+  html:
+    toc: true
+    toc_float: true
+    code-fold: false
+    code-overflow: wrap
+    code-tools: true
+    warning: false
+    df-print: kable
+    theme:
+      light: cosmo
+      dark: darkly
+    highlight-style:
+      light: breeze
+      dark: dracula
+    include-in-header:
+      text: |
+        <style>
+          .kable-table table { width: 70%; margin: 0 auto; }
+          .quarto-color-scheme-toggle::after { content: " Dark mode"; font-family: sans-serif; font-size: 0.85em; }
+        </style>
+---
+
+# Dependencies
+
+```{r, include=FALSE}
+
+knitr::opts_chunk$set(message = FALSE,
+                      warning = FALSE)
+
+```
+
+```{r}
+
+library(tidyr)
+library(dplyr)
+library(readr)
+library(forcats)
+library(tibble)
+library(purrr)
+library(furrr)
+library(MASS)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+library(janitor)
+library(ggtext)
+library(patchwork)
+library(wesanderson)
+library(effsize)
+library(scales)
+
+options(scipen=999)
+
+# # Add 'recursive = TRUE' to create the whole path at once
+# dir.create("../communications/plots", recursive = TRUE, showWarnings = FALSE)
+# dir.create("../data")
+# dir.create("../communications/plots")
+
+```
+
+# Common functions and global variables
+
+```{r}
+
+n_iterations <- 100L # for testing; 1000L
+
+# define data generating function ----
+generate_data <- function(n_per_condition,
+                          mean_control,
+                          mean_intervention,
+                          sd_control,
+                          sd_intervention) {
+  
+  data_control <- 
+    tibble(condition = "control",
+           score = rnorm(n = n_per_condition, mean = mean_control, sd = sd_control))
+  
+  data_intervention <- 
+    tibble(condition = "intervention",
+           score = rnorm(n = n_per_condition, mean = mean_intervention, sd = sd_intervention))
+  
+  data <- bind_rows(data_control,
+                    data_intervention) 
+  
+  return(data)
+}
+
+# define data analysis function ----
+# slow, because t.test is slow. 
+analyse_data <- function(data) {
+  # 1. p-value
+  res_t_test <- t.test(formula = score ~ condition,
+                       data = data,
+                       var.equal = TRUE,
+                       alternative = "two.sided")
+  
+   # 2. Estimation (Cohen's d)
+  #  relevel, so positive d values mean intervention > control 
+  data_for_d <- data |> 
+    mutate(condition = fct_relevel(condition, "intervention", "control"))
+  
+  res_d <- effsize::cohen.d(score ~ condition, data = data_for_d)$estimate
+  
+  res <- tibble(p = res_t_test$p.value,
+                observed_d = res_d)
+  
+  return(res)
+}
+
+summarise_across_iterations <- function(data){
+  data |>
+    group_by(n_per_condition) |>
+    summarize(
+      n_sim = n(), # Required for the MCSE denominator
+      # Performance Estimates (main results)
+      proportion_never_sig = mean(tampers_needed == floor(0.5 * n_per_condition * 2)),
+      min = min(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)]),
+      max = max(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)]),
+      mean = mean(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)]),
+      sd = sd(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)]),
+      median = median(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)]),
+      mad = mad(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)]),
+      lower = quantile(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)], probs = 0.25),
+      upper = quantile(tampers_needed[tampers_needed < floor(0.5 * n_per_condition * 2)], probs = 0.75),
+      # for MCSEs 
+      sd_tampers = sd(tampers_needed[tampers_needed < n_per_condition]),
+      median_tampers = median(tampers_needed[tampers_needed < n_per_condition]),
+      lower = quantile(tampers_needed[tampers_needed < n_per_condition], probs = 0.25),
+      upper = quantile(tampers_needed[tampers_needed < n_per_condition], probs = 0.75),
+      # # Bias Tracking (Siepe et al., 2024)
+      # avg_faked_d = mean(final_d),
+      # bias = avg_faked_d - 0,
+      # # MCSE Measures (uncertainty -> Siepe et al., Table 3)
+      # mcse_never_sig = sqrt(proportion_never_sig * (1 - proportion_never_sig) / n_sim),
+      # mcse_median = sd_tampers / sqrt(n_sim),
+      # mcse_bias = sd(final_d) / sqrt(n_sim)
+    ) |>
+    
+    ungroup() |>
+    mutate(n_total = n_per_condition*2,
+           prop_min = min/n_total,
+           prop_max = max/n_total,
+           prop_mean = mean/n_total,
+           prop_sd = sd/n_total,
+           prop_median = median/n_total,
+           prop_mad = median/n_total,
+           prop_lower = lower / n_total,
+           prop_upper = upper / n_total) |>
+    relocate(n_total, .before = n_per_condition) |>
+    dplyr::select(-n_per_condition)
+}
+
+plot_distributions <- function(data, title, x_axis){
+  ggplot(data, aes(x = tampers_needed)) +
+    geom_histogram(binwidth = 1) +
+    labs(title = title, 
+         x = x_axis,
+         y = "Count") +
+    ylim(0, NA) +
+    theme_linedraw() +
+    scale_x_continuous(breaks = breaks_pretty(n = 5)) +
+    facet_wrap(~ n_per_condition) # N PER CONDITION NOT TOTAL N
+}
+
+plot_tampers_n <- function(data, title, y_axis){
+  ggplot(data, aes(n_total, median)) +
+    geom_point() +
+    geom_linerange(aes(ymin = lower, ymax = upper)) +
+    labs(title = title,
+         x = "Sample size",
+         y = y_axis) +
+    theme_linedraw() +
+    scale_y_continuous(limits = c(0, NA), breaks = breaks_pretty(n = 8)) +
+    scale_x_continuous(breaks = c(10, seq(25, 200, by = 25))*2)
+}
+
+plot_tampers_prop <- function(data, title, y_axis){
+  ggplot(data, aes(n_total, prop_median)) +
+    geom_point() +
+    geom_linerange(aes(ymin = prop_lower, ymax = prop_upper)) +
+    labs(title = title,
+         x = "Sample size",
+         y = y_axis) +
+    theme_linedraw() +
+    scale_y_continuous(labels = percent_format(), limits = c(0, NA), breaks = breaks_pretty(n = 8)) +
+    scale_x_continuous(breaks = c(10, seq(25, 200, by = 25))*2)
+}
+
+```
+
+# Simulation functions
+
+```{r}
+
+iterative_exclusion_once <- function(data) {
+  
+  # we only consider rows that have not yet been dropped (i.e., score not NA)
+  data_incl <- data |> filter(!is.na(score))
+  
+  # if either group has fewer than 2 participants, you can decide how to handle
+  # (for example, skip dropping or forcibly return data unchanged).
+  # For simplicity, let's handle the case but proceed only if both groups still have variance:
+  if(any(table(data_incl$condition) < 2)){
+    # not enough participants to meaningfully compute z-scores, so just return the same data
+    return(data)
+  }
+  
+  # compute z-scores for intervention
+  data_incl <- data_incl |>
+    group_by(condition) |>
+    mutate(
+      z_score_group = (score - mean(score)) / sd(score)
+    ) |>
+    ungroup()
+  
+  # smallest in intervention (lowest z-score)
+  smallest_in_intervention <- data_incl |>
+    filter(condition == "intervention") |>
+    slice_min(z_score_group, n = 1)
+  
+  # largest in control (highest z-score)
+  largest_in_control <- data_incl |>
+    filter(condition == "control") |>
+    slice_max(z_score_group, n = 1)
+  
+  # among those two, pick the single participant with the largest absolute z-score
+  to_drop <- bind_rows(smallest_in_intervention,
+                       largest_in_control) |>
+    slice_max(abs(z_score_group), n = 1)
+  
+  # apply the drop
+  data_dropped <- data |>
+    mutate(score = ifelse(row_number() %in% to_drop$row_number, NA, score))
+  
+  return(data_dropped)
+}
+
+
+run_iterative_exclusion_study <- function(n_per_condition,
+                                          mean_control,
+                                          mean_intervention,
+                                          sd_control,
+                                          sd_intervention,
+                                          max_drop_proportion = 0.5) {
+  
+  # 1) Generate data
+  data <- generate_data(n_per_condition = n_per_condition,
+                        mean_control = mean_control,
+                        mean_intervention = mean_intervention,
+                        sd_control = sd_control,
+                        sd_intervention = sd_intervention)
+  
+  # Store row_number so we can track drops more easily
+  data <- data |> mutate(row_number = row_number())
+  
+  # 2) Analyze once
+  test_res <- analyse_data(data)
+  p_val <- test_res$p[1]
+  
+  # If significant from the start, return 0
+  if(p_val < 0.05) {
+    return(0)
+  }
+  
+  # otherwise, attempt iterative exclusion
+  n_total <- nrow(data)
+  max_drops <- floor(max_drop_proportion * n_total)
+  drops_so_far <- 0
+  
+  # keep dropping while p >= 0.05, if we haven't hit max
+  while(p_val >= 0.05 && drops_so_far < max_drops) {
+    # drop exactly one new participant
+    data <- iterative_exclusion_once(data)
+    drops_so_far <- drops_so_far + 1
+    
+    # re-test
+    test_res <- analyse_data(data)
+    p_val <- test_res$p[1]
+  }
+  
+  # after the loop, either we reached significance or we used up 50% of the data
+  if(p_val < 0.05) {
+    return(drops_so_far)
+  } else {
+    # indicate never reached significance. Return the total drops, or you could return NA/Inf.
+    return(drops_so_far)
+  }
+}
+
+```
+
+# Run simulation
+
+```{r}
+
+if(file.exists("simulation_iterative_exclusions_meandiff.rds")){
+  simulation_iterative_exclusions_meandiff <- read_rds("simulation_iterative_exclusions_meandiff.rds")
+} else {
+  
+  # Create a parameter grid
+  experiment_parameters_grid <- expand_grid(
+    n_per_condition = c(10, seq(25, 200, by = 25)),
+    mean_control = 0,
+    mean_intervention = 0,
+    sd_control = 1,
+    sd_intervention = 1,
+    iteration = 1:n_iterations
+  )
+  
+  set.seed(123)
+  
+  simulation_iterative_exclusions_meandiff <- experiment_parameters_grid |>
+    mutate(tampers_needed = future_pmap_dbl(list(n_per_condition, 
+                                                 mean_control, 
+                                                 mean_intervention, 
+                                                 sd_control, 
+                                                 sd_intervention),
+                                            run_iterative_exclusion_study,
+                                            max_drop_proportion = 0.5, 
+                                            .progress = TRUE,
+                                            .options = furrr_options(seed = TRUE)))
+  
+  write_rds(simulation_iterative_exclusions_meandiff, "simulation_iterative_exclusions_meandiff.rds")
+}
+
+# Summarize results
+simulation_iterative_exclusions_meandiff_summary <- summarise_across_iterations(simulation_iterative_exclusions_meandiff) 
+
+```
+
+# Results
+
+## Table
+
+```{r}
+
+simulation_iterative_exclusions_meandiff_summary |>
+  mutate_if(is.numeric, janitor::round_half_up, digits = 2) |>
+  kable() |>
+  kable_classic(full_width = FALSE)
+
+```
+
+## Plot
+
+```{r}
+
+plot_distributions(simulation_iterative_exclusions_meandiff, "Dropping", "N drops")
+
+p_iterative_exclusions_meandiff_n <- plot_tampers_n(simulation_iterative_exclusions_meandiff_summary, "Dropping", "N drops")
+
+p_iterative_exclusions_meandiff_prop <- plot_tampers_prop(simulation_iterative_exclusions_meandiff_summary, "Dropping", "N drops")
+
+```
+
+# Session info
+
+```{r}
+
+sessionInfo()
+
+```
+
+
+
+

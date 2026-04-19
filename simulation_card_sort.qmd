@@ -1,0 +1,1143 @@
+---
+title: "Sample size for closed card sorting: a simulation study"
+author: ""
+date: today
+format:
+  html:
+    toc: true
+    toc_float: true
+    code-fold: false
+    code-overflow: wrap
+    code-tools: true
+    warning: false
+    df-print: kable
+    theme:
+      light: cosmo
+      dark: darkly
+    highlight-style:
+      light: breeze
+      dark: dracula
+    include-in-header:
+      text: |
+        <style>
+          .kable-table table { width: 70%; margin: 0 auto; }
+          .quarto-color-scheme-toggle::after { content: " Dark mode"; font-family: sans-serif; font-size: 0.85em; }
+        </style>
+---
+
+# ADEMP Simulation Specification
+
+This section documents the simulation design following the ADEMP-PreReg template (Siepe et al., 2024), which structures simulation studies around Aims, Data-Generating Mechanism, Estimands, Methods, and Performance measures.
+
+## Aims
+
+The existing UX literature on sample size for closed card sorting relies entirely on empirical resampling from single convenience datasets — subsampling participants and correlating the recovered structure against the full-sample solution. This approach confounds sample size recommendations with the idiosyncratic agreement structure, card vocabulary, and participant population of one specific study.
+
+This simulation study provides design-independent guidance using a generative model. The statistical task is design analysis: for a closed card sort with K cards and C predefined categories drawn from a population with agreement level α, what minimum sample size N* is needed to reliably recover the population-level sorting structure?
+
+## Data-Generating Mechanism
+
+**DGM specification approach.** Parametric. The model is motivated by the structure of closed card sorting: a fixed set of predefined categories, and participants independently assigning each card to exactly one category. Population card distributions are redrawn each iteration, so estimates represent expected performance over the space of possible card sets with a given agreement structure — not for any particular card set.
+
+**Model.** Each card $k = 1, \ldots, K$ has a latent probability vector $\mathbf{p}_k \in \Delta^C$ over $C$ categories, drawn from a symmetric Dirichlet distribution:
+
+$$\mathbf{p}_k \sim \text{Dirichlet}(\alpha \cdot \mathbf{1}_C)$$
+
+Each participant's response for card $k$ is then drawn independently from $\text{Categorical}(\mathbf{p}_k)$.
+
+**Interpretation of α.** The concentration parameter α controls the degree of population-level agreement. The expected pairwise agreement rate (PA) — the probability that two random participants assign the same card to the same category — has the closed form $(\alpha + 1) / (C\alpha + 1)$. Rearranging, α can be estimated from an observed PA as $\alpha = (1 - \text{PA}) / (C \cdot \text{PA} - 1)$.
+
+**Empirical calibration of α values.** The five α values are chosen to bracket the range observed in published card sort studies. PA was estimated directly from raw participant-level data for both open and closed sort datasets, and from reported placement counts in vendor documentation. Per-card PA was computed for each card as the fraction of participant pairs placing that card in the same category; α was then recovered from the median card-level PA using the inverse formula.
+
+Sources consulted:
+
+- [Pechlevanoudis et al. (2023)](https://doi.org/10.1007/978-3-031-42293-5_7); raw data at <https://github.com/pexlechris/optimal_number_of_participants_in_a_cardsorting> — four open card sorts
+- [Dougalis & Katsanos (2025)](https://doi.org/10.1145/3749012.3749050); raw data at <https://github.com/theodougalis/Minimum-number-of-participants-for-collecting-reliable-data-from-closed-card-sorting-experiments> — two closed card sorts
+- [Kuric et al. (2025)](https://doi.org/10.1080/10447318.2025.2603633) — open sort reported summary statistics
+- [Optimal Workshop blog](https://www.optimalworkshop.com/blog/how-to-interpret-your-card-sort-results-part-2-closed-card-sorts-and-next-steps) — reported placement counts for individual example cards
+
+| Source | Sort type | N | C | Cards | PA (mean) | PA range | Implied α (median) |
+|--------|-----------|---|---|-------|-----------|----------|--------------------|
+| **Tourismos travel ([Dougalis & Katsanos, 2025](https://doi.org/10.1145/3749012.3749050))** | **Closed** | **185** | **8** | **38** | **0.70** | **[0.30, 1.00]** | **0.057** |
+| **Skroutz e-commerce ([Dougalis & Katsanos, 2025](https://doi.org/10.1145/3749012.3749050))** | **Closed** | **191** | **7** | **45** | **0.64** | **[0.23, 0.98]** | **0.096** |
+| Travel sites 1 & 2 ([Pechlevanoudis et al., 2023](https://doi.org/10.1007/978-3-031-42293-5_7)) | Open (standardised) | 256–258 | 8 | — | 0.62–0.63 | [0.45, 0.76] | 0.09–0.10 |
+| Skroutz e-shop ([Pechlevanoudis et al., 2023](https://doi.org/10.1007/978-3-031-42293-5_7)) | Open (standardised) | 203 | 8 | — | 0.52 | [0.38, 0.72] | 0.15 |
+| Celestino e-shop ([Pechlevanoudis et al., 2023](https://doi.org/10.1007/978-3-031-42293-5_7)) | Open (standardised) | 210 | 8 | — | 0.41 | [0.25, 0.64] | 0.26 |
+| [Kuric et al. (2025)](https://doi.org/10.1080/10447318.2025.2603633) — thematic agreement | Open (standardised) | 160 | 8 | — | ~0.50 | [0.46, 0.54] | 0.17 |
+| [Optimal Workshop](https://www.optimalworkshop.com/blog/how-to-interpret-your-card-sort-results-part-2-closed-card-sorts-and-next-steps) — high-agreement card | Closed | 49 | 10 | — | 0.81 | — | 0.027 |
+| [Optimal Workshop](https://www.optimalworkshop.com/blog/how-to-interpret-your-card-sort-results-part-2-closed-card-sorts-and-next-steps) — moderate card | Closed | 51 | 10 | — | 0.56 | — | 0.095 |
+| [Optimal Workshop](https://www.optimalworkshop.com/blog/how-to-interpret-your-card-sort-results-part-2-closed-card-sorts-and-next-steps) — ambiguous card | Closed | 49 | 10 | — | 0.28 | — | 0.40 |
+
+The two bold rows are the only rows with complete raw closed-sort data. Across both datasets (83 cards total) the median per-card PA is 0.66 and the median implied α is 0.076 at C = 7–8. PA varies enormously within a single card set: both datasets span from ≈0.23 (near-random placement) to ≈0.98 (near-universal agreement). The open-sort PA values are upper bounds: a closed sort forces all participants to use the same global category set, which may not fit every card well, typically depressing PA relative to a best-fit open sort.
+
+The bulk of the empirical evidence from real closed card sorts falls in the range PA ≈ 0.55–0.73 (median card level) at C = 7–8, corresponding to α ≈ 0.06–0.10. The six simulation α values and their positioning relative to this evidence:
+
+| α | Label | C=4 | C=6 | C=8 | C=10 | Empirical status |
+|---|-------|-----|-----|-----|------|-----------------|
+| 0.05 | Extremely high agreement | 0.88 | 0.81 | 0.75 | 0.70 | **Empirical lower anchor**: near the Tourismos median (α≈0.057); upper range of typical closed-sort cards |
+| 0.1 | Very high agreement | 0.79 | 0.66 | 0.56 | 0.50 | **Empirical centre of mass**: near the Skroutz median (α≈0.096); typical well-structured closed sort |
+| 0.3 | High agreement | 0.59 | 0.46 | 0.38 | 0.33 | Most ambiguous quarter of cards in real closed sorts; Celestino open-sort mean |
+| 0.7 | Moderate agreement | 0.44 | 0.33 | 0.27 | 0.23 | Exceeds the most ambiguous cards in the Dougalis datasets; near chance for C = 8; poor card set design |
+| 1.0 | Low agreement | 0.40 | 0.29 | 0.22 | 0.18 | At or below the floor of anything observed in practice for closed sorts |
+| 2.0 | Very low agreement | 0.33 | 0.23 | 0.18 | 0.15 | At or below chance for C = 8–10; stress-test condition with no empirical counterpart |
+
+Chance level (random assignment) is $1/C$: 0.25, 0.17, 0.13, and 0.10 for C = 4, 6, 8, and 10 respectively. The α = 2 condition sits only modestly above chance for larger C values; α values above 2 approach random assignment and are not practically relevant for UX research.
+
+**DGM factors and values:**
+
+| Factor | Values | Rationale |
+|--------|--------|-----------|
+| α (agreement) | 0.05, 0.1, 0.3, 0.7, 1, 2 | Empirically calibrated against raw closed-sort data (Dougalis & Katsanos, 2025; two datasets, 83 cards total): median card PA = 0.66, median implied α = 0.076 at C = 7–8. α = 0.05 and 0.1 bracket the empirical centre (Tourismos median α ≈ 0.057, Skroutz median α ≈ 0.096); α = 0.3 covers the most ambiguous quarter of real cards; α = 0.7–2.0 are stress-test conditions beyond anything observed in practice |
+| K (cards) | 20, 40, 60, 80 | Covers the range recommended by major card sort tools (e.g., OptimalSort: 30–100 items) |
+| C (categories) | 4, 6, 8, 10 | Typical range for closed card sort studies |
+| N (sample size) | 5–500 (15 levels) | From pilot-scale to well-powered studies; upper range to N=500 to capture thresholds for very difficult (high-α) conditions |
+
+**Factor combination.** Fully factorial: $6 \times 4 \times 4 \times 15 = 1440$ conditions.
+
+**Simplifying assumptions.** The symmetric Dirichlet model assumes all cards are exchangeable (same α for all cards). In practice, a card sort contains a mix of clearly-categorisable cards (which would have low local α) and ambiguous cards (high local α). The symmetric model represents the marginal behaviour across such a set. A second simplifying assumption is that participant responses are independent across cards and participants; real sorting behaviour may include within-participant consistency constraints and inter-card correlations.
+
+## Estimands and Targets
+
+**Population co-assignment matrix.** For a given set of card distributions $\{\mathbf{p}_k\}$, the population co-assignment probability for the card pair $(i,j)$ is:
+
+$$\Omega_{ij} = \sum_{c=1}^{C} p_{ic} \cdot p_{jc} = (\mathbf{p}_i \cdot \mathbf{p}_j)$$
+
+This is the probability that a randomly drawn participant assigns cards $i$ and $j$ to the same category.
+
+**Sample co-assignment matrix.** For a sample of N participants with assignments $a_{nk} \in \{1,\ldots,C\}$:
+
+$$\hat{\Omega}_{ij}^{(N)} = \frac{1}{N} \sum_{n=1}^{N} \mathbf{1}(a_{ni} = a_{nj})$$
+
+**Primary estimand.** The expected Mantel correlation between the sample and population co-assignment matrices:
+
+$$\rho(N, \alpha, K, C) = \mathbb{E}\left[r\bigl(\text{upper.tri}(\hat{\Omega}^{(N)}),\, \text{upper.tri}(\Omega)\bigr)\right]$$
+
+where $r(\cdot)$ denotes Pearson correlation over the $K(K-1)/2$ upper-triangle entries. The expectation integrates over both the sampling of participants and the sampling of population card distributions.
+
+**Secondary estimand.** The minimum sample size at which structural recovery meets a reliability threshold:
+
+$$N^*(\alpha, K, C) = \min\{N \in \mathcal{N} : \hat{\rho}(N, \alpha, K, C) \geq \tau\}$$
+
+with threshold $\tau = 0.90$. This threshold follows the psychometric convention for structural reliability ($r^2 = 0.81$, meaning the sample matrix explains ≥81% of population matrix variance), and is consistent with the threshold used in prior empirical resampling studies (e.g., Tullis & Wood, 2004).
+
+**Note on Elsim.** Elsim (Nawaz, 2012) quantifies similarity between two individual-participant sort *structures*. It is designed for pairwise comparison of discrete sorts, not for comparing a continuous population probability matrix to a sample matrix. It is therefore not applicable as a recovery metric in this simulation.
+
+## Methods
+
+Each simulation repetition (one row of the parameter grid) proceeds as follows:
+
+1. Draw $\mathbf{p}_k \sim \text{Dirichlet}(\alpha \cdot \mathbf{1}_C)$ for $k = 1,\ldots,K$ via the gamma-normalisation method (draw $K \times C$ independent $\text{Gamma}(\alpha, 1)$ values, reshape to $K \times C$, row-normalise).
+2. Compute $\Omega = \mathbf{P}\mathbf{P}^\top$ where $\mathbf{P}$ is the $K \times C$ matrix of card probability vectors.
+3. Draw assignments $a_{nk} \sim \text{Categorical}(\mathbf{p}_k)$ for $n = 1,\ldots,N$ and $k = 1,\ldots,K$.
+4. Compute $\hat{\Omega}^{(N)}$ by accumulating the $K \times K$ indicator crossproducts over categories.
+5. Return $r_{\text{Mantel}} = r(\text{upper.tri}(\hat{\Omega}^{(N)}), \text{upper.tri}(\Omega))$.
+
+If either upper triangle has zero variance (which can occur at very small N with very concentrated or very diffuse distributions), `cor()` returns `NA`. NA values are excluded from performance calculations and counted per condition.
+
+## Performance Measures
+
+**Primary:** Mean Mantel r per condition, $\hat{\rho}(N, \alpha, K, C)$.
+
+**Secondary:** Median Mantel r; IQR (captures left-skew in the distribution at small N); SD.
+
+**Monte Carlo Standard Error (MCSE) for the mean** (Morris et al., 2019, Table 3):
+
+$$\text{MCSE}(\hat{\rho}) = \frac{s_r}{\sqrt{n_{\text{sim}}}}$$
+
+where $s_r$ is the empirical SD of Mantel r across valid repetitions. With $n_{\text{sim}} = 1000$ and a worst-case $s_r \approx 0.15$, $\text{MCSE} \approx 0.005$, sufficient to detect differences of 0.01 in mean recovery.
+
+**Number of repetitions:** 1000 per condition (set `n_iterations = 1000L`). Justification: targeting $\text{MCSE}(\hat{\rho}) \leq 0.005$ requires $n_{\text{sim}} \geq (s_r / 0.005)^2 \leq (0.15/0.005)^2 = 900$.
+
+---
+
+# Dependencies
+
+```{r, include=FALSE}
+
+knitr::opts_chunk$set(message = FALSE,
+                      warning = FALSE)
+
+```
+
+```{r}
+
+library(tidyr)
+library(dplyr)
+library(readr)
+library(forcats)
+library(tibble)
+library(purrr)
+library(furrr)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+library(janitor)
+library(ggtext)
+library(patchwork)
+library(wesanderson)
+library(scales)
+
+options(scipen = 999)
+
+```
+
+# Simulation parameters
+
+```{r}
+
+# Parameter space — change these vectors to redefine the full design.
+# NOTE: if you change any of these, delete simulation_card_sort.rds to force a re-run.
+alpha_values <- c(0.05, 0.1, 0.3, 0.7, 1, 2)   # concentration (high agreement → low)
+K_values     <- c(20, 40, 60, 80)        # number of cards
+C_values     <- c(4, 6, 8, 10)           # number of categories
+N_values     <- c(5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 300, 400, 500)  # sample size
+
+n_iterations       <- 1000   # use 1000L for final results
+recovery_threshold <- 0.90   # Mantel r threshold for N* table
+
+# Simulation 2 parameters — log-normal heterogeneous α_k
+# median_alpha matches alpha_values from Simulation 1 for direct comparison.
+# sigma_log is the SD of log(α_k); larger values = more spread across cards.
+sigma_log_values <- c(0.5, 1.0, 1.5)
+
+# K and C held fixed in Simulation 2 to keep scope focused on the
+# heterogeneity question; chosen as representative midpoint values.
+K_lognormal <- 40
+C_lognormal <- 6
+
+```
+
+# Simulation 1: Uniform card agreement (homogeneous α)
+
+## DGM illustration
+
+The plot below makes the role of α concrete. For each combination of α and C used in the simulation, 2,000 probability vectors are drawn from Dirichlet(α). Within each draw the probabilities are sorted from highest to lowest, then averaged across draws — giving the **mean sorted probability profile**: how much probability mass typically falls on the most-likely category (rank 1), the second-most-likely (rank 2), and so on. The dashed line is the chance level (1/C), i.e., what a perfectly uniform distribution would look like.
+
+```{r fig.width=11, fig.height=4}
+
+set.seed(1)
+n_dgm_draws <- 2000L
+
+# Chance-level reference lines (one per C panel)
+chance_levels <- tibble(
+  C       = C_values,
+  C_label = factor(paste0("C = ", C_values), levels = paste0("C = ", C_values)),
+  chance  = 1 / C_values
+)
+
+expand_grid(alpha = alpha_values, C = C_values) |>
+  mutate(profiles = map2(alpha, C, function(a, cv) {
+    g      <- matrix(rgamma(n_dgm_draws * cv, shape = a, rate = 1),
+                     nrow = n_dgm_draws, ncol = cv)
+    p      <- g / rowSums(g)
+    sorted <- t(apply(p, 1, sort, decreasing = TRUE))
+    tibble(rank = seq_len(cv), mean_prob = colMeans(sorted))
+  })) |>
+  unnest(profiles) |>
+  mutate(
+    alpha_label = factor(paste0("\u03b1 = ", alpha),
+                         levels = paste0("\u03b1 = ", alpha_values)),
+    C_label     = factor(paste0("C = ", C),
+                         levels = paste0("C = ", C_values))
+  ) |>
+  ggplot(aes(x = rank, y = mean_prob,
+             colour = alpha_label, group = alpha_label)) +
+  geom_hline(data = chance_levels,
+             aes(yintercept = chance),
+             inherit.aes = FALSE,
+             linetype = "dashed", colour = "grey60", linewidth = 0.4) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.2) +
+  facet_wrap(~ C_label, nrow = 1) +
+  scale_colour_manual(
+    values = wes_palette("Zissou1", n = length(alpha_values), type = "continuous"),
+    name   = "\u03b1"
+  ) +
+  scale_x_continuous(breaks = seq_len(max(C_values))) +
+  scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, NA)) +
+  labs(
+    title    = "Mean sorted probability profile for each \u03b1 value",
+    subtitle = paste0(
+      "Each point is the mean probability assigned to the rank-1 (most likely), rank-2, \u2026, rank-C category ",
+      "across ", scales::comma(n_dgm_draws), " Dirichlet draws.\n",
+      "Dashed line = chance level (1/C). Low \u03b1 \u2192 concentrated distributions (high agreement); ",
+      "high \u03b1 \u2192 near-uniform distributions (low agreement)."
+    ),
+    x = "Category rank (1 = most probable category for that card)",
+    y = "Mean probability"
+  ) +
+  theme_linedraw(base_size = 11) +
+  theme(legend.position = "bottom",
+        strip.text      = element_text(size = 10))
+
+```
+
+# Shared functions
+
+```{r}
+
+# Draw K probability vectors (one per card) from a symmetric Dirichlet(alpha).
+# Uses the gamma trick: sample K*C independent Gamma(alpha, 1) values,
+# reshape to K×C, then row-normalise.
+# Returns a K×C matrix; each row is the population probability distribution
+# of responses for one card.
+generate_population <- function(K, C, alpha) {
+  gamma_draws <- matrix(rgamma(K * C, shape = alpha, rate = 1),
+                        nrow = K, ncol = C)
+  gamma_draws / rowSums(gamma_draws)
+}
+
+# Compute the population-level co-assignment matrix.
+# Entry [i, j] = P(random participant places card i and card j in same category)
+#              = sum_c p_i[c] * p_j[c]  (via tcrossprod)
+# Returns a K×K matrix.
+population_coassignment <- function(pop_probs) {
+  tcrossprod(pop_probs)
+}
+
+# Simulate N participants sorting K cards given population probabilities.
+# Each participant, for each card, draws a category from Categorical(p_k).
+# Returns an N×K integer matrix of category assignments (1..C).
+simulate_sort <- function(pop_probs, N) {
+  K <- nrow(pop_probs)
+  C <- ncol(pop_probs)
+  assignments <- matrix(0L, nrow = N, ncol = K)
+  for (k in seq_len(K)) {
+    assignments[, k] <- sample(C, size = N, replace = TRUE,
+                               prob = pop_probs[k, ])
+  }
+  assignments
+}
+
+# Compute the sample co-assignment matrix from participant assignments.
+# Entry [i, j] = fraction of participants who placed cards i and j in the same
+# category.  Loops over categories (not participants) for efficiency:
+# for each c, builds an N×K indicator matrix and accumulates its K×K crossprod.
+# Returns a K×K matrix.
+sample_coassignment <- function(assignments, C) {
+  K     <- ncol(assignments)
+  N     <- nrow(assignments)
+  comat <- matrix(0, K, K)
+  for (c in seq_len(C)) {
+    ind   <- assignments == c      # N×K logical
+    comat <- comat + crossprod(ind)
+  }
+  comat / N
+}
+
+# Compute Mantel-style correlation: Pearson r between the upper-triangle
+# entries of two symmetric K×K matrices.
+# suppressWarnings: cor() warns (and returns NA) when either input vector has
+# zero variance, which can occur at very small N or extreme alpha values.
+mantel_r <- function(mat1, mat2) {
+  idx <- upper.tri(mat1)
+  suppressWarnings(cor(mat1[idx], mat2[idx]))
+}
+
+# Draw K probability vectors where each card k has its own concentration
+# parameter α_k ~ LogNormal(log(median_alpha), sigma_log).
+# median_alpha = exp(meanlog) is the median α across cards.
+# sigma_log controls spread: at sigma_log = 0.5 cards vary ~3-fold around the
+# median; at sigma_log = 1.5 they vary ~20-fold, covering the full range from
+# very clear to near-ambiguous within a single card set.
+generate_population_lognormal <- function(K, C, median_alpha, sigma_log) {
+  alpha_k   <- rlnorm(K, meanlog = log(median_alpha), sdlog = sigma_log)
+  pop_probs <- matrix(0, nrow = K, ncol = C)
+  for (k in seq_len(K)) {
+    g <- rgamma(C, shape = alpha_k[k], rate = 1)
+    s <- sum(g)
+    if (is.finite(s) && s > .Machine$double.eps) {
+      pop_probs[k, ] <- g / s
+    } else {
+      # Degenerate draw: alpha_k is so small that all gamma values underflow
+      # to zero (common when sigma_log is large and alpha_k lands in the deep
+      # lower tail, e.g. alpha_k ~ 1e-10). The correct limiting behaviour for
+      # alpha -> 0 is a point mass on one random category, so we apply that.
+      p              <- numeric(C)
+      p[sample.int(C, 1L)] <- 1
+      pop_probs[k, ] <- p
+    }
+  }
+  pop_probs
+}
+
+# Simulation 2 main function — identical pipeline to run_card_sort_sim()
+# but uses generate_population_lognormal() instead of generate_population().
+run_card_sort_sim_lognormal <- function(median_alpha, sigma_log, K, C, N) {
+  pop_probs     <- generate_population_lognormal(K, C, median_alpha, sigma_log)
+  true_coassign <- population_coassignment(pop_probs)
+  assignments   <- simulate_sort(pop_probs, N)
+  samp_coassign <- sample_coassignment(assignments, C)
+
+  idx  <- upper.tri(true_coassign)
+  diff <- samp_coassign[idx] - true_coassign[idx]
+
+  list(
+    mantel_r    = suppressWarnings(cor(samp_coassign[idx], true_coassign[idx])),
+    rmse        = sqrt(mean(diff^2)),
+    p95_abs_dev = quantile(abs(diff), 0.95)
+  )
+}
+
+# Main simulation function: one call = one row of the parameter grid.
+# Returns a named list with three metrics computed on the upper-triangle
+# of the K×K co-assignment matrices:
+#   mantel_r    – Pearson r between sample and population cell values (structural
+#                 recovery; not sensitive to absolute scale)
+#   rmse        – √mean((Ω̂_ij − Ω_ij)²): average cell-wise error in probability
+#                 units (0–1 scale)
+#   p95_abs_dev – 95th percentile of |Ω̂_ij − Ω_ij|: the minimum absolute error
+#                 exceeded by the worst 5% of card pairs
+run_card_sort_sim <- function(alpha, K, C, N) {
+  pop_probs     <- generate_population(K, C, alpha)
+  true_coassign <- population_coassignment(pop_probs)
+  assignments   <- simulate_sort(pop_probs, N)
+  samp_coassign <- sample_coassignment(assignments, C)
+
+  idx  <- upper.tri(true_coassign)
+  diff <- samp_coassign[idx] - true_coassign[idx]
+
+  list(
+    mantel_r    = suppressWarnings(cor(samp_coassign[idx], true_coassign[idx])),
+    rmse        = sqrt(mean(diff^2)),
+    p95_abs_dev = quantile(abs(diff), 0.95)
+  )
+}
+
+```
+
+## Run simulation
+
+```{r}
+
+# Build the full parameter grid unconditionally so we can validate the cache.
+experiment_parameters_grid <- expand_grid(
+  alpha     = alpha_values,
+  K         = K_values,
+  C         = C_values,
+  N         = N_values,
+  iteration = 1:n_iterations
+)
+
+if (file.exists("simulation_card_sort.rds")) {
+
+  simulation_results <- read_rds("simulation_card_sort.rds")
+
+  if (nrow(simulation_results) != nrow(experiment_parameters_grid)) {
+    stop(
+      "Cached simulation_card_sort.rds has ", nrow(simulation_results),
+      " rows but the current parameter grid has ",
+      nrow(experiment_parameters_grid), " rows.\n",
+      "Delete simulation_card_sort.rds and re-render to regenerate results."
+    )
+  }
+
+  if (!all(c("rmse", "p95_abs_dev") %in% names(simulation_results))) {
+    stop(
+      "Cached simulation_card_sort.rds is missing the rmse / p95_abs_dev columns.\n",
+      "Delete simulation_card_sort.rds and re-render to regenerate results."
+    )
+  }
+
+} else {
+
+  plan(multisession)
+  set.seed(42)
+
+  simulation_results <- experiment_parameters_grid |>
+    mutate(res = future_pmap(
+      list(alpha, K, C, N),
+      run_card_sort_sim,
+      .progress = TRUE,
+      .options  = furrr_options(seed = TRUE)
+    )) |>
+    unnest_wider(res)
+
+  write_rds(simulation_results, "simulation_card_sort.rds")
+
+}
+
+```
+
+## Results
+
+### Summarise across iterations
+
+```{r}
+
+simulation_summary <- simulation_results |>
+  group_by(alpha, K, C, N) |>
+  summarise(
+    n_sim           = n(),
+    n_valid         = sum(!is.na(mantel_r)),
+    n_na            = sum(is.na(mantel_r)),
+    # Mantel r (structural recovery)
+    mean_r          = mean(mantel_r,    na.rm = TRUE),
+    median_r        = median(mantel_r,  na.rm = TRUE),
+    sd_r            = sd(mantel_r,      na.rm = TRUE),
+    lower_r         = quantile(mantel_r, 0.25, na.rm = TRUE),
+    upper_r         = quantile(mantel_r, 0.75, na.rm = TRUE),
+    # RMSE of cell-wise co-assignment probability errors (0–1 scale)
+    mean_rmse       = mean(rmse,        na.rm = TRUE),
+    median_rmse     = median(rmse,      na.rm = TRUE),
+    lower_rmse      = quantile(rmse,    0.25, na.rm = TRUE),
+    upper_rmse      = quantile(rmse,    0.75, na.rm = TRUE),
+    # 95th-percentile absolute deviation: worst-5% card-pair error within each replicate
+    mean_p95        = mean(p95_abs_dev,   na.rm = TRUE),
+    median_p95      = median(p95_abs_dev, na.rm = TRUE),
+    lower_p95       = quantile(p95_abs_dev, 0.25, na.rm = TRUE),
+    upper_p95       = quantile(p95_abs_dev, 0.75, na.rm = TRUE),
+    .groups         = "drop"
+  ) |>
+  mutate(mcse_mean_r = sd_r / sqrt(n_valid))
+
+# simulation_summary |>
+#   mutate_if(is.numeric, round, digits = 2) |>
+#   kable() |>
+#   kable_classic()
+
+```
+
+### NA check
+
+Conditions where `cor()` returned NA (degenerate co-assignment matrices, most likely at small N with extreme α). These are excluded from all performance calculations.
+
+```{r}
+
+na_summary <- simulation_summary |>
+  filter(n_na > 0) |>
+  dplyr::select(alpha, K, C, N, n_sim, n_na)
+
+if (nrow(na_summary) == 0) {
+  cat("No NA values — all conditions produced valid Mantel r estimates.\n")
+} else {
+  na_summary |>
+    kable(caption = "Conditions with NA Mantel r values") |>
+    kable_classic(full_width = FALSE)
+}
+
+```
+
+### Recovery threshold table
+
+Minimum N at which the mean Mantel r first reaches `r recovery_threshold` for each combination of α, K, and C. "—" indicates the threshold was not reached within the tested range (N ≤ `r max(N_values)`).
+
+```{r}
+
+# complete() uses explicit levels from the parameter vectors so that all
+# combinations appear as rows even when no N in the tested range meets the
+# threshold (which would otherwise silently drop those rows after filter()).
+threshold_table <- simulation_summary |>
+  filter(mean_r >= recovery_threshold) |>
+  group_by(alpha, K, C) |>
+  summarise(N_star = min(N), .groups = "drop") |>
+  complete(
+    alpha = alpha_values,
+    K     = K_values,
+    C     = C_values,
+    fill  = list(N_star = NA_integer_)
+  )
+
+# Order columns as K=20 (×C), K=40 (×C), ... for add_header_above
+condition_levels <- paste0(
+  "K=", rep(K_values, each = length(C_values)),
+  ", C=", rep(C_values, times = length(K_values))
+)
+
+threshold_wide <- threshold_table |>
+  mutate(condition = factor(paste0("K=", K, ", C=", C),
+                            levels = condition_levels)) |>
+  dplyr::select(alpha, condition, N_star) |>
+  pivot_wider(names_from = condition, values_from = N_star)
+
+kable_header <- setNames(
+  c(1L, rep(length(C_values), length(K_values))),
+  c(" ", paste0("K = ", K_values))
+)
+
+threshold_wide |>
+  mutate(alpha = as.character(alpha)) |>
+  rename(`α` = alpha) |>
+  kable(caption = paste0("Minimum N achieving mean Mantel r ≥ ",
+                          recovery_threshold,
+                          " (NA = not reached within tested range)")) |>
+  kable_classic(full_width = FALSE) |>
+  add_header_above(kable_header)
+
+```
+
+### Recovery curves
+
+Median Mantel r (points) with IQR (line ranges) as a function of N. Rows = number of cards (K), columns = concentration parameter (α; higher = less agreement). Colour = number of categories (C). The horizontal dashed line marks the r = `r recovery_threshold` recovery threshold.
+
+```{r fig.width=19, fig.height=14}
+
+simulation_summary |>
+  mutate(
+    alpha_label = factor(paste0("α = ", alpha),
+                         levels = paste0("α = ", alpha_values)),
+    K_label     = factor(paste0("K = ", K, " cards"),
+                         levels = paste0("K = ", K_values, " cards")),
+    C_label     = factor(paste0("C = ", C),
+                         levels = paste0("C = ", C_values))
+  ) |>
+  ggplot(aes(x = N, y = median_r, colour = C_label, group = C_label)) +
+  geom_hline(yintercept = recovery_threshold, linetype = "dashed",
+             colour = "grey50", linewidth = 0.4) +
+  geom_linerange(aes(ymin = lower_r, ymax = upper_r),
+                 alpha = 0.3, linewidth = 0.7,
+                 position = position_dodge(width = 3)) +
+  geom_line(linewidth = 0.6,
+            position = position_dodge(width = 3)) +
+  geom_point(size = 1.8,
+             position = position_dodge(width = 3)) +
+  facet_grid(K_label ~ alpha_label) +
+  scale_colour_manual(
+    values = wes_palette("Darjeeling1", n = length(C_values), type = "discrete"),
+    name   = "Categories"
+  ) +
+  scale_x_continuous(breaks = c(5, 10, 20, 30, 50, 100, 200, 300, 500)) +
+  scale_y_continuous(limits = c(NA, 1),
+                     breaks = seq(0, 1, by = 0.2),
+                     labels = number_format(accuracy = 0.1)) +
+  labs(
+    title    = "Recovery of population card-sort structure as a function of sample size",
+    subtitle = paste0(
+      "Median Mantel r with IQR. Dashed line = r ", recovery_threshold,
+      " threshold. Rows = K (cards); columns = α (lower = higher agreement)."
+    ),
+    x = "Sample size (N)",
+    y = "Mantel r (sample vs. population co-assignment matrix)"
+  ) +
+  theme_linedraw(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    strip.text      = element_text(size = 10),
+    axis.text.x     = element_text(angle = 45, hjust = 1)
+  )
+
+```
+
+### Threshold heatmap
+
+Minimum N achieving mean Mantel r ≥ `r recovery_threshold`. Blue = small N sufficient; red = large N required; grey = threshold not reached within N ≤ `r max(N_values)`.
+
+```{r fig.width=17, fig.height=5}
+
+threshold_table |>
+  mutate(
+    alpha_label = factor(paste0("α = ", alpha),
+                         levels = paste0("α = ", alpha_values)),
+    K_label     = factor(paste0("K = ", K, " cards"),
+                         levels = paste0("K = ", rev(K_values), " cards")),
+    C_label     = factor(paste0("C = ", C),
+                         levels = paste0("C = ", C_values))
+  ) |>
+  ggplot(aes(x = C_label, y = K_label, fill = N_star)) +
+  geom_tile(colour = "white", linewidth = 0.5) +
+  geom_text(aes(label = ifelse(is.na(N_star), "\u2014", N_star)),
+            size = 4.5, fontface = "bold") +
+  facet_wrap(~ alpha_label, nrow = 1) +
+  scale_fill_gradient(low      = "#2C7BB6",
+                      high     = "#D7191C",
+                      na.value = "grey85",
+                      name     = "Min N",
+                      guide    = guide_colorbar(barwidth  = 8,
+                                                barheight = 0.5,
+                                                title.position = "top")) +
+  labs(
+    title    = paste0("Minimum N to achieve mean Mantel r \u2265 ", recovery_threshold),
+    subtitle = "Facets = \u03b1 (lower = higher population agreement). Grey = threshold not reached within tested range.",
+    x        = "Number of categories (C)",
+    y        = "Number of cards (K)"
+  ) +
+  theme_linedraw(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    strip.text      = element_text(size = 11),
+    axis.text       = element_text(size = 10)
+  )
+
+```
+
+### Cell-wise deviation metrics
+
+While the Mantel r captures whether the *rank ordering* of card-pair affinities is preserved, it does not convey the magnitude of errors in individual co-assignment matrix cells. The scatter plots below make this concrete. For each of three agreement levels, 500 replicates were generated at N = 30, K = 40, C = 6 — parameters consistent with the practitioner N ≈ 30 rule of thumb applied to a mid-size closed sort — and the single replicate whose Mantel r fell closest to the r = `r recovery_threshold` recovery threshold is shown. Each point is one of K(K−1)/2 = `r 40L * 39L / 2L` card pairs; the dashed diagonal marks perfect recovery. Even at Mantel r ≈ 0.90, individual cell estimates can deviate from the diagonal by 0.10–0.25 probability units, with the worst 5% of card pairs (p95) often exceeding 0.20.
+
+```{r fig.width=12, fig.height=4.5}
+
+set.seed(999)
+
+K_illus  <- 40L
+C_illus  <- 6L
+N_illus  <- 30L
+n_search <- 500L
+
+# For each α, search n_search independent replicates and keep the one whose
+# Mantel r is closest to the recovery threshold.  This selects an illustrative
+# "typical-threshold" replicate rather than a lucky or unlucky draw.
+illus_alpha_vals <- c(0.1, 0.3, 0.7)
+
+illus_data <- tibble(alpha = illus_alpha_vals) |>
+  mutate(scatter = map(alpha, function(a) {
+    best_delta <- Inf
+    best_r     <- NA_real_
+    best_true  <- NULL
+    best_samp  <- NULL
+
+    for (i in seq_len(n_search)) {
+      pop_probs   <- generate_population(K_illus, C_illus, a)
+      true_coa    <- population_coassignment(pop_probs)
+      assignments <- simulate_sort(pop_probs, N_illus)
+      samp_coa    <- sample_coassignment(assignments, C_illus)
+      idx         <- upper.tri(true_coa)
+      r_val       <- suppressWarnings(cor(true_coa[idx], samp_coa[idx]))
+      delta       <- if (!is.na(r_val)) abs(r_val - recovery_threshold) else Inf
+      if (delta < best_delta) {
+        best_delta <- delta
+        best_r     <- r_val
+        best_true  <- true_coa[idx]
+        best_samp  <- samp_coa[idx]
+      }
+    }
+
+    diff <- best_samp - best_true
+    tibble(
+      true_omega = best_true,
+      samp_omega = best_samp,
+      mantel_r   = best_r,
+      rmse       = sqrt(mean(diff^2)),
+      p95        = as.numeric(quantile(abs(diff), 0.95))
+    )
+  })) |>
+  unnest(scatter)
+
+# Per-panel annotation text
+illus_labels <- illus_data |>
+  distinct(alpha, mantel_r, rmse, p95) |>
+  mutate(
+    alpha_label = factor(
+      paste0("\u03b1 = ", alpha),
+      levels = paste0("\u03b1 = ", illus_alpha_vals)
+    ),
+    ann = paste0(
+      "Mantel r = ", round(mantel_r, 3),
+      "\nRMSE = ",   round(rmse,     3),
+      "\np95 = ",    round(p95,      3)
+    )
+  )
+
+illus_data |>
+  mutate(alpha_label = factor(
+    paste0("\u03b1 = ", alpha),
+    levels = paste0("\u03b1 = ", illus_alpha_vals)
+  )) |>
+  ggplot(aes(x = true_omega, y = samp_omega)) +
+  geom_abline(slope = 1, intercept = 0,
+              linetype = "dashed", colour = "grey55", linewidth = 0.5) +
+  geom_point(alpha = 0.25, size = 0.9, colour = "#2166AC") +
+  geom_text(
+    data       = illus_labels,
+    aes(x = 0.03, y = 0.97, label = ann),
+    hjust      = 0, vjust = 1, size = 3.1,
+    colour     = "grey10", inherit.aes = FALSE
+  ) +
+  facet_wrap(~ alpha_label, nrow = 1) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  scale_x_continuous(breaks = seq(0, 1, 0.25),
+                     labels = number_format(accuracy = 0.01)) +
+  scale_y_continuous(breaks = seq(0, 1, 0.25),
+                     labels = number_format(accuracy = 0.01)) +
+  labs(
+    title    = paste0(
+      "Estimated vs. true co-assignment probabilities",
+      " (replicate closest to Mantel r = ", recovery_threshold, ")"
+    ),
+    subtitle = paste0(
+      "N = ", N_illus, ", K = ", K_illus, ", C = ", C_illus,
+      ". Each point = one of ", K_illus * (K_illus - 1L) / 2L, " card pairs. ",
+      "Dashed line = perfect recovery. ",
+      "Columns = \u03b1 (lower = stronger population agreement; ",
+      "\u03b1 = 0.1 and 0.3 are within the empirically observed range for closed sorts).\n",
+      "Mantel r reflects rank-order agreement; the scatter reveals the magnitude of individual cell errors."
+    ),
+    x = "True population co-assignment probability (\u03a9)",
+    y = paste0("Sample co-assignment proportion (\u03a9\u0302, N = ", N_illus, ")")
+  ) +
+  theme_linedraw(base_size = 11) +
+  theme(
+    strip.text    = element_text(size = 11),
+    plot.subtitle = element_text(size = 9.5)
+  )
+
+```
+
+The two metrics below quantify these errors systematically across all conditions. Both are computed on the upper-triangle cell differences $\hat{\Omega}_{ij} - \Omega_{ij}$ (in co-assignment probability units, 0–1 scale):
+
+- **RMSE**: $\sqrt{\frac{1}{K(K-1)/2}\sum_{i<j}(\hat{\Omega}_{ij} - \Omega_{ij})^2}$ — the root-mean-squared cell error, analogous to standard error of estimation. This captures typical cell-wise accuracy.
+- **95th-percentile absolute deviation (p95)**: $Q_{0.95}(|\hat{\Omega}_{ij} - \Omega_{ij}|)$ — the minimum absolute error exceeded by the worst 5% of card pairs within a given sort. This captures how extreme individual cell errors can be, not just their average.
+
+Both are computed within each simulation replicate and then summarised across replicates (median + IQR shown).
+
+#### RMSE curves
+
+```{r fig.width=19, fig.height=14}
+
+simulation_summary |>
+  mutate(
+    alpha_label = factor(paste0("\u03b1 = ", alpha),
+                         levels = paste0("\u03b1 = ", alpha_values)),
+    K_label     = factor(paste0("K = ", K, " cards"),
+                         levels = paste0("K = ", K_values, " cards")),
+    C_label     = factor(paste0("C = ", C),
+                         levels = paste0("C = ", C_values))
+  ) |>
+  ggplot(aes(x = N, y = median_rmse, colour = C_label, group = C_label)) +
+  geom_linerange(aes(ymin = lower_rmse, ymax = upper_rmse),
+                 alpha = 0.3, linewidth = 0.7,
+                 position = position_dodge(width = 3)) +
+  geom_line(linewidth = 0.6,
+            position = position_dodge(width = 3)) +
+  geom_point(size = 1.8,
+             position = position_dodge(width = 3)) +
+  facet_grid(K_label ~ alpha_label) +
+  scale_colour_manual(
+    values = wes_palette("Darjeeling1", n = length(C_values), type = "discrete"),
+    name   = "Categories"
+  ) +
+  scale_x_continuous(breaks = c(5, 10, 20, 30, 50, 100, 200, 300, 500)) +
+  scale_y_continuous(limits = c(0, NA),
+                     labels = number_format(accuracy = 0.01)) +
+  labs(
+    title    = "Cell-wise RMSE of co-assignment matrix as a function of sample size",
+    subtitle = "Median RMSE with IQR across replicates. Units = co-assignment probability (0\u20131 scale). Lower is better.",
+    x = "Sample size (N)",
+    y = "RMSE (co-assignment probability units)"
+  ) +
+  theme_linedraw(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    strip.text      = element_text(size = 10),
+    axis.text.x     = element_text(angle = 45, hjust = 1)
+  )
+
+```
+
+#### 95th-percentile absolute deviation curves
+
+```{r fig.width=19, fig.height=14}
+
+simulation_summary |>
+  mutate(
+    alpha_label = factor(paste0("\u03b1 = ", alpha),
+                         levels = paste0("\u03b1 = ", alpha_values)),
+    K_label     = factor(paste0("K = ", K, " cards"),
+                         levels = paste0("K = ", K_values, " cards")),
+    C_label     = factor(paste0("C = ", C),
+                         levels = paste0("C = ", C_values))
+  ) |>
+  ggplot(aes(x = N, y = median_p95, colour = C_label, group = C_label)) +
+  geom_linerange(aes(ymin = lower_p95, ymax = upper_p95),
+                 alpha = 0.3, linewidth = 0.7,
+                 position = position_dodge(width = 3)) +
+  geom_line(linewidth = 0.6,
+            position = position_dodge(width = 3)) +
+  geom_point(size = 1.8,
+             position = position_dodge(width = 3)) +
+  facet_grid(K_label ~ alpha_label) +
+  scale_colour_manual(
+    values = wes_palette("Darjeeling1", n = length(C_values), type = "discrete"),
+    name   = "Categories"
+  ) +
+  scale_x_continuous(breaks = c(5, 10, 20, 30, 50, 100, 200, 300, 500)) +
+  scale_y_continuous(limits = c(0, NA),
+                     labels = number_format(accuracy = 0.01)) +
+  labs(
+    title    = "95th-percentile absolute deviation as a function of sample size",
+    subtitle = paste0(
+      "Median p95 with IQR across replicates. Units = co-assignment probability (0\u20131 scale).\n",
+      "Interpretation: in a typical sort of N participants, the worst 5% of card pairs have ",
+      "absolute errors at least this large."
+    ),
+    x = "Sample size (N)",
+    y = "95th-percentile |error| (co-assignment probability units)"
+  ) +
+  theme_linedraw(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    strip.text      = element_text(size = 10),
+    axis.text.x     = element_text(angle = 45, hjust = 1)
+  )
+
+```
+
+# Simulation 2: Heterogeneous card agreement (log-normal α_k)
+
+Simulation 1 assigns every card the same concentration parameter α, representing a card set where all items are equally clear (or equally ambiguous). Real card sets are heterogeneous: some cards have an obvious category mapping (low α_k) while others are genuinely contested (high α_k). The uniform-α model captures the *average* agreement level but cannot distinguish a uniformly moderate card set from one where half the cards are clear and half are ambiguous — even though these produce different co-assignment matrix structures and may require different N to recover reliably.
+
+Simulation 2 replaces the single α with a **card-specific α_k drawn from a log-normal distribution**:
+
+$$\alpha_k \sim \text{LogNormal}(\log(\alpha_{\text{med}}),\, \sigma_{\log}), \quad k = 1, \ldots, K$$
+
+- **$\alpha_{\text{med}}$** (median α): controls the typical agreement level — matched to the five values from Simulation 1 to enable direct comparison.
+- **$\sigma_{\log}$** (SD on the log scale): controls the spread of agreement across cards. At $\sigma_{\log} = 0.5$, 95% of cards fall within roughly 3-fold of the median; at $\sigma_{\log} = 1.5$, within roughly 20-fold — spanning from very clear to near-random within the same card set.
+
+K and C are held fixed at K = `r K_lognormal` and C = `r C_lognormal` (representative midpoint values from Simulation 1). The key comparison is: **at the same median α, does card-level heterogeneity increase the N required for recovery?**
+
+## DGM illustration
+
+The plot below shows the distribution of per-card α_k values generated by each combination of median_alpha and sigma_log. Each curve is a kernel density estimate over `r n_iterations` cards × 200 draws.
+
+```{r fig.width=13, fig.height=5}
+
+set.seed(2)
+
+expand_grid(
+  median_alpha = alpha_values,
+  sigma_log    = sigma_log_values
+) |>
+  mutate(
+    alpha_k = map2(median_alpha, sigma_log, \(m, s)
+      rlnorm(200 * K_lognormal, meanlog = log(m), sdlog = s)
+    )
+  ) |>
+  unnest(alpha_k) |>
+  mutate(
+    median_label = factor(paste0("\u03b1\u2098\u2091\u2099 = ", median_alpha),
+                          levels = paste0("\u03b1\u2098\u2091\u2099 = ", alpha_values)),
+    sigma_label  = factor(paste0("\u03c3\u2097\u2092\u2089 = ", sigma_log),
+                          levels = paste0("\u03c3\u2097\u2092\u2089 = ", sigma_log_values))
+  ) |>
+  ggplot(aes(x = alpha_k, colour = sigma_label, group = sigma_label)) +
+  geom_density(linewidth = 0.8, adjust = 1.2) +
+  geom_vline(aes(xintercept = median_alpha),
+             linetype = "dashed", colour = "grey40", linewidth = 0.4) +
+  facet_wrap(~ median_label, nrow = 1, scales = "free_x") +
+  scale_colour_manual(
+    values = wes_palette("Darjeeling1", n = length(sigma_log_values), type = "discrete"),
+    name   = "\u03c3\u2097\u2092\u2089 (log-scale spread)"
+  ) +
+  scale_x_log10(labels = number_format(accuracy = 0.01)) +
+  labs(
+    title    = "Distribution of per-card \u03b1\u2096 values under the log-normal DGM",
+    subtitle = paste0(
+      "Dashed line = median \u03b1. x-axis on log scale. Each panel = one median \u03b1 level.\n",
+      "Wider \u03c3\u2097\u2092\u2089 \u2192 greater spread from clearly-categorised cards (low \u03b1\u2096) ",
+      "to near-ambiguous cards (high \u03b1\u2096) within the same card set."
+    ),
+    x = "Card-specific \u03b1\u2096 (log scale)",
+    y = "Density"
+  ) +
+  theme_linedraw(base_size = 11) +
+  theme(legend.position = "bottom", strip.text = element_text(size = 10))
+
+```
+
+## Run simulation
+
+```{r}
+
+lognormal_parameters_grid <- expand_grid(
+  median_alpha = alpha_values,
+  sigma_log    = sigma_log_values,
+  K            = K_lognormal,
+  C            = C_lognormal,
+  N            = N_values,
+  iteration    = 1:n_iterations
+)
+
+if (file.exists("simulation_card_sort_lognormal.rds")) {
+
+  lognormal_results <- read_rds("simulation_card_sort_lognormal.rds")
+
+  if (nrow(lognormal_results) != nrow(lognormal_parameters_grid)) {
+    stop(
+      "Cached simulation_card_sort_lognormal.rds has ", nrow(lognormal_results),
+      " rows but the current grid has ", nrow(lognormal_parameters_grid), " rows.\n",
+      "Delete simulation_card_sort_lognormal.rds and re-render to regenerate."
+    )
+  }
+
+} else {
+
+  plan(multisession)
+  set.seed(43)
+
+  lognormal_results <- lognormal_parameters_grid |>
+    mutate(res = future_pmap(
+      list(median_alpha, sigma_log, K, C, N),
+      run_card_sort_sim_lognormal,
+      .progress = TRUE,
+      .options  = furrr_options(seed = TRUE)
+    )) |>
+    unnest_wider(res)
+
+  write_rds(lognormal_results, "simulation_card_sort_lognormal.rds")
+
+}
+
+```
+
+## Results
+
+### Summarise across iterations
+
+```{r}
+
+lognormal_summary <- lognormal_results |>
+  group_by(median_alpha, sigma_log, K, C, N) |>
+  summarise(
+    n_sim        = n(),
+    n_valid      = sum(!is.na(mantel_r)),
+    mean_r       = mean(mantel_r,    na.rm = TRUE),
+    median_r     = median(mantel_r,  na.rm = TRUE),
+    sd_r         = sd(mantel_r,      na.rm = TRUE),
+    lower_r      = quantile(mantel_r, 0.25, na.rm = TRUE),
+    upper_r      = quantile(mantel_r, 0.75, na.rm = TRUE),
+    mean_rmse    = mean(rmse,         na.rm = TRUE),
+    median_rmse  = median(rmse,       na.rm = TRUE),
+    mean_p95     = mean(p95_abs_dev,  na.rm = TRUE),
+    median_p95   = median(p95_abs_dev, na.rm = TRUE),
+    .groups      = "drop"
+  ) |>
+  mutate(mcse_mean_r = sd_r / sqrt(n_valid))
+
+```
+
+### Recovery curves
+
+Rows = σ_log (spread of per-card agreement); columns = median α. The **grey line** in each panel is the uniform-α result from Simulation 1 (K = `r K_lognormal`, C = `r C_lognormal`) at the same median α — serving as a baseline. Coloured log-normal lines above grey indicate heterogeneity *helps* recovery at that N (more variance in the true matrix makes correlation easier to detect); lines below grey would indicate it hurts.
+
+```{r fig.width=17, fig.height=8}
+
+# Pull the matching uniform results from Simulation 1 at K=K_lognormal, C=C_lognormal.
+# Replicate once per sigma_log level so the baseline appears in every row of the grid.
+uniform_ref <- simulation_summary |>
+  filter(K == K_lognormal, C == C_lognormal) |>
+  dplyr::select(median_alpha = alpha, N, median_r, lower_r, upper_r) |>
+  cross_join(tibble(sigma_log = sigma_log_values)) |>
+  mutate(sigma_label = "Uniform (Sim 1)")
+
+lognormal_plot_data <- lognormal_summary |>
+  dplyr::select(median_alpha, sigma_log, N, median_r, lower_r, upper_r) |>
+  mutate(sigma_label = paste0("\u03c3 = ", sigma_log))
+
+combined <- bind_rows(
+  uniform_ref,
+  lognormal_plot_data
+) |>
+  mutate(
+    sigma_label  = factor(sigma_label,
+                          levels = c("Uniform (Sim 1)",
+                                     paste0("\u03c3 = ", sigma_log_values))),
+    sigma_row    = factor(paste0("\u03c3\u2097\u2092\u2089 = ", sigma_log),
+                          levels = paste0("\u03c3\u2097\u2092\u2089 = ", sigma_log_values)),
+    median_label = factor(paste0("\u03b1\u2098\u2091\u2099 = ", median_alpha),
+                          levels = paste0("\u03b1\u2098\u2091\u2099 = ", alpha_values))
+  )
+
+sigma_colours <- c(
+  "Uniform (Sim 1)" = "grey60",
+  setNames(
+    wes_palette("Darjeeling1", n = length(sigma_log_values), type = "discrete"),
+    paste0("\u03c3 = ", sigma_log_values)
+  )
+)
+sigma_linetypes <- c("Uniform (Sim 1)" = "dashed",
+                     setNames(rep("solid", length(sigma_log_values)),
+                              paste0("\u03c3 = ", sigma_log_values)))
+
+combined |>
+  ggplot(aes(x = N, y = median_r,
+             colour = sigma_label, linetype = sigma_label, group = sigma_label)) +
+  geom_hline(yintercept = recovery_threshold, linetype = "dotted",
+             colour = "grey40", linewidth = 0.35) +
+  geom_linerange(aes(ymin = lower_r, ymax = upper_r),
+                 alpha = 0.2, linewidth = 0.6,
+                 position = position_dodge(width = 3),
+                 show.legend = FALSE) +
+  geom_line(linewidth = 0.7, position = position_dodge(width = 3)) +
+  geom_point(size = 1.6, position = position_dodge(width = 3)) +
+  facet_grid(sigma_row ~ median_label) +
+  scale_colour_manual(values = sigma_colours, name = NULL) +
+  scale_linetype_manual(values = sigma_linetypes, name = NULL) +
+  scale_x_continuous(breaks = c(5, 10, 20, 30, 50, 100, 200, 300, 500)) +
+  scale_y_continuous(limits = c(NA, 1),
+                     breaks = seq(0, 1, by = 0.2),
+                     labels = number_format(accuracy = 0.1)) +
+  labs(
+    title    = "Effect of card-level agreement heterogeneity on structural recovery",
+    subtitle = paste0(
+      "Rows = \u03c3\u2097\u2092\u2089 (spread of per-card \u03b1\u2096); columns = median \u03b1.\n",
+      "Dashed grey = uniform \u03b1 baseline (Sim 1, K = ", K_lognormal,
+      ", C = ", C_lognormal, "). Dotted line = r ", recovery_threshold, " threshold."
+    ),
+    x = "Sample size (N)",
+    y = "Median Mantel r"
+  ) +
+  theme_linedraw(base_size = 11) +
+  theme(legend.position = "bottom",
+        strip.text      = element_text(size = 10),
+        axis.text.x     = element_text(angle = 45, hjust = 1))
+
+```
+
+### Recovery threshold table
+
+Minimum N to achieve mean Mantel r ≥ `r recovery_threshold` at K = `r K_lognormal`, C = `r C_lognormal`. Rows = median α; columns = uniform baseline (Sim 1) and log-normal at each σ level.
+
+```{r}
+
+# Uniform N* at K=K_lognormal, C=C_lognormal
+uniform_nstar <- simulation_summary |>
+  filter(K == K_lognormal, C == C_lognormal, mean_r >= recovery_threshold) |>
+  group_by(alpha) |>
+  summarise(N_star = min(N), .groups = "drop") |>
+  complete(alpha = alpha_values, fill = list(N_star = NA_integer_)) |>
+  rename(median_alpha = alpha) |>
+  mutate(sigma_log = "Uniform")
+
+lognormal_nstar <- lognormal_summary |>
+  filter(mean_r >= recovery_threshold) |>
+  group_by(median_alpha, sigma_log) |>
+  summarise(N_star = min(N), .groups = "drop") |>
+  complete(median_alpha = alpha_values,
+           sigma_log    = sigma_log_values,
+           fill         = list(N_star = NA_integer_)) |>
+  mutate(sigma_log = as.character(sigma_log))
+
+nstar_wide <- bind_rows(uniform_nstar, lognormal_nstar) |>
+  mutate(sigma_log = factor(sigma_log,
+                            levels = c("Uniform", as.character(sigma_log_values)))) |>
+  pivot_wider(names_from = sigma_log, values_from = N_star)
+
+# Rename columns for display: median_alpha -> α (median); numeric σ -> "σ = X"
+names(nstar_wide)[names(nstar_wide) == "median_alpha"] <- "\u03b1 (median)"
+for (s in as.character(sigma_log_values)) {
+  names(nstar_wide)[names(nstar_wide) == s] <- paste0("\u03c3 = ", s)
+}
+
+# Spanner: group the log-normal σ columns under one header
+nstar_header <- setNames(
+  c(1L, 1L, length(sigma_log_values)),
+  c(" ", "Uniform (Sim 1)", paste0("Log-normal \u03b1\u2096 (K=", K_lognormal, ", C=", C_lognormal, ")"))
+)
+
+nstar_wide |>
+  kable(caption = paste0(
+    "Minimum N achieving mean Mantel r \u2265 ", recovery_threshold,
+    " at K = ", K_lognormal, ", C = ", C_lognormal,
+    ". NA = threshold not reached within tested range."
+  )) |>
+  kable_classic(full_width = FALSE) |>
+  add_header_above(nstar_header)
+
+```
+
+# Session info
+
+```{r}
+
+sessionInfo()
+
+```
