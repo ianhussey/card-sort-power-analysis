@@ -172,7 +172,7 @@ Raw data from two published closed sorts [a travel site, N = 185, 38 cards, 8 ca
 
 ## A latent-space model of card sorting
 
-I therefore built a DGP in which people, cards and categories share a common "meaning space" (Supplementary Materials give the formal model). Its intuition is simple. Each category is a point (a prototype) in that space, and each card sits near the category it was written for, though some drift towards a boundary between categories. Each participant perceives every card with some noise, and holds their own slightly shifted version of the category prototypes. In a closed sort, a participant puts each card into the category whose prototype is nearest to where they perceive the card. In an open sort, each participant decides how many groups to form (some people lump, others split) and groups the cards as they perceive them. Formally the closed-sort model is a Thurstonian (multinomial probit) choice model with random effects for participants [@thurstone_law_1927].
+I therefore built a DGP in which people, cards and categories share a common "meaning space" (Supplementary Text S1 gives the formal model). Its intuition is simple. Each category is a point (a prototype) in that space, and each card sits near the category it was written for, though some drift towards a boundary between categories. Each participant perceives every card with some noise, and holds their own slightly shifted version of the category prototypes. In a closed sort, a participant puts each card into the category whose prototype is nearest to where they perceive the card. In an open sort, each participant decides how many groups to form (some people lump, others split) and groups the cards as they perceive them. Formally the closed-sort model is a Thurstonian (multinomial probit) choice model with random effects for participants [@thurstone_law_1927].
 
 The model separates six sources of disagreement, each with a parameter that a researcher can reason about before a study (@tbl-sources). Two operate at the level of the card set: card-set clarity ($\tau$), which controls how far cards drift from the category they were written for, and the share of genuinely contested cards ($\pi_c$) that sit midway between two categories. Four operate at the level of people: momentary within-person noise ($\sigma_w$), heterogeneity in how careful participants are ($\kappa$), idiosyncratic between-person variation in where each person draws category boundaries ($\sigma_b$), and a minority subgroup (a share $\psi$ of participants) that holds a shared alternative mental model, displaced from the majority's by an amount s. The independent-response model contains only the analogues of $\tau$ and $\sigma_w$.
 
@@ -208,7 +208,7 @@ The Mantel correlation with the population matrix (N* where it reaches .90) is k
 
 ## Simulation design
 
-The simulations had two parts. The first was a focused grid around the calibrated values. Within-person noise and carefulness heterogeneity were fixed at $\sigma_w$ = 0.25 and $\kappa$ = 0.6. Card-set clarity ($\tau$ = 0.3, 0.5, 0.7) and between-person variation ($\sigma_b$ = 0, 0.2, 0.4) were crossed with the number of cards (K = 20, 40, 80), the number of categories (C = 5, 8) and 13 sample sizes from 5 to 300. Each cell used 200 card sets for closed sorts and 120 for open sorts (K = 20 and 40 only). The second part was a broad sweep of closed sorts over 320 conditions sampled at random from wide ranges of every parameter (K 15–80, C 4–10, $\tau$ 0.2–0.7, $\sigma_w$ 0.1–0.4, $\sigma_b$ 0–0.4, $\kappa$ 0–1, $\pi_c$ 0–0.3, $\psi$ 0–0.4, s 0.2–1.0), with 80 card sets per condition, sample sizes up to 500, and each condition scored at $\varepsilon$ = 0.05, 0.10 and 0.15. To summarise which factors drive the required sample size across the sweep, I fitted a linear regression of log N* on all the sampled factors (Supplementary Text S2). In both parts, the population quantities for each card set were computed from 10,000 (closed) or 2,000 (open) simulated participants. All code, cached results and reports are openly available (see Open Materials).
+The simulations had two parts. The first was a focused grid around the calibrated values. Within-person noise and carefulness heterogeneity were fixed at $\sigma_w$ = 0.25 and $\kappa$ = 0.6. Card-set clarity ($\tau$ = 0.3, 0.5, 0.7) and between-person variation ($\sigma_b$ = 0, 0.2, 0.4) were crossed with the number of cards (K = 20, 40, 80), the number of categories (C = 5, 8) and 13 sample sizes from 5 to 300. Each cell used 200 card sets for closed sorts and 120 for open sorts (K = 20 and 40 only). The second part was a broad sweep of closed sorts over 320 conditions sampled at random from wide ranges of every parameter (K 15–80, C 4–10, $\tau$ 0.2–0.7, $\sigma_w$ 0.1–0.4, $\sigma_b$ 0–0.4, $\kappa$ 0–1, $\pi_c$ 0–0.3, $\psi$ 0–0.4, s 0.2–1.0), with 80 card sets per condition, sample sizes up to 500, and each condition scored at $\varepsilon$ = 0.05, 0.10 and 0.15. To summarise which factors drive the required sample size across the sweep, I fitted a linear regression of log N* on all the sampled factors (Supplementary Text S2). The population quantities for each card set were computed from a large simulated sample: 10,000 participants in the focused closed-sort grid, 5,000 in the broad sweep and 2,000 in the open-sort grid (Supplementary Text S1). All code, cached results and reports are openly available (see Open Materials).
 
 # Results {#sec-results}
 
@@ -327,12 +327,13 @@ All code, cached simulation results and rendered reports are available at https:
 
 # Supplementary materials {.unnumbered}
 
-- Supplementary Figure S1. The resampling procedure's recommended sample size against dataset size, in populations with calibrated, low and very low agreement (from `code/simulation_resampling_critique.qmd`, §5).
-- Supplementary Table S1. Observed dependence statistics in the two closed-sort datasets, their permutation nulls, and the best fits of the independent-response and latent-space models (from `code/simulation_latent_space_dgp.qmd`, §1–2).
-- Supplementary Text S1. Formal specification of the latent-space model and the calibration procedure.
-- Supplementary Text S2. Specification of the linear regression used to summarise the broad sweep (`supplementary_materials.qmd`).
-- Supplementary Table S2. Practitioner sources: purposes described and sample sizes recommended (from `reports/literature_review_sample_size.md`, §2b).
+The supplementary materials (`supplementary_materials.qmd`) contain:
 
+- Supplementary Figure S1. The resampling procedure's recommended sample size against dataset size, in populations with calibrated, low and very low agreement and with no shared structure.
+- Supplementary Table S1. Dependence statistics in the two raw closed sorts, their permutation nulls, and the best fits of the independent-response and latent-space models.
+- Supplementary Text S1. Formal specification of the latent-space model, the calibration procedure, the estimands and the simulation design.
+- Supplementary Text S2. Specification of the linear regression used to summarise the broad sweep.
+- Supplementary Table S2. Practitioner sources: the purposes they describe and the sample sizes they recommend.
 
 # References {.unnumbered}
 
