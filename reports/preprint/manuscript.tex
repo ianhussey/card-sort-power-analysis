@@ -1,4 +1,5 @@
 % Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
@@ -7,21 +8,22 @@
   nonatbib,
   authoryear,
   preprint]{elsarticle}
-
+\usepackage{xcolor}
 \usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math}
+  \usepackage{unicode-math} % this also loads fontspec
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\ifPDFTeX\else  
-    % xetex/luatex font selection
+\ifPDFTeX\else
+  % xetex/luatex font selection
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -39,9 +41,6 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
-\usepackage{xcolor}
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-\setcounter{secnumdepth}{5}
 % Make \paragraph and \subparagraph free-standing
 \makeatletter
 \ifx\paragraph\undefined\else
@@ -67,8 +66,7 @@
 \makeatother
 
 
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{longtable,booktabs,array}
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -93,6 +91,8 @@
 % Set default figure placement to htbp
 \def\fps@figure{htbp}
 \makeatother
+
+
 % definitions for citeproc citations
 \NewDocumentCommand\citeproctext{}{}
 \NewDocumentCommand\citeproc{mm}{%
@@ -126,6 +126,18 @@
 \newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
 \newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
 \newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
 
 \usepackage{threeparttable}
 \usepackage{unicode-math}
@@ -177,11 +189,9 @@
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
 \journal{psyarxiv}
-
 \usepackage{bookmark}
-
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same} % disable monospaced font for URLs
+\urlstyle{same}
 \hypersetup{
   pdftitle={Resampling analyses cannot tell us how many participants a card sort needs: A simulation-based alternative},
   pdfauthor={Ian Hussey},
@@ -213,30 +223,33 @@ A simulation-based alternative}
 
         
 \begin{abstract}
-Practitioner guidance on how many participants a card sort needs (15,
-15--30, 30--50) traces back to one unpublished resampling analysis of a
-single dataset, and every empirical study since has repeated its design:
-draw subsets of participants from one sample, correlate each subset's
-similarity matrix with the full-sample matrix, and recommend the subset
-size at which the correlation crosses .90 or .95. I show that this
-design cannot answer the question it is used for. When participants sort
-completely at random, so that there is nothing to recover, it still
-recommends a sample size: exactly 81\% of whatever was collected at r =
-.90, and 90\% at r = .95. At realistic agreement it can land near a
-sensible answer, but its output cannot distinguish that case from one
-where it is badly wrong. As an alternative, I outline a design analysis
-that simulates card sorts from a generative model of individual sorting,
-calibrated to raw data from two published closed sorts, and asks at what
-sample size the decisions a researcher makes from a card sort are
-correct with a stated probability. There is no single answer. Most cards
-in a closed sort were placed acceptably with 10--30 participants, but
-placing every card acceptably with 80\% assurance needed a median of
-about 130 across 320 simulated conditions. The largest influences were
-the number of cards and the smallest difference in agreement the
-researcher cares about, followed by how much users differ in their
-mental models. Because calibration rests on two datasets, these numbers
-illustrate the approach rather than replace the old rules of thumb. I
-close with practical guidance for study designers.
+Practitioner guidance on how many participants a card sort needs
+(variously described as 15, 15--30, 30--50) appears to trace back to one
+unpublished resampling analysis of a single dataset, and empirical
+studies since have repeated its design: draw subsets of participants
+from one sample, correlate each subset's similarity matrix with the
+full-sample matrix, and recommend the subset size at which the Mantel
+correlation crosses .90 or .95. I show that this resampling approach
+cannot answer the question it is used for. When simulated participants
+sort cards completely at random, so that there is nothing to recover, it
+still recommends a sample size: exactly 81\% of whatever was collected
+at r = .90, and 90\% at r = .95. At realistic agreement it can land near
+the commonly repeated sample size recommendations, but its output cannot
+distinguish that case from one where it is badly wrong. As an
+alternative, I outline a design analysis that simulates card sorts from
+a generative model of individual sorting, calibrated to raw data from
+two published closed sorts, and asks at what sample size the decisions a
+researcher makes from a card sort are correct with a stated probability.
+There is no single answer. Most cards in a closed sort were placed
+acceptably with 10--30 participants, but placing every card acceptably
+with 80\% assurance needed a median of about 130 participants across 320
+simulated conditions. The largest influences were the number of cards
+and the smallest difference in agreement the researcher cares about,
+followed by how much users differ in their mental models. Because
+calibration rests on just two datasets, these numbers are intended to
+illustrate the simulation approach rather than replace the old rules of
+thumb with new ones. I close with practical guidance for study
+designers.
 \end{abstract}
 
 
@@ -255,15 +268,15 @@ size \sep simulation \sep
 
 \subsection{The practitioner question}\label{the-practitioner-question}
 
-Card sorting is one of the standard methods of information architecture.
-Participants group a set of cards, each naming a piece of content or a
-function, into categories that make sense to them (an open sort) or into
-categories the researcher provides (a closed sort). The aggregated sorts
-are then used to design or check a site's navigation, a product's menu
-structure, or the labels used for both. Every card sort has to recruit
-some number of participants, and recruitment is usually the main cost,
-so ``how many participants do I need?'' is one of the first questions a
-team asks.
+Card sorting is one of the standard methods of information architecture
+{[}citation needed, eg some UX tutorials and books{]}. Participants
+group a set of cards, each naming a piece of content or a function, into
+categories that make sense to them (an open sort) or into categories the
+researcher provides (a closed sort). The aggregated sorts are then used
+to design or check a site's navigation, a product's menu structure, or
+the labels used for both. Every card sort has to recruit some number of
+participants, and recruitment is usually the main cost, so ``how many
+participants do I need?'' is one of the first questions a team asks.
 
 Consider a team about to run a closed sort of 40 cards into eight
 candidate navigation categories for a retail website. If they consult
@@ -282,8 +295,8 @@ numbers come from, whether the analysis behind them can support them,
 and what a defensible answer would look like.
 
 To my knowledge, no power analysis or design analysis for card sorting
-exists. A search of the HCI, classification, psychology methods and
-sensory science literatures found only studies that resample a single
+exists. A non-systematic search of the HCI, classification, and
+psychology methods literatures found only studies that resample a single
 existing dataset. The nearest principled approaches are in neighbouring
 fields: precision-based margins of error for single card placements
 (\citeproc{ref-sauro_10_2012}{Sauro, 2012}), sample-size tables from
@@ -382,15 +395,15 @@ bears on purpose A. Applying the same numbers to placement, diagnosis,
 scheme comparison, segment comparison or terminology borrows them from
 an analysis that never looked at those questions.
 
-\subsection{Where the numbers come
-from}\label{where-the-numbers-come-from}
+\subsection{Where the rules of thumb come
+from}\label{where-the-rules-of-thumb-come-from}
 
-The common numbers have a short and traceable history. Tullis \& Wood
-(\citeproc{ref-tullis_how_2004}{2004}) presented an analysis of a single
-open card sort by 168 Fidelity Investments employees at the 2004
-Usability Professionals' Association conference. The work was never
-published as a peer-reviewed paper and no copy is publicly available.
-Its results are known mainly through Nielsen
+The commonly repeated rules of thumb have a relatively short and
+traceable history. Tullis \& Wood (\citeproc{ref-tullis_how_2004}{2004})
+presented an analysis of a single open card sort by 168 Fidelity
+Investments employees at the 2004 Usability Professionals' Association
+conference. The work was never published as a peer-reviewed paper and no
+copy is publicly available. Its results are known mainly through Nielsen
 (\citeproc{ref-nielsen_card_2004}{2004}), who reported correlations of
 about .75 with 5 participants, .90 with 15, .95 with 30 and .98 with 60,
 read ``15 users'' off the curve at r = .90, and recommended 30 for
@@ -532,9 +545,9 @@ unreliable. None of this work has been applied to card sorting, and no
 card sort study derives its sample size from an explicit model of how
 individual sorts arise.
 
-\subsection{This paper}\label{this-paper}
+\subsection{The current article}\label{the-current-article}
 
-This paper makes two claims. The first is a critique: the resampling
+This article makes two claims. The first is a critique: the resampling
 analysis measures how well part of a dataset agrees with the whole of
 it, not how well the data recover the structure in the population. It
 returns an answer even when there is no structure at all, so its output
@@ -623,9 +636,11 @@ collected, the procedure recommends a fixed share of it.
 I confirmed this by simulation. I generated a dataset of 1,000
 participants who each put 40 cards into eight categories at random, and
 ran the published procedure as if data collection had stopped at M = 30,
-60, 120, 250, 500 or 1,000, using the first M participants each time. In
-every case the curve crossed .90 at 81\% of M (24, 49, 97, 202, 405 and
-810 participants respectively) and .95 at 90\% of M
+60, 120, 250, 500 or 1,000, using the first M participants each time. As
+the cards were drawn at random, there were no true category structures
+or card features to recover: the data contains only noise and no signal.
+In every case the curve crossed .90 at 81\% of M (24, 49, 97, 202, 405
+and 810 participants respectively) and .95 at 90\% of M
 (Figure~\ref{fig-random}). For comparison I also correlated two
 independent samples of n participants, which share no one. This
 correlation stayed at approximately zero at every n, as it should when
@@ -649,141 +664,37 @@ structure to recover.}
 
 \end{figure}%
 
-\subsection{What random sorting would have produced in the published
-studies}\label{what-random-sorting-would-have-produced-in-the-published-studies}
-
-Because r²M is what each published analysis would have returned if its
-participants had sorted at random, it gives a benchmark for interpreting
-each published recommendation (Table~\ref{tbl-benchmark}). A published
-recommendation below this benchmark shows that the dataset contained
-some structure. It says nothing about how much structure, or about how
-many participants are needed to recover it.
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
-\caption{Published recommendations and the recommendation the same
-procedure would have produced had participants sorted at
-random.}\label{tbl-benchmark}\tabularnewline
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Study
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dataset size M
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Published recommendation
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Random-sorting benchmark, r = .90 (0.81M)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-r = .95 (0.90M)
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Study
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dataset size M
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Published recommendation
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Random-sorting benchmark, r = .90 (0.81M)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-r = .95 (0.90M)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Tullis \& Wood (\citeproc{ref-tullis_how_2004}{2004}) & 168 & 20--30 (r
-\(\approx\) .93--.95); Nielsen (\citeproc{ref-nielsen_card_2004}{2004}):
-15 (r = .90) & 136 & 151 \\
-Pechlevanoudis et al. (\citeproc{ref-pechlevanoudis_how_2023}{2023}) &
-203 and 210 & 15--20 & 164 and 170 & 183 and 189 \\
-Dougalis \& Katsanos (\citeproc{ref-dougalis_how_2025}{2025}) & 191 &
-8--12 & 155 & 172 \\
-Dougalis \& Katsanos (\citeproc{ref-dougalis_determining_2026}{2026}) &
-185 & 8--12 & 150 & 167 \\
-Kuric et al. (\citeproc{ref-kuric_card_2026}{2026}), within condition &
-40 per group & 5--25 (r \(\geq\) .90); 8--31 (r \(\geq\) .95) & 32 &
-36 \\
-\end{longtable}
-
-\emph{Note.} The benchmark assumes subsampling without replacement, as
-in Tullis and Wood; studies that resampled differently would have a
-somewhat different null value. Lantz et al.
-(\citeproc{ref-lantz_card_2019}{2019}) is omitted because its dataset
-sizes could not be checked.
-
-Most published recommendations sit well below their benchmarks, which is
-reassuring as far as it goes: those datasets were not noise. Kuric et
-al.'s (\citeproc{ref-kuric_card_2026}{2026}) hardest condition, card
-subsets of a banking site, is an exception. Its recommendations of 25
-participants at r \(\geq\) .90 and 31 at r \(\geq\) .95, from 40
-participants per group, sit close to the values random sorting would
-have produced (32 and 36).
-
-\subsection{The obvious objection: real participants are not
-random}\label{the-obvious-objection-real-participants-are-not-random}
-
-A reader may reasonably reply that real participants agree with each
-other, and ask whether the procedure works when they do. To check, I
-repeated the analysis on simulated populations with real structure,
-using the generative model described in Section~\ref{sec-alternative} at
-three levels of agreement: agreement calibrated to two published closed
-sorts, and two progressively noisier populations. Because the population
-is known in simulation, the procedure's recommendation can be compared
-with the true answer, the n at which a single sample correlates .90 with
-the population matrix.
-
-At calibrated agreement the procedure happened to land near the truth:
-it recommended 4--5 participants across all dataset sizes, against a
-true value of 5. As agreement fell, the recommendation began to track
-the size of the dataset. In the low-agreement population it ranged from
-14 (M = 30) to 33 (M = 1,000) against a true value of 36. In the
-very-low-agreement population it ranged from 20 to 114 depending only on
-when data collection stopped, against a true value of 134 (Supplementary
-Figure S1). The procedure was always too low, because each subset is
-part of its own reference: the published correlation overstated true
-recovery in almost every combination of M and n I simulated, by up to
-.16, and the gap closed only as M grew.
-
-The more important point is that a researcher holding one real dataset
-cannot tell which of these situations they are in. All four populations,
-including the one with no structure at all, produce a curve that rises
-smoothly to 1 and crosses .90. Nothing in that curve distinguishes a
-case where the answer is about right from one where it is too low by a
-factor of several, or from one where there is nothing to find. The
-method is also least informative exactly when the stakes are highest:
-low agreement is when a study needs more participants, and it is also
-when overlap inflation dominates the curve.
-
-\subsection{Correlation thresholds are not
-decisions}\label{correlation-thresholds-are-not-decisions}
-
-Even with the overlap removed, a whole-matrix correlation of .90 is a
-convention rather than a criterion tied to any decision. What a given
-correlation means depends on how much the co-assignment matrix varies:
-in a card set with a few very clear groups, a correlation of .90 can
-coexist with several cards being placed in the wrong category.
-Section~\ref{sec-lenient} shows that this is typical. The question a
-card sort study actually has to answer is whether the decisions taken
-from it (where to put each card, which cards to group, which labels to
-rename) are likely to be right. Answering that requires a model of how
-individual participants produce their sorts.
+Of course, one could reasonably reply that real participants agree with
+each other, and that the resampling approch will show higher
+correlations at lower sample size when they do. This is technically
+correct (see Supplementary Materials Figure S1). However, this does not
+make the resampling approach informative, as a given researcher holding
+a real dataset cannot tell which of these situations, or what mix of
+them, they are in. That is, to what degree is the convergence between
+the resamples and the full dataset due to the afformentioned statistical
+artifact, and to what degree is it due to real agreement on the cards
+and categories? The answer is unknowable, and worse again the resampling
+approach is least informative exactly when the stakes are highest: low
+agreement is when a study needs more participants, and it is also when
+artifactual overlap inflation dominates the curve. As such, the results
+of resampling analyses are therefore not suitable to answering the
+question of how many participants a card sort needs.
 
 \section{A simulation-based alternative}\label{sec-alternative}
 
+The question a card sort study actually has to answer is whether the
+decisions taken from it (where to put each card, which cards to group,
+which labels to rename) are likely to be right. Answering that requires
+a model of how individual participants produce their sorts.
+
 \subsection{Design analysis}\label{design-analysis}
 
-A design analysis answers the sample size question the same way a power
-analysis does. One specifies a plausible population, simulates many
-studies of each candidate size from it, scores each simulated study on
-the decision it would lead to, and finds the smallest size at which
-those decisions are good enough with a stated probability
+A design analysis answers the sample size question in a comparable way
+to how a power analysis does for Null Hypothesis Significance Testing.
+One specifies a plausible population, simulates many studies of each
+candidate size from it, scores each simulated study on the decision it
+would lead to, and finds the smallest size at which those decisions are
+good enough with a stated probability
 (\citeproc{ref-gelman_beyond_2014}{Gelman \& Carlin, 2014};
 \citeproc{ref-morris_using_2019}{Morris et al., 2019}). The population
 in this case is a data-generating process (DGP): a model of how a
