@@ -1,0 +1,905 @@
+---
+title: |
+  The birthday paradox in summary statistics:\
+  How often do error-free studies\
+  report duplicated values?
+author:
+  - name: Ian Hussey
+    email: ian.hussey@unibe.ch
+    affiliations:
+      - ref: unibe
+    attributes:
+        corresponding: true
+affiliations:
+  - id: unibe
+    name: University of Bern
+abstract: |
+  Methods to detect erroneous and fabricated data are attracting growing interest. One heuristic is duplication: identical summary statistics in supposedly independent samples, such as two trials from the same research group or two studies in a meta-analysis's forest plot, which may indicate a study counted twice, undeclared reuse of data, or fabrication. Using duplications as evidence requires knowing how often they occur by chance, and intuitions about coincidences are poor, as the birthday paradox illustrates. Previous work estimated chance probabilities case by case, by simulation. We give a general analytic approximation for approximately normal estimates such as means, standard deviations (SDs) and Cohen's d (in medicine more often called the standardized mean difference, SMD). A statistic whose sampling SD is s, reported to a rounding unit u, behaves like a birthday problem with about 3.5s/u equally likely values; requiring several independent estimates to match multiplies these numbers of values; and the number of comparable pairs searched determines how often some pair matches. The approximation extends to correlated repeated measures, such as baseline, post-treatment and follow-up assessments, where correlation makes joint matches across samples modestly more likely and matches between time points within a sample substantially more likely. It reproduced published case-specific simulations without simulation. We then applied it to forest plots of 10, 20 or 50 two-group studies, together with a simulation that extended it to Likert data, varying sample sizes and between-study heterogeneity. At 2 decimal places, single duplicated values were common: a duplicated Cohen's d occurred in 29–61% of forest plots of 10 studies and in nearly all plots of 50, and duplicated group means and SDs were more common still. Duplicated group means and SDs were common on narrow metrics such as item means and single items, but rare on wide metrics such as sum scores. Duplication of both groups' means and SDs was rare in every condition (at most 0.4% of forest plots), but became common on narrow metrics at 1 decimal place, and a matching Cohen's d added little beyond the four descriptives. For Likert data the approximation understated chance duplication. A single repeated value therefore carries essentially no evidential value, whereas a joint match of several independent statistics is strong evidence at typical reporting precision. Tools for detecting duplicated data should require joint matches, account for the number of pairs searched, and take the outcome's scale and reporting precision into account.
+format:
+  elsevier-pdf:
+    keep-tex: true
+    latex-tinytex: false
+    # The elsevier extension defaults to cite-method: natbib, which formats the
+    # reference list with elsarticle-harv.bst and ignores csl. Switch to
+    # citeproc so the APA 7th CSL below governs both in-text and list style.
+    cite-method: citeproc
+    # elsarticle.cls loads natbib unconditionally unless given nonatbib, and
+    # natbib then errors on the CSLReferences list citeproc emits. nonatbib is
+    # the class's own opt-out and is the supported way to pair elsarticle with citeproc.
+    classoption:
+      - nonatbib
+    fig-format: pdf # vector figures embedded in the PDF (no rasterization)
+    journal:
+      name: psyarxiv
+      formatting: preprint
+      cite-style: authoryear
+execute:
+  echo: false
+header-includes:
+      - \usepackage{threeparttable}
+      - \usepackage{unicode-math}
+      - \usepackage{amsmath}
+      - \usepackage[margin=4cm]{geometry} # tighter page margins
+      - \usepackage{etoolbox}
+      - \AtBeginEnvironment{longtable}{\footnotesize} # smaller font inside tables
+      - \AtBeginEnvironment{tabular}{\small}
+      # double the paragraph indent. AtBeginDocument because the elsevier
+      # template sets \parindent after header-includes.
+      - \AtBeginDocument{\setlength{\parindent}{2\parindent}}
+bibliography: bibliography.bib
+csl: apa.csl # APA Style 7th edition
+# Make each in-text citation a hyperlink to its reference-list entry.
+link-citations: true
+knitr:
+  opts_chunk:
+    dev: cairo_pdf # vector device
+---
+
+```{r}
+#| include: false
+# Own chunk: R parses a whole chunk before running it, so the locale must be set
+# before any chunk containing non-ASCII string literals (σ, δ, ≥, –) is parsed.
+invisible(Sys.setlocale("LC_ALL", "en_US.UTF-8"))
+```
+
+```{r}
+#| include: false
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+
+library(data.table)
+library(ggplot2)
+library(knitr)
+library(scales)
+
+# theme_minimal's light gridlines plus solid x and y axis lines and ticks
+theme_minimal_axes <- function(base_size = 9, ...) {
+  theme_minimal(base_size = base_size, ...) +
+    theme(axis.line  = element_line(colour = "black", linewidth = 0.3),
+          axis.ticks = element_line(colour = "black", linewidth = 0.3))
+}
+theme_set(theme_minimal_axes())
+
+# Results are produced by the scripts in the parent folder (see run_sims.sh):
+#   ../sim_main.R        -> ../results_main.rds        (main simulation)
+#   ../sim_extensions.R  -> ../results_extensions.rds  (Appendix C)
+#   ../sim_idealised.R   -> ../results_idealised.rds   (Appendix A, exact-sampling check)
+#   ../sim_correlated.R  -> ../results_correlated.rds  (Appendix A, repeated measures check)
+# ../approx_heuristics.R holds the analytic approximations.
+RDS_MAIN <- "../results_main.rds"
+RDS_EXT  <- "../results_extensions.rds"
+RDS_IDL  <- "../results_idealised.rds"
+RDS_COR  <- "../results_correlated.rds"
+for (f in c(RDS_MAIN, RDS_EXT, RDS_IDL, RDS_COR))
+  if (!file.exists(f)) stop("Simulation results not found: ", f, ". Run run_sims.sh first.")
+source("../approx_heuristics.R")
+
+fmt_p <- function(x) ifelse(x == 0, "0", ifelse(x < 0.001, formatC(x, format = "e", digits = 1),
+                                                 formatC(x, format = "f", digits = 3)))
+fmt_range <- function(x) {
+  lo <- fmt_p(min(x)); hi <- fmt_p(max(x))
+  ifelse(lo == hi, lo, paste0(lo, "–", hi))
+}
+pct <- function(x, digits = 0) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+
+type_labels <- c(cont_sd1 = "Continuous, σ = 1", cont_sd10 = "Continuous, σ = 10",
+                 likert1 = "1 item (1–7)", likert5mean = "5 items (1–7), mean",
+                 likert10sum = "10 items (1–5), sum")
+type_labels_tex <- c(cont_sd1 = "Continuous, $\\sigma = 1$", cont_sd10 = "Continuous, $\\sigma = 10$",
+                     likert1 = "1 item (1–7)", likert5mean = "5 items (1–7), mean",
+                     likert10sum = "10 items (1–5), sum")
+outcome_labels <- c(d = "Same Cohen's d", mean = "Same mean in a group", sd = "Same SD in a group",
+                    group_m_sd = "Same M & SD in a group", four = "Both groups' M & SD",
+                    all5 = "Both groups' M & SD + Cohen's d")
+outcome_tex <- c(d = "Same Cohen's $d$", mean = "Same mean in a group", sd = "Same SD in a group",
+                 group_m_sd = "Same M and SD in a group", four = "Both groups' M and SD",
+                 all5 = "Both groups' M and SD + Cohen's $d$")
+n_est <- c(d = 1, mean = 1, sd = 1, group_m_sd = 2, four = 4, all5 = 5)
+outcome_cols <- c(d = "#0072B2", mean = "#56B4E9", sd = "#009E73", group_m_sd = "#E69F00",
+                  four = "#D55E00", all5 = "#CC79A7")
+nscen_labels <- c(fixed20 = "n = 20", fixed100 = "n = 100", varying = "n varies (median 40)")
+
+# main simulation
+res_all <- readRDS(RDS_MAIN)
+res_all[, `:=`(
+  type_f    = factor(type, names(type_labels), type_labels),
+  outcome_f = factor(outcome, names(outcome_labels), outcome_labels),
+  n_f       = factor(n_scen, names(nscen_labels), nscen_labels),
+  het_f     = factor(het, c("none", "realistic"), c("No heterogeneity", "Realistic heterogeneity")),
+  upper95   = qbeta(0.975, hits + 1, R - hits),       # Clopper-Pearson upper bound
+  lower95   = ifelse(hits == 0, 0, qbeta(0.025, hits, R - hits + 1))
+)]
+res <- res_all[dp == 2]   # primary analyses use 2 dp
+R_MAIN <- res_all$R[1]
+
+# analytic approximations for the continuous conditions of the main simulation
+set.seed(1)
+het_par <- list(none = c(0, 0), realistic = c(0.25, 0.2))
+approx_main <- CJ(type = c("cont_sd1", "cont_sd10"), n_scen = c("fixed20", "fixed100", "varying"),
+                  het = c("none", "realistic"), dp = 1:3)[, {
+  sg <- if (type == "cont_sd1") 1 else 10
+  approx_condition(sg, n_draw_fun(n_scen), het_par[[het]][1], het_par[[het]][2], dp = dp)[, -"dp"]
+}, by = .(type, n_scen, het, dp)]
+cmp <- merge(res_all, approx_main, by = c("type", "n_scen", "het", "dp", "k", "outcome"))
+cmp[, ratio := p_approx / p]
+cmp_ok   <- cmp[hits >= 100 & hits <= R - 100]
+cmp_zero <- cmp[hits == 0]
+
+# share of four-estimate matches that also match on Cohen's d (1 dp, >= 50 four-estimate matches)
+q_tab <- dcast(res_all[dp == 1 & outcome %in% c("four", "all5")], type + n_scen + het + k ~ outcome, value.var = "hits")
+q_med <- q_tab[four >= 50, .(q = sprintf("%.2f", median(all5 / four))), by = type][, setNames(q, type)]
+
+# exact-sampling check of the pairwise approximations (Appendix A)
+idl <- readRDS(RDS_IDL)
+idl[, u := 10^-dp]
+idl[, `:=`(a_d   = u / (2 * sqrt(pi) * se_d(n, delta)),
+           a_all = (u / (2 * sqrt(pi) * se_m(n, sigma)))^2 * p_sd_exact(n, n, sigma, u)^2 *
+                   q_d(sigma, u, delta))]
+idl_delta <- merge(idl[delta == 0, .(n, sigma, dp, p0 = p_d)], idl[delta == 0.8, .(n, sigma, dp, p8 = p_d)],
+                   by = c("n", "sigma", "dp"))
+pct_drop_delta <- pct(mean(1 - idl_delta$p8 / idl_delta$p0))
+
+# correlated estimates: exact-sampling check (Appendix A)
+cor_chk <- readRDS(RDS_COR)
+cor_chk[, `:=`(r_am = across_means_sim / across_means_apx, r_as = across_sds_sim / across_sds_apx,
+               r_wm = within_mean_sim / within_mean_apx, r_ws = within_sd_sim / within_sd_apx)]
+cor_r2 <- unlist(cor_chk[dp == 2, .(r_am, r_as, r_wm, r_ws)])
+corr_rng_2dp <- paste0(sprintf("%.2f", min(cor_r2)), "–", sprintf("%.2f", max(cor_r2)))
+corr_max_1dp <- pct(max(abs(1 - unlist(cor_chk[dp == 1, .(r_am, r_as, r_wm, r_ws)]))))
+
+# worked example: the 16 variables of the two animal trials in Bolland et al. (2021, Table 1)
+bol <- fread(text = "variable|sd|u_m|u_sd|b_m|b_sd|b_both
+Weight (Intact)|9.7|1|0.1|9.23|1.2|0.1
+Weight (HxGH)|10.8|1|0.1|8.16|1.15|0.1
+Final weight (Intact)|18.3|0.1|0.1|0.52|0.66|<0.01
+Tibial cortical CSA % (Intact)|1.77|0.01|0.01|0.52|0.66|0.01
+Tibial cortical CSA % (HxGH)|1.89|0.01|0.01|0.49|0.62|0.01
+Periosteal MS/BS (Intact)|9.7|0.1|0.1|0.92|1.28|0.01
+Periosteal MS/BS (HxGH)|3.8|0.01|0.1|0.25|3.25|0.01
+Periosteal MAR (Intact)|0.28|0.01|0.01|3.16|4.46|0.14
+Periosteal MAR (Hx)|0.25|0.01|0.01|3.54|4.84|0.18
+Periosteal MAR (HxGH)|0.68|0.01|0.01|1.3|1.75|0.03
+Periosteal BFR (Intact)|34.3|1|0.1|2.59|0.36|0.01
+Periosteal BFR (HxGH)|64.5|1|0.1|1.33|0.21|<0.01
+Endocortical MS/BS (HxGH)|11.61|0.1|0.01|0.75|0.11|<0.01
+Endocortical MAR (Intact)|0.21|0.01|0.01|4.22|5.83|0.24
+Endocortical MAR (HxGH)|0.34|0.01|0.01|2.66|3.53|0.1
+Endocortical BFR (HxGH)|32.9|0.01|0.1|0.02|0.36|<0.01", sep = "|", colClasses = list(character = "b_both"))
+bol[, a_m := p_pair(0, 2 * se_m(10, sd)^2, u_m)]
+bol[, a_sd := mapply(p_sd_exact, 10, 10, sd, u_sd)]
+bol[, b_both_txt := sub("<", "$<$", b_both)]
+bol_r <- c(100 * bol$a_m / bol$b_m, 100 * bol$a_sd / bol$b_sd)
+bol_med <- sprintf("%.2f", median(bol_r))
+bol_n_within <- sum(abs(bol_r - 1) <= 0.10)
+
+# extension simulations (Appendix C)
+ext <- readRDS(RDS_EXT)
+ext[, type_f := factor(type, names(type_labels), type_labels)]
+```
+
+# Introduction
+
+## Detecting erroneous and fabricated data
+
+Interest in methods that detect errors and fabrication in published research has grown in recent years. Examples include tests of whether reported means are possible given the sample size and scale [GRIM, @brown_grim_2017], and analyses of whether baseline variables in randomised trials are too similar or too different to be explained by randomisation [@carlisle_data_2017]. These methods share a logic. They define what the data should look like if they were generated honestly and reported accurately, and they flag deviations that are improbable under that null model.
+
+One simple heuristic is *duplication*: identical values appearing where independent data should produce different ones. Identical summary statistics have been used as evidence of problems in several settings: means and SDs repeated across supposedly independent trials or cohorts from the same research group [@bolland_identical_2021], summary statistics that are implausibly similar across conditions [@simonsohn_just_2013], and repeated rows in meta-analyses. Duplicated statistics can arise from:
+
+- the same study counted twice, for example in a meta-analysis;
+- the same data published more than once without the reuse being declared (e.g., in different languages or journals);
+- copy-paste errors during reporting or data extraction; or
+- fabricated data.
+
+A recent example concerns a meta-analysis of acceptance and commitment therapy for depressive disorders [@zhao_effect_2023]. In a PubPeer thread (<https://pubpeer.com/publications/E358345411CABE616F995B99D10B99>), a commenter noted that two rows of the meta-analysis's data table reported identical means, SDs and sample sizes in both the treatment and control conditions. In reply, the authors confirmed that the two entries came from the same research team's study, published once in Chinese and once in English. The duplication had not been recognised because the Chinese- and English-language databases were searched separately.
+
+## Duplications may not be as rare as we think
+
+Inferences of this kind rest on an implicit assumption: that a duplication is improbable unless something has gone wrong. People are poor at judging the probability of coincidences [@diaconis_methods_1989]. The best-known illustration is the *birthday problem*, often called the *birthday paradox* because its answer is so counterintuitive: in a group of just 23 people, there is a better than 50% chance that two share a birthday, even though there are 365 possible birthdays. The intuition fails because the relevant quantity is not the number of people but the number of *pairs*. With 23 people there are 253 pairs, each of which could match.
+
+Searches for duplicated statistics have the same structure. A table that reports the same statistic for $m$ groups contains $\binom{m}{2}$ pairs that could match, and a meta-analysis's forest plot of $k$ studies contains $\binom{k}{2}$ pairs of studies: 45 for $k = 10$ and 1,225 for $k = 50$. Moreover, the statistics that might match are not spread uniformly over their possible range, and non-uniformity makes matches *more* likely [@munford_note_1977]. Estimates from samples of similar populations cluster around the population value. With $n = 100$ per group, for example, the standard error of Cohen's $d$ is about 0.14, so nearly all estimates fall within about $\pm 0.3$ of the true effect. At two decimal places that is only a few dozen commonly used values: fewer "days" than the birthday paradox has. Chance duplications of a single statistic may therefore be common, and their evidential value low.
+
+## Prior work
+
+The most direct examination of this question is by @bolland_identical_2021. Authors of trials and cohort studies whose summary statistics had been questioned argued that identical means and SDs were to be expected, because their samples came from homogeneous populations. Bolland and colleagues estimated the chance probability of identical summary statistics in three ways: by simulating data from the reported summary statistics of the studies in question, by repeatedly re-randomising raw data from their own laboratory, and by counting identical statistics between the arms of 5,087 published trials [@carlisle_data_2017]. Both an identical mean and an identical SD for a variable in two independent groups was uncommon (less than about 3%) unless values were rounded to one significant figure, rounding mattered more than the size of the SD, and many joint matches were very improbable. The proportion of identical statistics did not, however, consistently distinguish datasets with integrity concerns from control datasets.
+
+This work established that duplications can be evaluated against a chance model. Its estimates are specific to the variables, sample sizes and rounding of the cases examined, however, and each new case requires its own simulation. What is missing is a general account of the base rate of chance duplication: which features of a statistic and its reporting determine how often it is duplicated by chance, how the base rate scales with the number of values compared, and how much is gained by requiring several statistics to match at once.
+
+## The present study {#sec-intro-present}
+
+Before duplications can be used as evidence of error, reuse or fabrication, we need their *base rate in the absence of any such problem*. That base rate is the null hypothesis against which an observed duplication should be judged. If chance duplications are common, observing one tells us little. If they are very rare, observing one is diagnostic.
+
+We first give a general analytic approximation for this base rate (@sec-approx). It applies to summary statistics that are approximately normally distributed across samples: means, SDs and standardised mean differences such as Cohen's $d$, which in medicine is more often called the standardized mean difference (SMD). We use the term Cohen's $d$ throughout. The approximation covers comparisons between independent samples (different studies, or different groups within a study) and between correlated estimates from the same participants measured repeatedly, such as at baseline, post-treatment and follow-up. It shows that the base rate depends on three things: the spread of each statistic relative to the unit to which it is rounded, the number of statistics that must match jointly, and the number of pairs of values compared. As a worked example, it reproduces the simulations of @bolland_identical_2021 without simulation.
+
+We then apply the approximation in depth to the setting with the most pairs of values: forest plots in meta-analyses of two-group comparisons (@sec-fp). There we also simulate semi-realistic forest plots, both to check the approximation and to extend it to Likert-type data, heterogeneous studies and varying sample sizes, which it does not easily accommodate. Our research question was: is the base rate of chance duplications low enough that observed duplications could be used to infer that errors, undeclared reuse or fabrication have occurred, and on what does the answer depend?
+
+# A general approximation for chance duplication {#sec-approx}
+
+## What can be duplicated by chance {#sec-scope}
+
+We consider duplications of statistics that *estimate* population quantities: means, SDs and Cohen's $d$. Under the null model of independent, error-free samples, these are random variables with known sampling distributions. Given the population and the design, the probability that two samples report the same values can therefore be derived or simulated from first principles. Each is reported rounded to some unit $u$: 0.1 at 1 decimal place (dp), 0.01 at 2 dp, and so on. Rounding is what makes a duplication possible at all, because two continuous values almost never coincide exactly.
+
+Three other kinds of reported number are outside our scope.
+
+- *Sample sizes.* $N$ is a feature of a study's design and recruitment, not an estimate of a population parameter. It is shaped by power analyses, recruitment targets and resources, by conventions and round numbers (e.g., 20, 30 or 50 per group), and by attrition and exclusions. There is no sampling model from which the probability that two studies share the same $N$ could be derived, and sample sizes probably cluster on a small number of common values. Their base rate of duplication is an empirical question. Sample size still enters our analyses, because it determines how precise the estimates are and therefore how often they coincide. Results for samples of equal size give the base rate of duplicated estimates *conditional on* matching sample sizes.
+- *Proportions and counts.* These are discrete: a proportion from $n$ participants is a multiple of $1/n$, and the number of possible values, not the rounding unit, often limits how many distinct values can occur. Their chance of duplication can be computed exactly from the binomial distribution, but it behaves differently from that of continuous estimates, and we do not treat it here.
+- *Correlation coefficients.* These are bounded, their sampling SD depends on the population correlation, and they are often reported to only two decimal places. They could be treated with the same approach after a Fisher transformation, but we do not do so here.
+
+## One pair of values
+
+Suppose a statistic $X$ (a Cohen's $d$, a mean or an SD) is approximately normally distributed across samples, with sample $i$'s value $X_i \sim N(\mu_i, s_i^2)$, and is reported rounded to a unit $u$. When $u$ is small relative to the spread $s$, the probability that two independent samples report the same rounded value is
+$$
+p_{ij} \approx u \cdot \phi\!\left(\mu_i - \mu_j;\; s_i^2 + s_j^2\right) = \frac{u}{\sqrt{2\pi(s_i^2+s_j^2)}}\exp\!\left(-\frac{(\mu_i-\mu_j)^2}{2(s_i^2+s_j^2)}\right),
+$$ {#eq-pair}
+where $\phi(x; v)$ is the normal density with variance $v$ (Appendix A). For samples whose statistics have the same distribution, this simplifies to
+$$
+p \approx \frac{u}{2\sqrt{\pi}\,s} = \frac{1}{D}, \qquad D = \frac{2\sqrt{\pi}\,s}{u} \approx 3.5\,\frac{s}{u}.
+$$ {#eq-equal}
+$D$ is the *effective number of values*: the statistic behaves like a birthday problem with $D$ equally likely "days". It is the number of rounding units the statistic is spread over. It does not depend on the statistic's mean, and it depends on the spread and the rounding only through their ratio $s/u$. Each additional decimal place multiplies $D$ by 10. Larger samples shrink $s$ and so make chance duplications *more* likely.
+
+The approximation assumes that the density of the difference is roughly constant within one rounding unit. Its relative error is about $u^2/(12(s_i^2+s_j^2))$, about 4% even when $s = u$ (Appendix A). It breaks down when the statistic varies less than one rounding unit across samples, in which case nearly every sample reports the same value, and for discrete data, whose possible values may be spaced more widely than the rounding unit.
+
+## Many pairs: the birthday paradox
+
+A set of $m$ values of the same statistic from independent samples contains $\binom{m}{2}$ pairs. Treating rare matches across pairs as approximately independent [@arratia_poisson_1990],
+$$
+P(\geq 1 \text{ duplicated pair}) \approx 1 - \exp(-\lambda), \qquad \lambda = \sum_{i<j} p_{ij} = \tbinom{m}{2}\,\bar p,
+$$ {#eq-plot}
+where $\lambda$ is the expected number of duplicated pairs and $\bar p$ is the average of $p_{ij}$ over pairs. A duplication becomes more likely than not at about $m \approx 1.2\sqrt{D}$ values; with $D = 365$ this gives the birthday paradox's 23.
+
+Only pairs of comparable values contribute appreciably to $\lambda$: the same statistic of the same variable, on the same scale, in samples from similar populations. For pairs of values whose expected difference is many times their spread, the exponential term in @eq-pair makes $p_{ij}$ negligible. The number of comparable pairs is therefore what matters, not the number of values reported. The same logic applies to the number of pairs *searched*: a duplication found by scanning a large table, many tables or many articles should be judged against the base rate for everything scanned, not for the one pair in which it was found.
+
+## The spread of common estimates
+
+For $n$ participants per group, an outcome with population SD $\sigma$ (in the units in which it is reported) and a true standardised effect $\delta$ between two groups, the sampling SDs are approximately
+$$
+s_d \approx \sqrt{\frac{2}{n} + \frac{\delta^2}{4n}}, \qquad s_M = \frac{\sigma}{\sqrt n}, \qquad s_{SD} \approx \frac{\sigma}{\sqrt{2(n-1)}}
+$$ {#eq-se}
+[@hedges_statistical_1985]. The expression for the SD is a large-sample approximation. In small samples the SD's sampling distribution is right-skewed: for normal data its skewness is about 0.17 at $n = 20$ and 0.41 at $n = 5$. The match probability is insensitive to modest skew, however, because it depends only on the overlap of the two densities. The exact distribution of the SD (a scaled $\chi$ distribution) gives a closed-form match probability that differs from the normal approximation by less than 1% for $n \geq 15$ and by about 4% at $n = 5$ (Appendix A). We use the exact form throughout. For non-normal data, such as Likert responses, SDs can be more variable and more skewed. Differences between populations (e.g., between-study heterogeneity in a meta-analysis) add the variance of the true values to $s^2$, which spreads the statistic and makes duplication *less* likely. The true effect enters $s_d$ only through the small term $\delta^2/4n$, so it barely affects duplication of Cohen's $d$.
+
+## Joint matches
+
+More generally, suppose two samples report a set of $j$ estimates, and the vector of differences between them, $\boldsymbol\Delta$, is approximately multivariate normal with mean $\boldsymbol\mu_\Delta$ and covariance matrix $\Sigma_\Delta$. The probability that all $j$ rounded estimates match is then approximately
+$$
+P(\text{all } j \text{ match}) \approx u^j\,\phi_j(\boldsymbol\mu_\Delta;\,\Sigma_\Delta),
+$$ {#eq-joint}
+the multivariate analogue of @eq-pair. When the estimates are independent, this is the product of their individual probabilities, so the effective numbers of values multiply. Under normality, the mean and SD of a sample are independent, so the probability that two groups match on both is $p_M \, p_{SD}$. Two independent groups each contribute a mean and an SD, so matching both groups' means and SDs has probability about $p_M^2\,p_{SD}^2$.
+
+A statistic derived from others, such as Cohen's $d$ computed from two groups' means and SDs, adds less. Matching rounded descriptives can hide unrounded differences of up to one rounding unit, which can still change the rounded $d$, so a matching $d$ is not guaranteed. If $q_d$ is the probability that Cohen's $d$ also matches given that the four descriptives do, then matching all five has probability about $p_M^2\,p_{SD}^2\,q_d$. When the means and $d$ are reported to the same precision, $q_d \approx 1 - 0.46/\sigma$: about one half for $\sigma = 1$, and close to 1 for $\sigma \geq 10$ (Appendix A).
+
+@tbl-heuristic applies the approximations at 2 dp to single estimates and to sets of independent estimates checked jointly. Each additional estimate checked jointly makes chance duplication far rarer. A single estimate has only some 25 to 800 effective values, so it is likely to be duplicated by chance among a handful to a few dozen samples. A group's mean and SD has about a thousand to a few hundred thousand. Both groups' means and SDs have about $10^6$ to $10^{11}$, so their chance duplication becomes likely only among a thousand to hundreds of thousands of studies. Adding Cohen's $d$ to the four descriptives multiplies $D$ by $1/q_d$, which matters only on narrow scales. Cohen's $d$ is also the only single estimate whose $D$ does not depend on the scale of the outcome, and it has fewer effective values the larger the studies.
+
+```{r}
+#| label: tbl-heuristic
+#| tbl-cap: "Effective number of values $D$ (@eq-equal) and $k_{50}$, the number of identically distributed values (or sets of values) at which at least one duplicate becomes more likely than not ($k_{50} \\approx 1.2\\sqrt{D}$), for single estimates and for sets of 2, 4 and 5 independent estimates checked jointly. Values are for 2 dp, true effect $\\delta = 0.3$, no heterogeneity and equal sample sizes, by $n$ per group and the outcome's population SD $\\sigma$. Sets of 4 and 5 estimates are those of two independent groups, as in a two-group study; in a forest plot, $k_{50}$ for these is a number of studies. A study contributes two groups, however, so a duplicated mean, SD or group M and SD becomes likely in somewhat fewer studies than $k_{50}$."
+fmt_big <- function(x) ifelse(x < 1e4, formatC(signif(x, 2), format = "d", big.mark = ","),
+                              sprintf("$%.1f \\times 10^{%d}$", x / 10^floor(log10(x)), as.integer(floor(log10(x)))))
+k50_of <- function(D) 0.5 + sqrt(0.25 + 2 * log(2) * D)
+u2 <- 0.01
+heur <- rbindlist(lapply(c(20, 100), function(nn) rbindlist(lapply(c(1, 10), function(sg) {
+  pm <- p_pair(0, 2 * se_m(nn, sg)^2, u2); ps <- p_sd_exact(nn, nn, sg, u2); pd <- p_pair(0, 2 * se_d(nn, 0.3)^2, u2)
+  data.table(n = nn, sigma = sg,
+             set = c("d", "m", "sd", "grp", "four", "five"),
+             D = 1 / c(pd, pm, ps, pm * ps, (pm * ps)^2, (pm * ps)^2 * q_d(sg, u2, 0.3)))
+}))))
+heur <- heur[!(set == "d" & sigma == 10)]
+heur[, k50 := k50_of(D)]
+set_labels <- c(d = "Cohen's $d$", m = "Mean", sd = "SD", grp = "M and SD of a group",
+                four = "Both groups' M and SD", five = "Both groups' M and SD + $d$")
+set_n <- c(d = 1, m = 1, sd = 1, grp = 2, four = 4, five = 5)
+wide <- dcast(heur, set + sigma ~ n, value.var = c("D", "k50"))
+wide[, set := factor(set, names(set_labels))]
+setorder(wide, set, sigma)
+cols <- as.vector(rbind(paste0("D_", c(20, 100)), paste0("k50_", c(20, 100))))
+wide[, (cols) := lapply(.SD, fmt_big), .SDcols = cols]
+wide[, `:=`(Estimates = ifelse(sigma == 1 | set == "d", set_labels[as.character(set)], ""),
+            No = ifelse(sigma == 1 | set == "d", as.character(set_n[as.character(set)]), ""),
+            Sigma = ifelse(set == "d", "any", as.character(sigma)))]
+kable(wide[, c("Estimates", "No", "Sigma", cols), with = FALSE], format = "latex", booktabs = TRUE,
+      escape = FALSE, linesep = "", align = paste0("lcc", strrep("r", 4)),
+      col.names = c("Estimates checked", "Number", "$\\sigma$", rep(c("$D$", "$k_{50}$"), 2))) |>
+  kableExtra::add_header_above(c(" " = 3, "$n = 20$" = 2, "$n = 100$" = 2),
+                               escape = FALSE) |>
+  kableExtra::kable_styling(font_size = 9)
+```
+
+## Correlated estimates: repeated measures {#sec-corr}
+
+Many studies report the same groups at several time points, for example at baseline, post-treatment and follow-up. Estimates from the same participants are correlated, so the joint probabilities above do not apply directly. @eq-joint does, however, with $\Sigma_\Delta$ reflecting the correlations. For a simple but common case, consider a group of $n$ participants measured at $T$ time points, with the same population SD $\sigma$ at each time point and correlation $\rho$ between any two time points.
+
+**Across independent samples.** Two independent studies (or groups) each report the group's means at all $T$ time points. The differences between their means have correlation matrix $R$, with $\rho$ off the diagonal, so by @eq-joint the probability that all $T$ means match is $p_M^T/\sqrt{\det R}$. Sample SDs (and variances) from bivariate normal data correlate about $\rho^2$, so the probability that all $T$ SDs match is $p_{SD}^T/\sqrt{\det R^{(2)}}$, where $R^{(2)}$ has $\rho^2$ off the diagonal. Means and SDs remain independent of each other. Correlation therefore makes joint matches more likely than for independent estimates, by the inflation factors in @tbl-corr. These are modest unless correlations are high: for two time points and $\rho = .5$, joint matches of means are only 15% more likely than for independent estimates, and for three time points and $\rho = .9$ about six times more likely. Since each additional time point divides the probability by about $D$, which is typically in the dozens to hundreds, correlated time points still make joint matches much rarer.
+
+**Within a sample.** A duplication may also occur between time points of the same group, for example an identical mean at baseline and follow-up. If the true change is $\Delta\mu$, the difference between the two sample means has variance $2s_M^2(1-\rho)$, so
+$$
+p_{\text{within}} \approx u \cdot \phi\!\left(\Delta\mu;\; 2 s_M^2 (1-\rho)\right),
+$$ {#eq-within}
+and for SDs, with no true change in SD, $p_{SD}/\sqrt{1-\rho^2}$. Without true change, a within-group match of means is therefore $1/\sqrt{1-\rho}$ times as likely as a match between independent groups: 1.4 times for $\rho = .5$ and 3.2 times for $\rho = .9$ (@tbl-corr). A true change reduces it, through the exponential term in @eq-within, once the change is large relative to $s_M\sqrt{2(1-\rho)}$. Stable measures with little change over time therefore produce identical means and SDs across time points more often than intuition might suggest.
+
+An exact-sampling check of these approximations, for $n = 20$ to 100 and $\rho = .3$ to $.8$, agreed with them to within Monte Carlo error at 2 dp (ratios of `r corr_rng_2dp`), and to within `r corr_max_1dp` at 1 dp with three time points (Appendix A). The approximations assume compound symmetry and multivariate normality. Other correlation structures can be handled through @eq-joint with the appropriate $\Sigma_\Delta$.
+
+```{r}
+#| label: tbl-corr
+#| tbl-cap: "Inflation of chance duplication by correlation between repeated measures, relative to independent estimates, for $T$ time points with correlation $\\rho$ between any two. Across samples: the probability that two independent samples match on all $T$ means (or all $T$ SDs) of a group, divided by the probability for $T$ independent estimates. Within a sample: the probability that the same group's mean (or SD) is identical at two time points, with no true change, divided by the probability for two independent groups."
+corr_tab <- CJ(rho = c(0.3, 0.5, 0.7, 0.9), T = 2:3)[, .(
+  means = inflation_means(T, rho), sds = inflation_sds(T, rho)), by = .(rho, T)]
+corr_w <- dcast(corr_tab, rho ~ T, value.var = c("means", "sds"))
+corr_w[, `:=`(within_m = 1 / sqrt(1 - rho), within_s = 1 / sqrt(1 - rho^2))]
+num_cols <- setdiff(names(corr_w), "rho")
+corr_w[, (num_cols) := lapply(.SD, function(x) sprintf("%.2f", x)), .SDcols = num_cols]
+corr_w[, rho := sprintf("%.1f", rho)]
+setcolorder(corr_w, c("rho", "means_2", "means_3", "sds_2", "sds_3", "within_m", "within_s"))
+kable(corr_w, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "crrrrrr",
+      col.names = c("$\\rho$", "$T = 2$", "$T = 3$", "$T = 2$", "$T = 3$", "Mean", "SD")) |>
+  kableExtra::add_header_above(c(" " = 1, "All means" = 2, "All SDs" = 2, " " = 2)) |>
+  kableExtra::add_header_above(c(" " = 1, "Across independent samples" = 4, "Within a sample" = 2)) |>
+  kableExtra::kable_styling(font_size = 9)
+```
+
+A two-arm trial with baseline, post-treatment and follow-up assessments reports up to 12 descriptive statistics: a mean and SD for each arm at each time point. Its two arms are independent samples. At baseline, after successful randomisation, they come from the same population, so identical baseline means or SDs in the two arms occur with the probabilities of @eq-equal: often, for narrow outcomes. After treatment, the arms' means differ by the treatment effect, which reduces the chance of identical means through @eq-pair. Within each arm, identical values across time points are governed by @eq-within. Comparing two such trials, a match on all 12 statistics has probability of roughly $(p_M\,p_{SD})^6$ times the inflation factors for three time points in each arm.
+
+## Worked example: identical statistics in two animal trials
+
+@bolland_identical_2021 examined two trials, reported as independent, of rats in groups of 10, which shared three treatment groups and 16 variables. They estimated, by 100,000 simulations of normal data with the population mean and SD of each variable, the probability that two independent groups report an identical mean, an identical SD, or both. @tbl-bolland compares their simulated estimates with @eq-equal and the exact SD match probability, using their population SDs, $n = 10$ and the reported rounding of each statistic. The approximation reproduces their estimates closely: across their 32 probabilities of an identical mean or an identical SD, the ratio of approximation to simulation had a median of `r bol_med`, and `r bol_n_within` of the 32 were within 10%; the exception rested on about 20 simulated matches. Their probabilities of both an identical mean and SD rest on only a handful of simulated matches each, and agreed approximately. Simulation is therefore unnecessary for questions of this kind: each probability takes one line of arithmetic.
+
+```{r}
+#| label: tbl-bolland
+#| tbl-cap: "Probability (%) that two independent groups of 10 animals report an identical mean, an identical SD, or both, for the 16 variables of the two trials examined by @bolland_identical_2021: their simulations (Sim., 100,000 replications) and our approximation (Approx.). SD is the population SD of the variable used in their simulations; $u_M$ and $u_{SD}$ are the rounding units of the reported means and SDs (the finer of the two trials' when they differed)."
+bol_show <- bol[, .(Variable = gsub("%", "\\%", variable, fixed = TRUE), SD = formatC(sd, format = "fg", digits = 3),
+                    uM = formatC(u_m, format = "fg"), uSD = formatC(u_sd, format = "fg"),
+                    bm = sprintf("%.2f", b_m), am = sprintf("%.2f", 100 * a_m),
+                    bs = sprintf("%.2f", b_sd), as = sprintf("%.2f", 100 * a_sd),
+                    bb = b_both_txt, ab = sprintf("%.3f", 100 * a_m * a_sd))]
+kable(bol_show, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "lrrrrrrrrr",
+      col.names = c("Variable (group)", "SD", "$u_M$", "$u_{SD}$", rep(c("Sim.", "Approx."), 3))) |>
+  kableExtra::add_header_above(c(" " = 4, "Mean" = 2, "SD" = 2, "Mean and SD" = 2)) |>
+  kableExtra::kable_styling(font_size = 8, latex_options = "scale_down")
+```
+
+# Application: duplications in meta-analytic forest plots {#sec-fp}
+
+A meta-analysis's forest plot is the setting with the most comparable pairs. Every study estimates the same quantity in samples from similar populations, and forest plots commonly include 10 to 50 studies or more. A forest plot of two-group comparisons on a continuous outcome typically reports each group's mean, SD and sample size, together with Cohen's $d$. We organise duplications in forest plots by the number of estimates that match jointly:
+
+1. **One estimate:** two studies report the same Cohen's $d$; or two groups from different studies report the same mean, or the same SD.
+2. **Two estimates:** two groups from different studies report the same mean *and* SD. This is what a reused control (or intervention) group would look like.
+3. **Four estimates:** two studies report the same M1, SD1, M2 and SD2.
+4. **Five estimates:** two studies report the same M1, SD1, M2, SD2 and Cohen's $d$. This is what a study entered twice would look like.
+
+It might seem that Cohen's $d$ is redundant in the five-estimate level: it is computed from the two means and SDs, so if all four match, Cohen's $d$ should match too. Once values are rounded, however, this no longer holds (@sec-approx). Conversely, whether a reported Cohen's $d$ can be recovered from the reported means and SDs, allowing for rounding, is itself a forensic check of internal consistency, of the kind included in trustworthiness assessments such as INSPECT-SR [@wilkinson_inspect-sr_2025]. We therefore treat Cohen's $d$ as a separate piece of information, and comparing the four- and five-estimate levels shows how much a matching Cohen's $d$ adds. The levels also map onto a natural workflow. A reader may first notice repeated effect sizes visually in the forest plot, which usually displays each study's Cohen's $d$. They then turn to the reported means and SDs to check whether the underlying descriptive statistics also match.
+
+All results are expressed as the probability that a forest plot of $k$ independent, error-free studies contains *at least one* pair of studies that duplicate the statistics in question. We consider $k$ = 10, 20 and 50. All of a study's statistics were rounded to the same precision: 1, 2 or 3 dp. 2 dp is the primary analysis and is used in all results except where 1 and 3 dp are reported explicitly.
+
+## Why simulate?
+
+The approximations are useful because they are transparent and fast, but they rest on assumptions that real forest plots violate. We therefore also simulated forest plots directly, for two reasons.
+
+a) **A procedural check.** Simulation counts duplications directly, without the approximations' simplifications: that each statistic is normally distributed, that the rounding unit is small relative to its spread, that matches in different pairs of studies are independent, and that the dependence of Cohen's $d$ on the rounded descriptives can be summarised by $q_d$. Where the two methods overlap (continuous outcomes), agreement validates the approximations.
+b) **More realistic data.** Many outcomes in psychology and medicine are Likert items or short Likert scales. Their means can only take multiples of $1/n$ (or $1/(n \times \text{items})$), their SDs take a limited set of values, their distributions are skewed and bounded, and the location of an effect changes the SD. Mixtures of sample sizes and heterogeneous studies are also tedious to integrate analytically. Simulation handles all of these without further approximation.
+
+## Simulation design
+
+**Factors.** The main simulation fully crosses the following factors, each at $k$ = 10, 20 and 50 and at three reporting precisions (1, 2, 3 dp).
+
+*Outcome type* (5 levels; @tbl-outcomes). Likert responses were generated by thresholding latent normal variables, using a moderately skewed response distribution. Multi-item scales had a one-factor structure with inter-item latent correlation .5. Effects were shifts in the latent mean, so observed Cohen's $d$ is slightly attenuated relative to the latent $\delta$.
+
+```{r}
+#| label: tbl-outcomes
+#| tbl-cap: "Outcome types in the main simulation."
+data.table(
+  Label = type_labels_tex,
+  Outcome = c("Normal outcome, population SD 1", "Normal outcome, population SD 10",
+              "Single 1–7 Likert item", "5-item 1–7 Likert scale scored as the item mean",
+              "10-item 1–5 Likert scale scored as the sum"),
+  `SD of reported score` = c("1.0", "10.0", "1.6", "1.2", "8.6")
+) |>
+  kable(booktabs = TRUE, escape = FALSE, align = c("l", "l", "r"))
+```
+
+*Sample size* (3 levels): fixed at $n = 20$ per group, fixed at $n = 100$ per group, or varying across studies within a forest plot (lognormal, median 40, range 10–500).
+
+*Between-study heterogeneity* (2 levels): either *none*, where every study has the same latent baseline mean and $\delta = 0.3$; or *realistic*, where study baseline means vary with SD 0.25 and study effects vary around $\delta = 0.3$ with SD 0.2, both in latent SD units. The realistic level reflects that different samples differ in their baseline levels as well as in their treatment effects.
+
+**Procedure.** For each of the 30 conditions, `r format(R_MAIN, big.mark = ",")` forest plots of 50 studies were simulated. The $k$ = 10 and 20 results use the first 10 and 20 studies of each plot (nested subsets).
+
+- *Likert outcomes.* Each participant's score is an independent draw from a known population distribution, so each group's category counts were drawn exactly from the corresponding multinomial distribution, without simulating individual participants.
+- *Continuous outcomes.* Group means and SDs were drawn from their exact sampling distributions under normality: $M \sim N(\mu, \sigma^2/n)$ and $SD = \sigma\sqrt{\chi^2_{n-1}/(n-1)}$. Cohen's $d$ was computed with the pooled SD.
+- *Counting duplications.* All statistics were rounded to 1, 2 and 3 dp in turn (the same simulated studies at each precision), and duplications of each of the six kinds were counted directly within each forest plot. Duplicated means, SDs, and means and SDs were counted when any two groups from different studies, in either arm, shared them. Duplicated sets of four or five estimates were counted arm to arm (control with control, treatment with treatment).
+- *Uncertainty.* 95% Clopper–Pearson intervals quantify Monte Carlo error. When no duplications occurred in `r format(R_MAIN, big.mark = ",")` forest plots, the upper bound is about $`r signif(qbeta(0.975, 1, R_MAIN), 1) * 1e5` \times 10^{-5}$.
+
+**Extensions.** Several factors were held fixed or coarsened in the main simulation: the true effect, the amount of heterogeneity, the range of sample sizes, and the structure of the Likert scales. Appendix C reports extension simulations that vary each of these one at a time, to show how they affect the results and why they were held fixed.
+
+## Code and data availability
+
+All code is available in the project folder. `approx_heuristics.R` implements the analytic approximations. `sim_main.R` and `sim_extensions.R` (with shared functions in `sim_functions.R`) run the main and extension simulations. `sim_idealised.R` runs the exact-sampling check of the approximations in Appendix A. `sim_correlated.R` runs the check of the approximations for repeated measures. This manuscript is a reproducible Quarto document that generates all tables and figures from the saved results. An interactive Shiny app (`app/`) computes the approximations for user-specified designs, including repeated measures and comparisons within a study, and simulates Likert outcomes, for which the approximations understate chance duplication.
+
+# Results for forest plots
+
+## Accuracy of the approximations
+
+For continuous outcomes, the analytic approximations closely matched the simulated probabilities (@fig-approx). Across the `r nrow(cmp_ok)` combinations of condition, precision, $k$ and type of duplication with at least 100 forest plots with, and at least 100 without, a duplication (so that Monte Carlo error is about 10% or less and the probability is not saturated at 1), the ratio of approximate to simulated probability had a median of `r sprintf("%.2f", median(cmp_ok$ratio))` and ranged from `r sprintf("%.2f", min(cmp_ok$ratio))` to `r sprintf("%.2f", max(cmp_ok$ratio))`. This held even at 1 dp, where the rounding unit is not small relative to the spread of the means and SDs. In the `r nrow(cmp_zero)` combinations where no duplication was observed, the approximations predicted probabilities of at most `r fmt_p(max(cmp_zero$p_approx))`, consistent with the simulation's upper bound. The approximations can therefore stand in for simulation for continuous outcomes, including for probabilities too small to simulate.
+
+```{r}
+#| label: fig-approx
+#| fig-cap: "Analytic approximations versus simulated probabilities of at least one duplication per forest plot, for the continuous outcomes of the main simulation (all conditions, precisions and $k$ with at least 100 forest plots with, and 100 without, a duplication). The diagonal marks perfect agreement; the dotted lines mark ratios of 0.8 and 1.25. Log scales."
+#| fig-width: 5
+#| fig-height: 3.6
+ggplot(cmp_ok, aes(p, p_approx, colour = outcome_f, shape = factor(paste(dp, "dp")))) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey40") +
+  geom_abline(slope = 1, intercept = log10(c(0.8, 1.25)), colour = "grey60", linetype = "dotted") +
+  geom_point(size = 1.8, alpha = 0.8) +
+  scale_x_log10(labels = label_log()) + scale_y_log10(labels = label_log()) +
+  scale_colour_manual(values = setNames(outcome_cols, outcome_labels)) +
+  coord_equal() +
+  labs(x = "Simulated probability", y = "Approximate probability", colour = NULL, shape = NULL) +
+  theme(legend.position = "right")
+```
+
+## Duplications at 2 decimal places
+
+The base rate fell steeply with the number of estimates that had to match jointly (@fig-main-single, @fig-main-joint): from common for single estimates, to metric-dependent for a group's mean and SD, to rare for sets of four or five.
+
+**One estimate.** Single duplicated values were common under every condition.
+
+- *Cohen's $d$* was duplicated in about 30–60% of forest plots with 10 studies, 75–99% with 20, and essentially 100% with 50. Realistic heterogeneity reduced the rate only modestly, because sampling error in Cohen's $d$ dominates between-study variation in true effects. Larger samples made duplications more likely, as @eq-se predicts. Because Cohen's $d$ is standardised, these rates were almost the same for every outcome type.
+- *A group's mean* was duplicated in 12–100% of forest plots with 10 studies, and in at least 42% with 20. Rates were highest on narrow metrics (continuous $\sigma = 1$, item means and single items: 62–100% at $k = 10$) and lowest on wide ones (continuous $\sigma = 10$: 12–25%).
+- *A group's SD* was duplicated even more often, in 27–100% of forest plots with 10 studies: 94–100% on narrow metrics and 27–64% on wide ones. SDs vary less across studies than means do, because they are unaffected by differences in baseline means and their sampling SD is smaller (@eq-se).
+
+**Two estimates: a group's mean and SD.** Duplications of a group's mean and SD depended strongly on the outcome metric.
+
+- *Narrow metrics* (continuous $\sigma = 1$, item-mean scores, single items): duplications were common, at about 2–23% of forest plots with 10 studies and 40–100% with 50.
+- *Single items with small samples* were the extreme case. Their means can only take multiples of $1/n$, so 1–7 items with $n = 20$ produced a duplication in about two-thirds of forest plots with 20 studies. For these discrete outcomes, larger samples *reduced* duplications, the opposite of the continuous case.
+- *Wide metrics* (sum scores, continuous $\sigma = 10$): duplications were rare, at $\leq$ 0.25% of forest plots with 10 studies and $\leq$ 8% with 50.
+
+**Four and five estimates: both groups' means and SDs, with and without Cohen's $d$.** Duplications of both groups' means and SDs were rare in every condition.
+
+- The highest rate was 0.4% of forest plots, for single 1–7 items with $n = 20$ and $k = 50$; most conditions were $\leq$ 0.07%.
+- For sum scores and $\sigma = 10$ outcomes, not a single duplication occurred in `r format(R_MAIN, big.mark = ",")` forest plots in any condition. For $\sigma = 10$, the approximations put these probabilities at roughly $10^{-9}$ to $10^{-7}$.
+- At 2 dp, requiring Cohen's $d$ to match as well made almost no difference: the few studies that matched on all four descriptives nearly always matched on Cohen's $d$ too. Its contribution is clearer at 1 dp, where many four-estimate matches occur (see below).
+
+The full results at all three precisions are given in Appendix B.
+
+```{r}
+#| label: fig-main-single
+#| fig-cap: "Probability of at least one duplicated single estimate (Cohen's $d$, a group's mean or a group's SD) and of at least one duplicated group mean and SD per forest plot, by outcome type, sample size and heterogeneity (2 dp)."
+#| fig-width: 6.5
+#| fig-height: 8
+ggplot(res[outcome %in% c("d", "mean", "sd", "group_m_sd")],
+       aes(p, type_f, colour = n_f, shape = het_f)) +
+  geom_point(size = 1.6, position = position_dodge(width = 0.6)) +
+  facet_grid(outcome_f ~ paste("k =", k), labeller = label_wrap_gen(14)) +
+  scale_x_continuous(labels = percent, limits = c(0, 1), breaks = c(0, 0.5, 1)) +
+  scale_shape_manual(values = c(16, 1)) +
+  labs(x = "P(≥ 1 matching pair in forest plot)", y = NULL, colour = NULL, shape = NULL) +
+  theme(legend.position = "bottom", legend.box = "vertical", panel.spacing.x = unit(1, "lines"))
+```
+
+```{r}
+#| label: fig-main-joint
+#| fig-cap: "Probability of at least one pair of studies duplicating both groups' means and SDs (top), or both groups' means and SDs and Cohen's $d$ (bottom), per forest plot (2 dp), log scale. Points are estimates and bars are 95% Clopper–Pearson intervals. Conditions with no duplications have an estimate of 0, which cannot be shown on a log scale, so only their upper bound is shown (a bar from the left axis)."
+#| fig-width: 6.5
+#| fig-height: 6.5
+d_all <- res[outcome %in% c("four", "all5")]
+floor_y <- 1e-6
+ggplot(d_all, aes(y = type_f, colour = n_f, shape = het_f, group = interaction(n_f, het_f))) +
+  geom_linerange(aes(xmin = pmax(lower95, floor_y), xmax = upper95),
+                 position = position_dodge(width = 0.7), alpha = 0.6) +
+  geom_point(aes(x = ifelse(hits > 0, p, NA)), size = 1.6, na.rm = TRUE,
+             position = position_dodge(width = 0.7)) +
+  facet_grid(outcome_f ~ paste("k =", k), labeller = label_wrap_gen(14)) +
+  scale_x_log10(labels = label_log(), limits = c(floor_y, 0.1), breaks = 10^c(-6, -4, -2)) +
+  scale_shape_manual(values = c(16, 1), drop = FALSE) +
+  labs(x = "P(≥ 1 matching pair in forest plot), log scale", y = NULL, colour = NULL, shape = NULL) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+## Reporting precision
+
+Reporting precision changed the base rates by several orders of magnitude (@tbl-range, @fig-range). For continuous outcomes, this follows directly from @eq-equal: each extra decimal place multiplies the effective number of values of every statistic by 10, so it divides the pairwise probability of a single-statistic match by 10, of a group M and SD match by 100, and of a match on all four descriptives by $10^4$.
+
+**1 decimal place.** Duplicated single estimates were near-certain even in forest plots of 10 studies: 98–100% for Cohen's $d$, 74–100% for a group's mean and 97–100% for a group's SD. Duplicated group means and SDs were common on every narrow metric (75–100% at $k = 10$), and were not rare even on wide metrics (2–18% at $k = 10$, 46–100% at $k = 50$). Most importantly, duplication of both groups' means and SDs was no longer rare on narrow metrics (up to 36% of forest plots with 10 studies), and neither was duplication of all five statistics:
+
+- for continuous $\sigma = 1$ outcomes and 5-item mean scores, it occurred in up to 23% of forest plots with 10 studies and in essentially all forest plots with 50;
+- for single items, in up to 8% at $k = 10$ and 89% at $k = 50$;
+- on wide metrics it remained rare: $\leq$ 0.02% at $k = 10$ and $\leq$ 0.4% at $k = 50$.
+
+At 1 dp, requiring Cohen's $d$ to match as well reduced the rate of four-estimate matches by about 30–45% on narrow metrics (Cohen's $d$ also matched in a median of `r q_med["cont_sd1"]` of forest plots with a four-estimate match for continuous $\sigma = 1$ outcomes, `r q_med["likert5mean"]` for 5-item means and `r q_med["likert1"]` for single items), close to the factor $q_d \approx 1 - 0.46/\sigma$ of @sec-approx. On wide metrics a match on all four descriptives implied a match on Cohen's $d$ almost always. A matching Cohen's $d$ therefore adds little to a match on all four descriptives as evidence of duplication; its main value is as a consistency check (@sec-intro-present).
+
+**3 decimal places.** Duplicated Cohen's $d$ values became much less common, at 3–9% of forest plots with 10 studies, 13–32% with 20, and 60–92% with 50. Duplicated SDs fell to 3–67% at $k = 10$, and duplicated means to 1–25% on continuous outcomes and multi-item scales, though not for single items (see below). Duplicated group means and SDs became rare on continuous outcomes and multi-item scales ($\leq$ 0.5% at $k = 10$). Duplication of all five statistics essentially never occurred, with one exception: single items with small samples. With $n = 20$, the mean of a 1–7 item can only take multiples of 0.05 and the SD can take only a limited set of values, so a third decimal place adds no resolution. For these outcomes, duplication rates at 3 dp were identical to those at 2 dp (up to 0.4% of forest plots at $k = 50$). For discrete data in small samples, it is the granularity of the data, not the rounding, that limits how many distinct values are possible. This is the main case in which the approximations for continuous outcomes do not apply.
+
+```{r}
+#| label: tbl-range
+#| tbl-cap: "Range (minimum–maximum) of the probability of at least one duplicated pair per forest plot across the 30 conditions of the main simulation (outcome type $\\times$ sample size $\\times$ heterogeneity), by reporting precision. The number of estimates matched jointly is given in brackets. 0 means no duplications were observed in any condition."
+dup_tex <- paste0(outcome_tex, " (", n_est, ")"); names(dup_tex) <- names(outcome_tex)
+rng <- res_all[, .(r = fmt_range(p)), by = .(dp, outcome, k)]
+rng <- dcast(rng, outcome + dp ~ paste0("$k$ = ", k), value.var = "r")
+rng[, outcome := factor(outcome, names(dup_tex))]
+setorder(rng, outcome, dp)
+rng[, `:=`(Duplication = ifelse(dp == 1, dup_tex[as.character(outcome)], ""),
+           Precision = paste(dp, "dp"), outcome = NULL, dp = NULL)]
+setcolorder(rng, c("Duplication", "Precision", "$k$ = 10", "$k$ = 20", "$k$ = 50"))
+kable(rng, format = "latex", booktabs = TRUE, escape = FALSE, align = "llrrr", linesep = c("", "", "\\addlinespace"))
+```
+
+```{r}
+#| label: fig-range
+#| fig-cap: "Range (minimum–maximum) of the probability of at least one duplicated pair per forest plot across the 30 conditions of the main simulation, by reporting precision (colour), log scale. The number of estimates matched jointly is given in brackets. Dashed segments mark minima of 0, where no duplications were observed: the true minimum lies somewhere below the dashed segment's right end, the 95% upper bound for zero observed events."
+#| fig-width: 5.5
+#| fig-height: 8
+metric_labels <- c(d = "Same\nCohen's d (1)", mean = "Same mean\nin a group (1)", sd = "Same SD\nin a group (1)",
+                   group_m_sd = "Same M & SD\nin a group (2)", four = "Both groups'\nM & SD (4)",
+                   all5 = "Both groups'\nM & SD +\nCohen's d (5)")
+ranges <- res_all[, .(lo = min(p), hi = max(p), ub0 = qbeta(0.975, 1, R[1])), by = .(dp, outcome, k)]
+pos_min <- ranges[lo > 0, min(lo)]
+x_floor <- 10^floor(log10(min(pos_min, ranges$ub0)) - 1)
+ranges[, `:=`(
+  metric_f = factor(outcome, names(metric_labels), metric_labels),
+  k_f      = factor(paste("k =", k), paste("k =", c(50, 20, 10))),
+  dp_f     = factor(paste(dp, "dp"), paste(c(3, 2, 1), "dp")),
+  lo_zero  = lo == 0
+)]
+# solid part: observed min (or the zero-event upper bound) to max; dashed part: floor to upper bound
+ranges[, `:=`(
+  solid_lo  = ifelse(lo_zero, pmin(ub0, hi), lo),
+  solid_hi  = ifelse(hi > 0, hi, NA_real_),
+  dash_lo   = ifelse(lo_zero, x_floor, NA_real_),
+  dash_hi   = ifelse(lo_zero, ifelse(hi > 0, pmin(ub0, hi), ub0), NA_real_),
+  lo_point  = ifelse(lo_zero, NA_real_, lo),
+  hi_point  = ifelse(hi > 0, hi, NA_real_)
+)]
+
+dodge <- position_dodge(width = 0.7)
+ggplot(ranges, aes(y = k_f, colour = dp_f, group = dp_f)) +
+  geom_linerange(aes(xmin = solid_lo, xmax = solid_hi), linewidth = 0.9, position = dodge, na.rm = TRUE) +
+  geom_linerange(aes(xmin = dash_lo, xmax = dash_hi), linewidth = 0.6, linetype = "22",
+                 position = dodge, na.rm = TRUE) +
+  geom_point(aes(x = lo_point), size = 1.4, position = dodge, na.rm = TRUE) +
+  geom_point(aes(x = hi_point), size = 1.4, position = dodge, na.rm = TRUE) +
+  facet_grid(metric_f ~ ., switch = "y") +
+  scale_x_log10(labels = label_log(), limits = c(x_floor, 1),
+                breaks = 10^seq(log10(x_floor), 0, by = 1)) +
+  scale_colour_manual(values = c(`1 dp` = "#D55E00", `2 dp` = "#0072B2", `3 dp` = "#009E73"),
+                      breaks = paste(1:3, "dp")) +
+  labs(x = "P(≥ 1 duplicated pair in forest plot), log scale", y = NULL, colour = "Reporting precision") +
+  theme(legend.position = "bottom", strip.placement = "outside",
+        strip.text.y.left = element_text(angle = 0, hjust = 1, face = "bold"))
+```
+
+## Factors held fixed in the main simulation
+
+Appendix C reports extension simulations that vary, one at a time, the factors that the main simulation held fixed or coarsened. Their effects matched the approximations for continuous outcomes, and Likert outcomes followed the same pattern (@fig-ext-oat).
+
+- *True effect.* The true effect barely changed the rate of duplicated Cohen's $d$, as @eq-se predicts (48% vs 46% of forest plots of 10 studies, from $\delta = 0$ to 0.8). A single true effect therefore suffices. Larger effects somewhat reduced duplicated group means and SDs, because control and treatment means move apart.
+- *Heterogeneity.* Heterogeneity in true effects reduced duplicated Cohen's $d$ (from 48% to 25% at $k = 10$ as its SD rose from 0 to 0.4) but had little effect on group means and SDs. Heterogeneity in baseline means did the reverse: it left Cohen's $d$ unaffected, but on a narrow continuous scale reduced duplicated group means and SDs from 83% to 51% at $k = 50$ as its SD rose from 0 to 0.5. The main simulation's realistic level combines both.
+- *Sample size.* Larger samples made duplicated Cohen's $d$ more common for every outcome type (33% at $n = 20$ to 74% at $n = 200$, $k = 10$). For single items and sum scores, however, the effect of $n$ on duplicated group means and SDs was not monotonic, because the granularity of discrete means depends on $n$.
+- *Scale structure.* Across 14 Likert scale structures, duplicated group means and SDs were governed mainly by the SD of the reported score (@fig-ext-scale). Mean-scored scales behaved like narrow outcomes and sum-scored scales like wide ones, regardless of the number of items or response options. At any given SD, Likert outcomes were somewhat more prone to duplication than continuous ones.
+
+# Discussion
+
+We asked whether chance duplications of summary statistics are rare enough that observed duplications could be used to infer error, undeclared reuse or fabrication. For approximately normal estimates, the answer is governed by three quantities, which our approximation makes explicit: the spread of each statistic relative to the unit to which it is reported ($D \approx 3.5\,s/u$), the number of independent estimates that must match jointly, and the number of comparable pairs searched. Each additional independent estimate that must match divides the chance base rate by roughly its $D$, so the base rate falls by about one to two orders of magnitude per estimate at 2 dp. For discrete data, how many distinct values the data can take matters too. The approximation reproduced the case-specific simulations of @bolland_identical_2021 and our forest-plot simulations of continuous outcomes, so for approximately normal estimates simulation is unnecessary.
+
+**A single duplicated estimate is not evidence of anything.** A single estimate has only some 25 to 800 effective values at 2 dp, so among even a few dozen comparable values a chance duplicate is likely. In forest plots, under every condition we examined, a forest plot of 10 studies had roughly a one-in-three to two-in-three chance of containing a duplicated Cohen's $d$ at 2 dp, and plots of 50 studies almost always did. Duplicated group means and SDs were usually more common still. This is the birthday paradox in action. The number of pairs grows quadratically with $k$ (and four pairs of groups are compared for each pair of studies), and at 2 dp Cohen's $d$ has only some 35–115 effective values. Counter to intuition, better-powered studies make chance duplications of Cohen's $d$ *more* likely. Duplicated values of a single estimate should not be flagged as suspicious on their own.
+
+**A duplicated pair of estimates, a group's mean and SD, is informative only on some metrics.** On narrow metrics such as item-mean scores, single items, or any outcome whose SD is about 1–2 units of the reported scale, chance duplications of a group's M and SD are common enough that they cannot, on their own, indicate a reused control group. On wide metrics such as sum scores, or any outcome whose SD is about 10 or more reported units, they are rare enough to warrant follow-up, particularly in smaller forest plots. The key quantity is the spread of the reported statistic relative to the rounding unit, together with how discrete the underlying data are.
+
+**A duplicated set of four or five estimates is strong evidence at typical reporting precision.** At 2 dp, duplication of both groups' means and SDs occurred in at most 0.4% of simulated forest plots, in the least favourable case of single items, small samples and 50 studies. In most conditions it occurred in well under 0.01%. On wide metrics it never occurred. This supports using full-row duplication as a signal of a problem. Whether Cohen's $d$ also matches made little difference to these base rates: the four descriptives already carry nearly all the information, and a fifth, derived estimate adds at most a factor of about two on narrow metrics. Cohen's $d$ is more useful as a check of internal consistency than as an additional match. In the @zhao_effect_2023 example, both arms' means, SDs and sample sizes were identical across two rows, and the authors confirmed the duplication.
+
+**Correlated estimates change the numbers only modestly.** Repeated measures of the same participants make joint matches across independent samples more likely than for independent estimates, but only by a factor of about 1.2 to 6 for two or three time points with correlations up to .9. The same correlations make a duplicated value *within* a sample, between time points, more likely: by a factor of $1/\sqrt{1-\rho}$ when nothing changes, about three times for highly stable measures. Identical baseline and follow-up means in an arm with little change are therefore not in themselves suspicious, especially on narrow scales.
+
+**Reconciling our results with those of @bolland_identical_2021.** Their conclusion that identical means and SDs are uncommon in two independent groups is consistent with our pairwise probabilities: on the variables and rounding they examined, $p_M\,p_{SD}$ was at most about 0.25% (@tbl-bolland). Their finding that rounding matters more than the size of the SD is a special case of the ratio $s/u$: a statistic reported to one significant figure has $u$ of the same order as its value, and so a small $s/u$. Our results also suggest why the *proportion* of identical statistics failed to distinguish datasets with integrity concerns from controls. Single identical means or SDs are common by chance (often in more than half of sets of 10 to 20 comparable values), so the proportion of single matches is dominated by chance. Joint matches of several independent statistics, and the number of comparable pairs searched, carry the evidential value.
+
+**Reporting precision matters as much as the outcome metric.** At 1 dp, chance duplication of both groups' means and SDs, with or without Cohen's $d$, is common on narrow metrics, occurring in a substantial share of forest plots of 10 studies and almost all forest plots of 50. A full-row match among statistics reported to 1 dp on an item-mean or similar metric is therefore weak evidence on its own. On wide metrics such as sum scores, full-row matches remain rare even at 1 dp. Reporting to 3 dp makes full-row matches more diagnostic still, except for discrete outcomes in small samples, where the granularity of the data rather than the rounding limits how many distinct values can occur. Investigators should therefore note the precision at which the duplicated statistics were reported, which may differ between the original articles and the meta-analysis that extracted them.
+
+**What about matching sample sizes?** Observed duplications often include identical sample sizes, as in the @zhao_effect_2023 example. The fixed-$n$ conditions are the relevant null model for such cases. In those conditions every study has the same $n$, so their results give the base rate of duplicated means, SDs and Cohen's $d$ *given that* two studies share a sample size. A matching $N$ adds evidence beyond this only to the extent that two studies having the same $N$ would itself be surprising. Sample sizes are chosen rather than sampled and probably cluster on common values, so a matching $N$ may often not be very surprising. Its evidential value is an empirical question that our analyses do not address (@sec-limitations).
+
+**Implications.**
+
+- Investigators screening tables or forest plots for duplications should match the strength of their inference to the base rate of the specific duplication observed. Repeated single values, whether of Cohen's $d$, a mean or an SD, warrant no concern on their own. Repeated group descriptives warrant concern mainly on wide-range metrics. Repeated full rows warrant concern in almost any context at 2 dp or finer.
+- For approximately normal estimates, the base rate for a specific comparison can be estimated in a few lines from @eq-pair to @eq-within, given the number of comparable pairs, sample sizes, the outcome's SD, any correlations between repeated measures, and the reporting precision. For Likert-type outcomes the approximations understate chance duplication, so the base rate should be simulated. Our Shiny app does both.
+- More generally, error-detection heuristics should be validated against their null distribution before they are used. Intuitions about coincidences, like intuitions about shared birthdays, can be badly miscalibrated.
+
+**Recommendations for duplication-checking tools.** Any tool, manual or automated, designed to screen articles or meta-analyses for duplicated data should check for duplication across *multiple numbers jointly*, not for any single repeated value.
+
+- A repeated Cohen's $d$, or a single repeated mean or SD, should not be flagged on its own. These are expected by chance, and flagging them would produce many false positives.
+- A flag should require that several statistics match at once, ideally both groups' means and SDs. The more independent numbers that match, the lower the chance base rate; derived numbers such as Cohen's $d$ add little to a match, but can be checked for consistency with the descriptives.
+- Tools should take the outcome metric's scale and the reporting precision into account. The same pattern of matches is far more diagnostic for sum scores reported to 2 dp than for item means reported to 1 dp.
+- Where possible, tools should report the estimated chance base rate for the duplication observed, rather than a binary flag, and should base it on the number of comparable pairs searched. For approximately normal estimates, the approximations here make this cheap to compute.
+
+**Scope and generalisability.** The approximation applies to any approximately normal estimate: means, SDs and standardised mean differences in independent samples or repeated measures, other effect size metrics on a continuous scale, and duplications within or across tables, articles and meta-analyses. Our simulation results, however, are specific to forest plots in meta-analyses of Cohen's $d$ (SMD). Proportions and counts, correlation coefficients and sample sizes need separate treatment (@sec-scope).
+
+## Limitations and future directions {#sec-limitations}
+
+The analyses have several limitations, each of which suggests a direction for future work.
+
+1. **Outcome types.** The main simulation's outcome types bundled several properties: number of items, number of response options, scoring method and the resulting SD of the reported score. The extension in Appendix C separates these and shows that the SD of the reported score is the main driver, but real Likert data come in many more forms, with response distributions that differ from the moderately skewed one used here. Floor and ceiling effects would concentrate scores further and increase chance duplications.
+2. **Reporting precision** was applied uniformly to all of a study's statistics. In practice, means and SDs may be reported at different precisions from each other and from Cohen's $d$, and values of Cohen's $d$ recomputed by meta-analysts from rounded descriptives would add further rounding. The approximations accommodate this directly, by using a different $u$ for each statistic.
+3. **Sample sizes** were equal across arms, and were not compared because they are design features rather than estimates (@sec-scope). Unequal arms and attrition would reduce chance duplications of the estimates. The base rate of duplicated sample sizes in real meta-analyses is unknown. Estimating it empirically, for example from the distribution of per-group $N$ across published forest plots, would show how much additional evidence a matching $N$ provides.
+4. **Mixed outcome measures.** Real forest plots combine studies using different instruments, and chance duplications of descriptives mainly arise among studies sharing a measure. The relevant $k$ for descriptive duplications is then the number of studies per instrument (and population), not the whole plot.
+5. **Statistics and dependence outside our scope.** We did not treat proportions and counts, correlation coefficients or sample sizes (@sec-scope). For repeated measures we derived results only for compound symmetry and equal SDs across time points; other structures require @eq-joint with the appropriate covariance matrix. Estimates that share participants in other ways, such as overlapping subgroups or a total and its subgroups, also need their dependence modelled.
+6. **Approximations.** The analytic approximations assume normally distributed data. They understate chance duplication for Likert outcomes, whose means are granular and whose SDs vary less than under normality, and they are unsuitable for discrete outcomes in small samples, where granularity dominates. Their accuracy was checked only for the conditions examined here.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+\newpage
+
+# Appendix A: Derivation and accuracy of the approximations {.unnumbered}
+
+This appendix sketches the derivations behind @eq-pair to @eq-within and the factor $q_d$, and checks their accuracy against an exact-sampling simulation. The results used are elementary, so we give derivations with citations for the standard components rather than formal proofs.
+
+**Rounded values.** Let $X_i$ and $X_j$ be independent, with $\Delta = X_i - X_j$ having density $f_\Delta$. Both are rounded to the nearest multiple of $u$. If the position of $X_i$ within its rounding cell is approximately uniform and independent of $\Delta$, which holds when the spread of $X_i$ is not small relative to $u$, then two values a distance $|\Delta| < u$ apart fall in the same cell with probability $1 - |\Delta|/u$. Hence
+$$
+P(\text{same rounded value}) \approx \int f_\Delta(t)\left(1 - \frac{|t|}{u}\right)_{+} dt \approx u\, f_\Delta(0),
+$$
+where the second step holds when $f_\Delta$ is nearly linear over $(-u, u)$. For normal $X_i \sim N(\mu_i, s_i^2)$ and $X_j \sim N(\mu_j, s_j^2)$, $\Delta \sim N(\mu_i - \mu_j, s_i^2 + s_j^2)$, which gives @eq-pair. A second-order Taylor expansion shows that the relative error of the second step is of order $u^2 / \{12(s_i^2 + s_j^2)\}$, which is about 4% even when $s_i = s_j = u$. This is why the approximations remained accurate at 1 dp. The discrete analogue is the birthday problem with unequal probabilities, in which the probability that two people share a birthday is $\sum_c p_c^2$ rather than $1/365$, and is always larger [@munford_note_1977].
+
+**Forest plots.** Let $W$ be the number of matching pairs among the $\binom{k}{2}$ pairs of studies, with expectation $\lambda = \sum_{i<j} p_{ij}$. When the $p_{ij}$ are small and the dependence between pairs (which arises only through shared studies) is weak, $W$ is approximately Poisson, so $P(W \geq 1) \approx 1 - e^{-\lambda}$ [@arratia_poisson_1990; @diaconis_methods_1989]. This gives @eq-plot. For identically distributed studies $\lambda = \binom{k}{2}/D$, and setting $P(W \geq 1) = 0.5$ gives $k \approx \tfrac12 + \sqrt{\tfrac14 + 2D\ln 2} \approx 1.18\sqrt{D}$.
+
+**Sampling SDs.** For two groups of $n$, the large-sample variance of Cohen's $d$ is $2/n + \delta^2/(4n)$ [@hedges_statistical_1985]. The variance of a group mean is $\sigma^2/n$. Under normality, $SD = \sigma\sqrt{\chi^2_{n-1}/(n-1)}$, and since $\mathrm{Var}\{\chi^2_{\nu}/\nu\} = 2/\nu$, the delta method gives $\mathrm{Var}(SD) \approx \sigma^2/\{2(n-1)\}$. Because the SD is skewed in small samples, we instead use its exact density with $\nu = n - 1$,
+$$
+f_\nu(x) = \frac{2}{\Gamma(\nu/2)}\left(\frac{\nu}{2\sigma^2}\right)^{\nu/2} x^{\nu-1}\exp\!\left(-\frac{\nu x^2}{2\sigma^2}\right).
+$$
+For two SDs from populations with the same $\sigma$, $\int f_{\nu_i} f_{\nu_j}\,dx$ reduces to a gamma integral, giving
+$$
+p_{SD} \approx u \int f_{\nu_i}(x) f_{\nu_j}(x)\,dx = \frac{u}{2}\, c_{\nu_i} c_{\nu_j}\, \Gamma\!\left(\frac{\nu_i+\nu_j-1}{2}\right) a^{-(\nu_i+\nu_j-1)/2},
+$$
+where $c_\nu = 2(\nu/2\sigma^2)^{\nu/2}/\Gamma(\nu/2)$ and $a = (\nu_i + \nu_j)/(2\sigma^2)$. For $\nu_i = \nu_j$, the ratio of this to the normal approximation is $1.041$ at $n = 5$, $1.016$ at $n = 10$, $1.007$ at $n = 20$ and $1.001$ at $n = 100$. The mean and SD of a normal sample are independent, so their joint match probability is the product of their separate match probabilities. If a study's true value varies across studies with SD $\tau$, the statistic's marginal variance is $s^2 + \tau^2$, so $s_i^2 + s_j^2$ in @eq-pair becomes $s_i^2 + s_j^2 + 2\tau^2$. When studies differ in $n$, @eq-pair is averaged over pairs of studies.
+
+**Group matches.** A pair of studies contributes four pairs of groups: control–control, treatment–treatment and two control–treatment pairs. In the main simulation's realistic heterogeneity condition, the study baseline means vary with SD $\tau_\mu$ and the effects with SD $\tau_\delta$ (latent SD units), so in the outcome's units:
+
+- the difference between two control means has variance $2s_M^2 + 2\tau_\mu^2\sigma^2$;
+- the difference between two treatment means has variance $2s_M^2 + 2(\tau_\mu^2 + \tau_\delta^2)\sigma^2$;
+- the difference between a control and a treatment mean has expectation $\delta\sigma$ and variance $2s_M^2 + (2\tau_\mu^2 + \tau_\delta^2)\sigma^2$.
+
+The expected number of matching groups per pair of studies is $p_{SD}$ times the sum of the four mean-match probabilities from @eq-pair, and this replaces $p_{ij}$ in @eq-plot.
+
+**Four and five statistics.** The two mean differences of a pair of studies share the baseline heterogeneity, so the probability that both means match is $u^2 / (2\pi\sqrt{\det \Sigma})$, where $\Sigma$ is the covariance matrix of the control and treatment mean differences (covariance $2\tau_\mu^2\sigma^2$). Without heterogeneity this is $p_M^2$. Given that the four descriptives fall in the same rounding cells, their unrounded within-cell differences are approximately triangular on $(-u, u)$ with variance $u^2/6$. The resulting difference in Cohen's $d$ is approximately
+$$
+\Delta_d \approx \frac{\Delta_{M_2} - \Delta_{M_1}}{\sigma} - \frac{d\,(\Delta_{SD_1} + \Delta_{SD_2})}{2\sigma}, \qquad \mathrm{SD}(\Delta_d) \approx \frac{u}{\sigma}\sqrt{\frac{1 + d^2/4}{3}}.
+$$
+Two values of $d$ a distance $\Delta_d$ apart share a rounding cell of width $u_d$ with probability $(1 - |\Delta_d|/u_d)_+$. Treating $\Delta_d$ as normal with SD $r u_d$,
+$$
+q_d = 2\Phi(1/r) - 1 - r\sqrt{2/\pi}\left(1 - e^{-1/(2r^2)}\right) \approx 1 - r\sqrt{2/\pi}.
+$$
+When the means and $d$ are reported to the same precision ($u = u_d$) and $d$ is small, $r \approx 1/(\sqrt3\,\sigma)$, giving $q_d \approx 1 - 0.46/\sigma$.
+
+**Accuracy.** We checked the pairwise approximations against an exact-sampling simulation of idealised studies (`sim_idealised.R`). For each of 32 conditions crossing the true effect $\delta$ (0, 0.2, 0.5, 0.8), $n$ per group (20, 50, 100, 200) and $\sigma$ (1, 10), 4 million studies were drawn from the exact sampling distributions of the group means and SDs and rounded to 1, 2 and 3 dp. The pairwise probability was estimated from the counts $c_v$ of each distinct rounded value (or combination of values) as $\sum_v c_v(c_v - 1)/\{N(N-1)\}$, which is equivalent to comparing all $\approx 8 \times 10^{12}$ pairs. @tbl-appendix-check shows that the approximations were accurate to within a few percent for Cohen's $d$, and to within about 30% for all five statistics, with the largest errors at 1 dp, where the SDs of large samples are narrower than the rounding unit. The same simulation shows that the true effect barely matters: from $\delta = 0$ to $\delta = 0.8$, the pairwise probability of a duplicated Cohen's $d$ fell by only `r pct_drop_delta` on average.
+
+```{r}
+#| label: tbl-appendix-check
+#| tbl-pos: "H"
+#| tbl-cap: "Ratio of the analytic approximation to the exact-sampling estimate of the pairwise probability of a duplication: range across the 16 conditions ($\\delta \\times n$) for each $\\sigma$ and precision. For all five statistics, only estimates based on at least 100 matching pairs of simulated studies are included; the number of included conditions is given in brackets."
+chk <- idl[, .(
+  d = sprintf("%.2f–%.2f", min(a_d / p_d), max(a_d / p_d)),
+  all = {
+    ok <- n_matching_pairs_all >= 100
+    if (any(ok)) sprintf("%.2f–%.2f (%d)", min((a_all / p_all)[ok]), max((a_all / p_all)[ok]), sum(ok)) else "– (0)"
+  }), by = .(sigma, dp)]
+setorder(chk, sigma, dp)
+chk[, `:=`(sigma = ifelse(dp == 1, as.character(sigma), ""), dp = paste(dp, "dp"))]
+kable(chk, booktabs = TRUE, escape = FALSE, align = "llrr",
+      col.names = c("$\\sigma$", "Precision", "Cohen's $d$", "Both groups' M/SD + Cohen's $d$"))
+```
+
+**Correlated estimates.** For a group of $n$ measured at $T$ time points with correlation matrix $\sigma^2 R$, the vector of sample means is $N(\boldsymbol\mu, \sigma^2 R/n)$ and is independent of the sample covariance matrix. The difference between two independent samples' mean vectors is therefore $N(\mathbf 0, 2\sigma^2 R/n)$, and @eq-joint gives $u^T \phi_T(\mathbf 0; 2\sigma^2 R/n) = p_M^T/\sqrt{\det R}$. For bivariate normal data, the large-sample correlation between two sample variances is $\rho^2$, and so approximately is that between two sample SDs, which gives $p_{SD}^T/\sqrt{\det R^{(2)}}$. For compound symmetry, $\det R = (1-\rho)^{T-1}(1+(T-1)\rho)$. Within a sample, the difference between two time points' means has variance $2\sigma^2(1-\rho)/n$, which gives @eq-within, and the difference between their SDs has variance about $2 s_{SD}^2(1-\rho^2)$.
+
+We checked these approximations by exact sampling (`sim_correlated.R`). For each condition, 2 million pairs of independent samples were drawn, with sample mean vectors from their multivariate normal distribution and sample covariance matrices from the Wishart distribution, which is exact under multivariate normality. @tbl-appendix-corr shows the ratios of simulated to approximate probabilities.
+
+```{r}
+#| label: tbl-appendix-corr
+#| tbl-pos: "H"
+#| tbl-cap: "Exact-sampling check of the approximations for correlated estimates: ratio of simulated to approximate probability (2 million sample pairs per condition), for a group of $n$ measured at $T$ time points with correlation $\\rho$ and no true change. Across samples: all $T$ means (or SDs) of two independent samples match. Within a sample: the same sample's mean (or SD) is identical at times 1 and 2."
+cc <- cor_chk[, .(n, T, rho = sprintf("%.1f", rho), dp,
+                  am = sprintf("%.2f", r_am), as = sprintf("%.2f", r_as),
+                  wm = sprintf("%.2f", r_wm), ws = sprintf("%.2f", r_ws))]
+kable(cc, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "rrrrrrrr",
+      col.names = c("$n$", "$T$", "$\\rho$", "dp", "Means", "SDs", "Mean", "SD")) |>
+  kableExtra::add_header_above(c(" " = 4, "Across samples" = 2, "Within a sample" = 2)) |>
+  kableExtra::kable_styling(font_size = 9)
+```
+
+At 2 dp, all ratios were within Monte Carlo error of 1. At 1 dp with three time points, the approximations overstated the probabilities by up to `r corr_max_1dp`, because the rounding unit is then not small relative to the spread of the estimates.
+
+```{=latex}
+\clearpage
+\newgeometry{margin=2cm}
+```
+
+# Appendix B: Full results of the main simulation {.unnumbered}
+
+Each table gives the probability of at least one duplicated pair per forest plot for one reporting precision, for all 30 conditions of the main simulation (`r format(R_MAIN, big.mark = ",")` forest plots per condition). 0 means that no duplications were observed; the 95% upper bound is then about $`r signif(qbeta(0.975, 1, R_MAIN), 1) * 1e5` \times 10^{-5}$. For each precision, the first table gives duplications of single estimates and the second of sets of estimates; the number of estimates matched jointly is given in brackets. Means, SDs and group M and SD compare any two groups from different studies, in either arm; the sets of 4 and 5 estimates compare studies arm to arm.
+
+```{r}
+#| include: false
+appendix_headers <- c(d = "Cohen's $d$ (1)", mean = "Mean (1)", sd = "SD (1)", group_m_sd = "M and SD of a group (2)",
+                      four = "Both groups' M and SD (4)", all5 = "... + Cohen's $d$ (5)")
+type_short <- c(cont_sd1 = "Continuous, $\\sigma = 1$", cont_sd10 = "Continuous, $\\sigma = 10$",
+                likert1 = "1 item (1–7)", likert5mean = "5 items, mean", likert10sum = "10 items, sum")
+appendix_table <- function(precision, outcomes) {
+  t <- dcast(res_all[dp == precision & outcome %in% outcomes], type + n_scen + het ~ outcome + k, value.var = "p")
+  t[, type := factor(type, names(type_short))]
+  t[, n_scen := factor(n_scen, c("fixed20", "fixed100", "varying"))]
+  setorder(t, type, n_scen, het)
+  cols <- as.vector(outer(outcomes, c(10, 20, 50), paste, sep = "_"))
+  cols <- cols[order(match(sub("_[0-9]+$", "", cols), outcomes))]
+  t[, (cols) := lapply(.SD, fmt_p), .SDcols = cols]
+  t[, Outcome := ifelse(n_scen == "fixed20" & het == "none", type_short[as.character(type)], "")]
+  t[, n := ifelse(het == "none", c(fixed20 = "20", fixed100 = "100", varying = "Varies")[as.character(n_scen)], "")]
+  t[, Het := ifelse(het == "none", "None", "Realistic")]
+  out <- t[, c("Outcome", "n", "Het", cols), with = FALSE]
+  kable(out, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "",
+        align = paste0("lll", strrep("r", 9)),
+        col.names = c("Outcome", "$n$", "Heterogeneity", rep(c("$k$ = 10", "$k$ = 20", "$k$ = 50"), 3))) |>
+    kableExtra::add_header_above(c(" " = 3, setNames(rep(3, 3), appendix_headers[outcomes])),
+                                 escape = FALSE) |>
+    kableExtra::kable_styling(font_size = 8)
+}
+```
+
+```{r}
+#| label: tbl-appendix-dp1-single
+#| tbl-pos: "H"
+#| tbl-cap: "Main simulation: probability of at least one duplicated single estimate per forest plot, 1 dp."
+appendix_table(1, c("d", "mean", "sd"))
+```
+
+```{r}
+#| label: tbl-appendix-dp1-joint
+#| tbl-pos: "H"
+#| tbl-cap: "Main simulation: probability of at least one duplicated set of 2, 4 or 5 estimates per forest plot, 1 dp."
+appendix_table(1, c("group_m_sd", "four", "all5"))
+```
+
+```{r}
+#| label: tbl-appendix-dp2-single
+#| tbl-pos: "H"
+#| tbl-cap: "Main simulation: probability of at least one duplicated single estimate per forest plot, 2 dp."
+appendix_table(2, c("d", "mean", "sd"))
+```
+
+```{r}
+#| label: tbl-appendix-dp2-joint
+#| tbl-pos: "H"
+#| tbl-cap: "Main simulation: probability of at least one duplicated set of 2, 4 or 5 estimates per forest plot, 2 dp."
+appendix_table(2, c("group_m_sd", "four", "all5"))
+```
+
+```{r}
+#| label: tbl-appendix-dp3-single
+#| tbl-pos: "H"
+#| tbl-cap: "Main simulation: probability of at least one duplicated single estimate per forest plot, 3 dp."
+appendix_table(3, c("d", "mean", "sd"))
+```
+
+```{r}
+#| label: tbl-appendix-dp3-joint
+#| tbl-pos: "H"
+#| tbl-cap: "Main simulation: probability of at least one duplicated set of 2, 4 or 5 estimates per forest plot, 3 dp."
+appendix_table(3, c("group_m_sd", "four", "all5"))
+```
+
+```{=latex}
+\clearpage
+\restoregeometry
+```
+
+# Appendix C: Extension simulations {.unnumbered}
+
+The main simulation fixed or coarsened several factors: the true effect ($\delta = 0.3$), heterogeneity (none vs one realistic level that varies baseline means and effects together), sample size (three levels) and the structure of the Likert scales (three bundled outcome types). The extension simulations vary each of these one at a time around a reference condition: $n = 50$ per group, $\delta = 0.3$, no heterogeneity, 2 dp. The script `sim_extensions.R` uses the same data-generating model as the main simulation, with 20,000 forest plots per condition.
+
+**One factor at a time.** @fig-ext-oat varies the true effect $\delta$ (0, 0.3, 0.5, 0.8), the SD of true effects across studies (0, 0.1, 0.2, 0.4), the SD of baseline means across studies (0, 0.1, 0.25, 0.5) and $n$ per group (20, 50, 100, 200), for the five outcome types of the main simulation.
+
+- For continuous outcomes, the simulated probabilities followed the analytic approximations closely in every case.
+- The rate of duplicated Cohen's $d$ depended on $n$ and on heterogeneity in true effects, and was essentially independent of the outcome type, the true effect and heterogeneity in baseline means. This is what @eq-se predicts: Cohen's $d$ is scale-free, and its spread depends on $n$ and the spread of true effects.
+- The rate of duplicated group means and SDs fell as the true effect grew, because the two arms' means separate and cross-arm matches become rare. It fell strongly with heterogeneity in baseline means, which spreads the means directly, and only slightly with heterogeneity in effects.
+- For continuous and multi-item mean-scored outcomes, larger samples made duplicated group means and SDs more common. For single items and sum scores, the relationship was U-shaped: at $n = 20$, single-item means can take only multiples of 0.05; as $n$ grows this granularity disappears, before the narrowing of the sampling distributions eventually makes duplication more common again.
+- Duplication of all five statistics at 2 dp remained rare throughout: at most `r max(ext[factor != "scale" & dp == 2 & outcome == "all5" & k == 50, hits])` of 20,000 forest plots of 50 studies (single items, $n = 20$), and none for continuous outcomes with $\sigma = 10$ or for sum scores.
+
+**Scale structure.** @fig-ext-scale varies the number of items (1, 3, 5, 10), the number of response options (5, 7) and the scoring (mean or sum) at the reference condition. When plotted against the SD of the reported score, the scales fall on a single declining curve. Mean scores have SDs of about 1–2 and behave like narrow outcomes; sum scores have SDs that grow with the number of items and behave like wide outcomes. At any given SD, however, Likert outcomes produced more duplications than a continuous normal outcome with the same SD, for two reasons:
+
+- with integer item responses and $n = 50$, single-item and sum-score means can take only multiples of $1/n = 0.02$, so at 2 dp only every other rounded value is possible, which roughly doubles the probability that two means match;
+- bounded Likert distributions are light-tailed (kurtosis about 2.3–2.5, vs 3 for the normal), so the SD varies less from sample to sample than under normality, making SDs more likely to match.
+
+The analytic approximations therefore *understate* chance duplication for Likert outcomes, and the simulation results should be used for these.
+
+```{r}
+#| include: false
+# one-at-a-time extensions: x value per factor
+oat <- ext[factor != "scale" & dp == 2]
+oat[, x := fcase(factor == "delta", delta, factor == "tau_delta", tau_delta,
+                 factor == "tau_mu", tau_mu, factor == "n", as.numeric(sub("fixed", "", n_scen)))]
+factor_labels <- c(delta = "True effect δ", tau_delta = "Effect heterogeneity SD",
+                   tau_mu = "Baseline heterogeneity SD", n = "n per group")
+panel_k <- c(d = 10, group_m_sd = 50)
+panel_labels <- c(d = "Same Cohen's d\n(k = 10)", group_m_sd = "Same M & SD\nin a group (k = 50)")
+oat_plot <- oat[(outcome == "d" & k == panel_k["d"]) | (outcome == "group_m_sd" & k == panel_k["group_m_sd"])]
+oat_plot[, `:=`(factor_f = factor(factor, names(factor_labels), factor_labels),
+                panel_f = factor(outcome, names(panel_labels), panel_labels))]
+# analytic approximations for the continuous outcomes, on a fine grid of each factor
+set.seed(2)
+grid <- rbindlist(list(
+  data.table(factor = "delta",     x = seq(0, 0.8, 0.02)),
+  data.table(factor = "tau_delta", x = seq(0, 0.4, 0.01)),
+  data.table(factor = "tau_mu",    x = seq(0, 0.5, 0.01)),
+  data.table(factor = "n",         x = seq(20, 200, 5))
+))
+oat_approx <- CJ(type = c("cont_sd1", "cont_sd10"), i = seq_len(nrow(grid)))[, {
+  g <- grid[i]; sg <- if (type == "cont_sd1") 1 else 10
+  nn <- if (g$factor == "n") g$x else 50
+  a <- approx_condition(sg, function(N) rep(nn, N),
+                        tau_mu = if (g$factor == "tau_mu") g$x else 0,
+                        tau_delta = if (g$factor == "tau_delta") g$x else 0,
+                        delta = if (g$factor == "delta") g$x else 0.3, dp = 2, n_mc = 10)
+  a[(outcome == "d" & k == panel_k["d"]) | (outcome == "group_m_sd" & k == panel_k["group_m_sd"]),
+    .(factor = g$factor, x = g$x, outcome, p = p_approx)]
+}, by = .(type, i)]
+oat_approx[, `:=`(type_f = factor(type, names(type_labels), type_labels),
+                  factor_f = factor(factor, names(factor_labels), factor_labels),
+                  panel_f = factor(outcome, names(panel_labels), panel_labels))]
+
+# scale-structure extension
+sc <- ext[factor == "scale" & dp == 2]
+sc_info <- unique(sc[, .(type)])
+sc_info[, c("items", "options", "scoring") := tstrsplit(sub("^lik_", "", type), "x|_")]
+sc_info[, `:=`(items = as.integer(items), options = as.integer(options))]
+source("../sim_functions.R", local = TRUE)
+sc_info[, sd_score := sapply(type, function(tp) {
+  pm <- get_pmf(tp); g <- pm$G[snap(0), ]
+  sqrt(sum(g * pm$values^2) - sum(g * pm$values)^2)
+})]
+sc <- merge(sc, sc_info, by = "type")
+sc_curve <- rbindlist(lapply(10^seq(log10(0.5), log10(30), length.out = 80), function(sg)
+  approx_condition(sg, function(N) rep(50, N), dp = 2, n_mc = 10)[, sd := sg]))
+```
+
+```{r}
+#| label: fig-ext-oat
+#| fig-cap: "Extension simulations: probability of at least one duplicated Cohen's $d$ in forest plots of 10 studies (top) and of at least one duplicated group M and SD in forest plots of 50 studies (bottom), varying one factor at a time from the reference condition ($n = 50$ per group, $\\delta = 0.3$, no heterogeneity, 2 dp). Points are simulated; lines are the analytic approximations for the continuous outcomes."
+#| fig-width: 6.5
+#| fig-height: 4.6
+ggplot(oat_plot, aes(x, p, colour = type_f)) +
+  geom_line(data = oat_approx, linewidth = 0.5, alpha = 0.8) +
+  geom_point(size = 1.4) +
+  facet_grid(panel_f ~ factor_f, scales = "free_x", switch = "x") +
+  scale_y_continuous(labels = percent, limits = c(0, 1)) +
+  scale_colour_manual(values = c("#0072B2", "#56B4E9", "#D55E00", "#E69F00", "#009E73")) +
+  labs(x = NULL, y = "P(≥ 1 duplicated pair in forest plot)", colour = NULL) +
+  theme(legend.position = "bottom", strip.placement = "outside", panel.spacing.x = unit(1, "lines"))
+```
+
+```{r}
+#| label: fig-ext-scale
+#| fig-cap: "Extension simulations: probability of at least one duplicated group M and SD in forest plots of 50 studies, for Likert scales differing in number of items (labels), number of response options (colour) and scoring (shape), against the SD of the reported score (log scale), at the reference condition ($n = 50$ per group, $\\delta = 0.3$, no heterogeneity, 2 dp). The line is the analytic approximation for a continuous normal outcome with the same SD."
+#| fig-width: 5.5
+#| fig-height: 3.6
+sc_k <- sc[outcome == "group_m_sd" & k == 50]
+ggplot(sc_k, aes(sd_score, p)) +
+  geom_line(data = sc_curve[outcome == "group_m_sd" & k == 50], aes(sd, p_approx),
+            colour = "grey40", linewidth = 0.5) +
+  geom_point(aes(colour = factor(options), shape = scoring), size = 2) +
+  ggrepel::geom_text_repel(aes(label = items, colour = factor(options)), size = 2.4, show.legend = FALSE,
+                           min.segment.length = Inf, box.padding = 0.15, seed = 1) +
+  scale_x_log10() +
+  scale_y_continuous(labels = percent, limits = c(0, 1)) +
+  scale_colour_manual(values = c(`5` = "#D55E00", `7` = "#0072B2")) +
+  labs(x = "SD of reported score (log scale)", y = "P(≥ 1 duplicated group M & SD)",
+       colour = "Response options", shape = "Scoring")
+```

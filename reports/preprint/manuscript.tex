@@ -1,0 +1,2569 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  nonatbib,
+  authoryear,
+  preprint]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else  
+    % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{threeparttable}
+\usepackage{unicode-math}
+\usepackage{amsmath}
+\usepackage[margin=4cm]{geometry}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\AtBeginEnvironment{tabular}{\small}
+\AtBeginDocument{\setlength{\parindent}{2\parindent}}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\journal{psyarxiv}
+
+\usepackage{bookmark}
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={The birthday paradox in summary statistics: How often do error-free studies report duplicated values?},
+  pdfauthor={Ian Hussey},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\setlength{\parindent}{6pt}
+\begin{document}
+
+\begin{frontmatter}
+\title{The birthday paradox in summary statistics:\\
+How often do error-free studies\\
+report duplicated values?}
+\author[1]{Ian Hussey%
+\corref{cor1}%
+}
+ \ead{ian.hussey@unibe.ch} 
+
+\affiliation[1]{organization={University of Bern},,postcodesep={}}
+
+\cortext[cor1]{Corresponding author}
+
+        
+\begin{abstract}
+Identical summary statistics in supposedly independent samples are used
+as a sign of double-counted studies, undeclared reuse of data, or
+fabrication. Using them as evidence requires knowing how often they
+occur by chance, and intuitions about coincidences are poor, as the
+birthday paradox illustrates. Previous work estimated chance
+probabilities case by case, by simulation, and reported how often
+identical statistics occur in published trials, without a general
+account of why. We give one for approximately normal estimates such as
+means, standard deviations (SDs) and standardised mean differences. A
+reported statistic has an effective number of values D, the inverse of
+the probability that two samples report the same rounded value: about
+3.5 s/u for a statistic with sampling SD s reported to a rounding unit
+u, which is typically a few dozen to a few hundred at two decimal
+places. A search over m comparable values has m(m - 1)/2 chances to
+match, so repeated single values are expected in almost any realistic
+search, whereas requiring several independent values to match multiplies
+their effective numbers of values and makes chance matches rare very
+quickly. We separate two questions that are usually run together. For
+screening (how often would a rule flag error-free data?), the answer is
+the probability of at least one chance match, which shows that single
+values are too small a unit and that a group's mean and SD suffice only
+on wide scales. For evidence (how improbable is what was observed?), the
+answer is a tail probability for an excess number of repeats, or for a
+partial match of x of J values within one pair of units, adjusted for
+the pairs searched; the expected number of chance matches is also the
+prevalence of real duplication that a flag must exceed to be more likely
+real than chance. Simple corrections extend the results to Likert-type
+data, whose means and SDs lie on lattices, and to correlated values.
+Targeted simulations confirmed the approximations and marked their
+limits: a Poisson reference overstates the evidence in an excess count
+of matching pairs, and dependence between values inflates partial-match
+probabilities by a bounded factor. Worked examples show that published
+case-specific simulations can be replaced by a line of arithmetic. Tools
+for detecting duplicated data should compare tuples and partial matches
+rather than single values, report expected chance matches and tail
+probabilities rather than binary flags, and state the search.
+\end{abstract}
+
+
+
+
+
+\end{frontmatter}
+    
+
+\section{Introduction}\label{introduction}
+
+\subsection{Detecting erroneous and fabricated
+data}\label{detecting-erroneous-and-fabricated-data}
+
+Interest in methods that detect errors and fabrication in published
+research has grown in recent years. Examples include tests of whether
+reported means are possible given the sample size and scale (GRIM,
+\citeproc{ref-brown_grim_2017}{Brown \& Heathers, 2017}), and analyses
+of whether baseline variables in randomised trials are too similar or
+too different to be explained by randomisation
+(\citeproc{ref-carlisle_data_2017}{Carlisle, 2017}). These methods share
+a logic. They define what the data should look like if they were
+generated honestly and reported accurately, and they flag deviations
+that are improbable under that null model.
+
+One simple heuristic is \emph{duplication}: identical values appearing
+where independent data should produce different ones. Identical summary
+statistics have been used as evidence of problems in several settings:
+means and SDs repeated across supposedly independent trials or cohorts
+from the same research group
+(\citeproc{ref-bolland_identical_2021}{Bolland et al., 2021}), summary
+statistics that are implausibly similar across conditions
+(\citeproc{ref-simonsohn_just_2013}{Simonsohn, 2013}), and repeated rows
+in meta-analyses. Duplicated statistics can arise from:
+
+\begin{itemize}
+\tightlist
+\item
+  the same study counted twice, for example in a meta-analysis;
+\item
+  the same data published more than once without the reuse being
+  declared (e.g., in different languages or journals);
+\item
+  copy-paste errors during reporting or data extraction; or
+\item
+  fabricated data.
+\end{itemize}
+
+A recent example concerns a meta-analysis of acceptance and commitment
+therapy for depressive disorders (\citeproc{ref-zhao_effect_2023}{Zhao
+et al., 2023}). In a PubPeer thread
+(\url{https://pubpeer.com/publications/E358345411CABE616F995B99D10B99}),
+a commenter noted that two rows of the meta-analysis's data table
+reported identical means, SDs and sample sizes in both the treatment and
+control conditions. In reply, the authors confirmed that the two entries
+came from the same research team's study, published once in Chinese and
+once in English. The duplication had not been recognised because the
+Chinese- and English-language databases were searched separately.
+
+\subsection{Duplications may not be as rare as we
+think}\label{duplications-may-not-be-as-rare-as-we-think}
+
+Inferences of this kind rest on an implicit assumption: that a
+duplication is improbable unless something has gone wrong. People are
+poor at judging the probability of coincidences
+(\citeproc{ref-diaconis_methods_1989}{Diaconis \& Mosteller, 1989}). The
+best-known illustration is the \emph{birthday problem}, often called the
+\emph{birthday paradox} because its answer is so counterintuitive: in a
+group of just 23 people, there is a better than 50\% chance that two
+share a birthday, even though there are 365 possible birthdays. The
+intuition fails because the relevant quantity is not the number of
+people but the number of \emph{pairs}. With 23 people there are 253
+pairs, each of which could match.
+
+Searches for duplicated statistics have the same structure. A table that
+reports the same statistic for \(m\) groups contains \(\binom{m}{2}\)
+pairs that could match, and a meta-analysis's forest plot of \(k\)
+studies contains \(\binom{k}{2}\) pairs of studies: 45 for \(k = 10\)
+and 1,225 for \(k = 50\). Moreover, the statistics that might match are
+not spread uniformly over their possible range, and non-uniformity makes
+matches \emph{more} likely (\citeproc{ref-munford_note_1977}{Munford,
+1977}). Estimates from samples of similar populations cluster around the
+population value. With \(n = 100\) per group, for example, the standard
+error of Cohen's \(d\) is about 0.14, so nearly all estimates fall
+within about \(\pm 0.3\) of the true effect. At two decimal places that
+is only a few dozen commonly used values: fewer ``days'' than the
+birthday paradox has. Chance duplications of a single statistic may
+therefore be common, and their evidential value low.
+
+\subsection{Prior work}\label{prior-work}
+
+The most direct examination of this question is by Bolland et al.
+(\citeproc{ref-bolland_identical_2021}{2021}). Authors of trials and
+cohort studies whose summary statistics had been questioned argued that
+identical means and SDs were to be expected, because their samples came
+from homogeneous populations. Bolland and colleagues estimated the
+chance probability of identical summary statistics in three ways: by
+simulating data from the reported summary statistics of the studies in
+question, by repeatedly re-randomising raw data from their own
+laboratory, and by counting identical statistics between the arms of
+published trials in the dataset of Carlisle
+(\citeproc{ref-carlisle_data_2017}{2017}). Both an identical mean and an
+identical SD for a variable in two independent groups was uncommon (less
+than about 3\%) unless values were rounded to one significant figure,
+rounding mattered more than the size of the SD, and many joint matches
+were very improbable. Their counts in published trials are informative
+in their own right. Among 22,020 baseline variables from 3,599 trials,
+13.4\% of means and 14.9\% of SDs were identical in the two arms, and
+5.1\% matched on both, with rates falling steeply as the number of
+significant figures rose. Single identical values are evidently common
+in ordinary, presumably error-free trials.
+
+This work established that duplications can be evaluated against a
+chance model. It leaves three things open. First, its chance
+probabilities are specific to the variables, sample sizes and rounding
+of the cases examined, and each new case requires its own simulation.
+Second, its observed rates are pooled proportions: they show that
+identical values are common, but not why the rates take the values they
+do, or how they would change with sample size, the scale of the outcome,
+reporting precision or the number of values compared. Third, it offers
+no general way to turn an observation into evidence. The proportion of
+identical statistics, the summary it used for this purpose, did not
+consistently distinguish datasets with integrity concerns from control
+datasets. What is missing is a general account of the base rate of
+chance duplication.
+
+\subsection{Screening and evidence are different
+questions}\label{screening-and-evidence-are-different-questions}
+
+Two questions are usually run together when duplicated values are
+discussed. The first is a \emph{screening} question: how often would a
+rule, such as ``flag any repeated value'' or ``flag any repeated row'',
+fire on error-free data? This is a question about the false-positive
+rate of a rule, and it should guide what tools and checklists look for.
+The second is an \emph{evidence} question: given what was actually
+observed, such as nine repeated effect sizes in a forest plot, or 22
+identical statistics in two trials' tables, how improbable is it under
+chance? The two need different quantities. The probability that
+error-free data contain at least one duplicate answers the first. It
+cannot answer the second, because it saturates near 1 for single values
+in any realistic search and says nothing about an excess or a cluster.
+Treating it as the answer to both leads to over-reading (a single
+repeated value taken as suspicious) and to under-reading (many repeated
+values dismissed because ``single matches are common'').
+
+A third question, the probability that a flagged case is actually
+problematic, cannot be answered from base rates at all. It needs the
+prevalence of real duplication, which is an empirical matter. Base rates
+do, however, determine how large that prevalence must be for a flag to
+be credible, and we show how.
+
+\subsection{The present study}\label{sec-intro-present}
+
+We give a general account of the base rate of chance duplication for
+summary statistics that are approximately normally distributed across
+samples: means, SDs and standardised mean differences such as Cohen's
+\(d\), which in medicine is more often called the standardised mean
+difference (SMD). The base rate is the null hypothesis against which an
+observed duplication should be judged: the rate at which duplications
+occur among independent, accurately reported samples
+(Section~\ref{sec-framework}). We address five questions.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{One pair.} What determines the probability that two error-free
+  samples report the same rounded value (Section~\ref{sec-approx})?
+\item
+  \emph{Searching.} How does the number of comparable values searched
+  change the probability that error-free data contain a duplicate
+  (Section~\ref{sec-search})?
+\item
+  \emph{Tuple size.} How many independent values must match jointly for
+  a screening rule to have an acceptably low false-positive rate, and
+  what does a larger tuple cost in missed cases
+  (Section~\ref{sec-search})?
+\item
+  \emph{Evaluating an observation.} How improbable is an observed excess
+  of repeats, a partial match within one pair of units, or a full match
+  (Section~\ref{sec-evaluate})?
+\item
+  \emph{Limits.} When do the approximations fail, and in which direction
+  (Section~\ref{sec-limits})?
+\end{enumerate}
+
+The results are analytic. Simulation is used only to validate them and
+to mark their limits, and each simulation addresses one link in the
+argument.
+
+\section{Framework}\label{sec-framework}
+
+\subsection{The chance model}\label{the-chance-model}
+
+By \emph{chance duplication} we mean duplication under the following
+null model: each unit's reported values are estimates from an
+independent sample, reported accurately, and the samples come from
+populations that are similar on the quantities estimated. Units are
+whatever is being compared, such as the groups in a table or the studies
+in a forest plot.
+
+This is a deliberately favourable null. Assuming identical populations
+maximises chance matches, because differences between populations spread
+the estimates and make coincidences rarer. An observation that is
+surprising under it is therefore more surprising under any more
+realistic model with heterogeneous populations, and we treat
+heterogeneity as a refinement that strengthens a conclusion already
+reached. Two caveats apply. Discreteness of the data and dependence
+between values both \emph{raise} chance matches, so ignoring them errs
+in the other direction; we treat both explicitly. And for choosing a
+screening rule, the favourable null overstates the false-positive rate,
+which is the cautious direction for someone building a tool.
+
+\subsection{What can be duplicated by chance}\label{sec-scope}
+
+We consider duplications of statistics that \emph{estimate} population
+quantities: means, SDs and Cohen's \(d\). Under the null model of
+independent, error-free samples, these are random variables with known
+sampling distributions. Given the population and the design, the
+probability that two samples report the same values can therefore be
+derived or simulated from first principles. Each is reported rounded to
+some unit \(u\): 0.1 at 1 decimal place (dp), 0.01 at 2 dp, and so on.
+Rounding is what makes a duplication possible at all, because two
+continuous values almost never coincide exactly.
+
+The same reasoning covers means and SDs of Likert-type scores, once the
+discreteness of the data is taken into account
+(Section~\ref{sec-discrete}), and other approximately normal estimates
+on a continuous scale. Some reported numbers need separate comment.
+
+\begin{itemize}
+\item
+  \emph{Derived statistics.} A statistic computed from others adds
+  little as a match. If Cohen's \(d\) is recomputed from the reported,
+  already rounded, means and SDs, as it is by the software behind most
+  forest plots, then two studies with identical descriptives and sample
+  sizes necessarily have identical values of \(d\). If \(d\) was
+  computed from unrounded data and rounded separately, a match on the
+  descriptives makes a match on \(d\) likely but not certain, and
+  requiring it reduces the chance probability by at most a factor of
+  about two (Appendix A). In both cases \(d\) is more useful as a check
+  of internal consistency, of the kind included in trustworthiness
+  assessments such as INSPECT-SR
+  (\citeproc{ref-wilkinson_inspect-sr_2025}{Wilkinson et al., 2025}),
+  than as an additional matching value. We therefore treat \(d\) as a
+  single value, which is how readers of a forest plot encounter it.
+\item
+  \emph{Sample sizes.} \(N\) is a feature of a study's design and
+  recruitment, not an estimate of a population parameter. It is shaped
+  by power analyses, recruitment targets and resources, by conventions
+  and round numbers (e.g., 20, 30 or 50 per group), and by attrition and
+  exclusions. There is no sampling model from which the probability that
+  two studies share the same \(N\) could be derived, and sample sizes
+  probably cluster on a small number of common values. Their base rate
+  of duplication is an empirical question. Sample size still enters our
+  analyses, because it determines how precise the estimates are and
+  therefore how often they coincide. Results for samples of equal size
+  give the base rate of duplicated estimates \emph{conditional on}
+  matching sample sizes.
+\item
+  \emph{Proportions and counts.} These are discrete: a proportion from
+  \(n\) participants is a multiple of \(1/n\), and the number of
+  possible values, not the rounding unit, often limits how many distinct
+  values can occur. Their chance of duplication can be computed exactly
+  from the binomial distribution, but it behaves differently from that
+  of continuous estimates, and we do not treat it here.
+\item
+  \emph{Correlation coefficients.} These are bounded and their sampling
+  SD depends on the population correlation. They could be treated with
+  the same approach after a Fisher transformation, but we do not do so
+  here.
+\end{itemize}
+
+\subsection{Units, elements, tuples and comparable
+pairs}\label{units-elements-tuples-and-comparable-pairs}
+
+Four terms keep the bookkeeping straight. A \emph{unit} is the thing
+whose values are compared: a group, or a study. An \emph{element} is one
+reported number of a unit: a mean, an SD, a Cohen's \(d\). A
+\emph{tuple} is the set of elements that must all match for two units to
+count as duplicates: a single mean; a group's mean and SD; both groups'
+means and SDs. Two units form a \emph{comparable pair} on an element if
+it estimates the same quantity on the same scale in both, so that under
+the chance model their values come from similar distributions. Only
+comparable pairs can match by chance with appreciable probability, and
+only they count. In a baseline table of \(V\) variables and \(G\)
+groups, for example, there are \(V\binom{G}{2}\) comparable pairs of
+means, because the mean of one variable is compared with the mean of the
+same variable in another group and never with that of a different
+variable.
+
+Figure~\ref{fig-matrix} shows the structure that every analysis below
+refers to: pairs of units as rows, elements as columns, and matches as
+filled cells. Under chance, filled cells are scattered. Reuse of data
+produces full or nearly full rows. The three ways of evaluating
+duplication correspond to three ways of reading the matrix. \emph{Tuple
+matching} asks whether any row is complete. \emph{Partial matching} asks
+whether any row is unusually full. \emph{Counting} asks whether there
+are more filled cells than chance predicts.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{manuscript_files/figure-pdf/fig-matrix-1.pdf}}
+
+}
+
+\caption{\label{fig-matrix}Schematic of the three patterns of
+duplication. Rows are pairs of units (e.g., pairs of groups or studies),
+columns are elements (reported values), and filled cells are identical
+values. Left: matches scattered as expected by chance. Centre: a partial
+match, with one pair of units matching on most elements. Right: a full
+match.}
+
+\end{figure}%
+
+\subsection{What a departure from chance can
+mean}\label{what-a-departure-from-chance-can-mean}
+
+Rejecting the chance model licenses one conclusion: these numbers are
+not independent draws. It does not by itself license a conclusion about
+error or misconduct. Several mechanisms produce duplicated values, they
+leave different signatures, and some are benign
+(Table~\ref{tbl-mechanisms}). The signatures determine which patterns
+are worth testing, namely full rows, nearly full rows and an overall
+excess, and the benign mechanisms have to be excluded before any
+inference about integrity is drawn.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\caption{Mechanisms that produce duplicated values, and their
+signatures.}\label{tbl-mechanisms}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mechanism
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Typical signature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Problematic?
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mechanism
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Typical signature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Problematic?
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Same study entered twice (e.g., two language versions) & Full row,
+including \(n\), across two units & Error in the synthesis \\
+Same data published twice, undeclared & Full or nearly full rows across
+articles & Yes \\
+Reused comparison group & One group's M, SD and \(n\) repeated across
+units & Legitimate in multi-arm trials if declared and handled \\
+Overlapping samples (subsets, interim and final reports) & Many near
+matches, some exact & Depends on declaration \\
+Copy-paste or extraction error & A run of identical cells in adjacent
+rows or columns & Error \\
+Carried-forward or imputed values & Identical values across time points
+within a unit & Usually benign \\
+Fabrication by copying and editing & Partial matches clustered in one
+pair of units & Yes \\
+Shared constants (normative values, a fixed dose) & The same value
+across many units & Benign, and not an estimate \\
+\end{longtable}
+
+Any probability also depends on the \emph{search}: the set of
+comparisons in which a duplicate would have been noticed and reported.
+The search has two parts. One is the pairs scanned: within a table,
+across the tables of an article, across the articles of a research
+group. The other is the patterns that would have counted: a full row, a
+nearly full row, a repeated value. A duplicate found by scanning must be
+judged against everything scanned, not against the one pair in which it
+was found.
+
+\section{Base rates for one pair of values}\label{sec-approx}
+
+Two samples report the same value when their estimates fall in the same
+rounding cell. Let \(\pi_c\) be the probability that a sample's estimate
+falls in cell \(c\). The probability that two independent samples from
+the same population match is the \emph{collision probability}
+\(p = \sum_c \pi_c^2\), and we define the \emph{effective number of
+values} of the statistic as its inverse,
+\begin{equation}\phantomsection\label{eq-D}{
+D = \frac{1}{p} = \frac{1}{\sum_c \pi_c^2}.
+}\end{equation} \(D\) is the number of equally likely ``birthdays'' that
+would give the same match rate. Readers may know it as the inverse
+Simpson index of the distribution of reported values. The definition
+holds for any distribution, continuous or discrete, and everything that
+follows about searches, tuples and counts depends on the statistic only
+through \(D\). The normal case is its most useful special case.
+
+\subsection{One pair of values}\label{one-pair-of-values}
+
+Suppose a statistic \(X\) (a Cohen's \(d\), a mean or an SD) is
+approximately normally distributed across samples, with sample \(i\)'s
+value \(X_i \sim N(\mu_i, s_i^2)\), and is reported rounded to a unit
+\(u\). When \(u\) is small relative to the spread \(s\), the probability
+that two independent samples report the same rounded value is
+\begin{equation}\phantomsection\label{eq-pair}{
+p_{ij} \approx u \cdot \phi\!\left(\mu_i - \mu_j;\; s_i^2 + s_j^2\right) = \frac{u}{\sqrt{2\pi(s_i^2+s_j^2)}}\exp\!\left(-\frac{(\mu_i-\mu_j)^2}{2(s_i^2+s_j^2)}\right),
+}\end{equation} where \(\phi(x; v)\) is the normal density with variance
+\(v\) (Appendix A). For samples whose statistics have the same
+distribution, this simplifies to
+\begin{equation}\phantomsection\label{eq-equal}{
+p \approx \frac{u}{2\sqrt{\pi}\,s} = \frac{1}{D}, \qquad D = \frac{2\sqrt{\pi}\,s}{u} \approx 3.5\,\frac{s}{u}.
+}\end{equation} For a normal statistic, then, \(D\) is roughly the
+number of rounding units the statistic is spread over. It does not
+depend on the statistic's mean, and it depends on the spread and the
+rounding only through their ratio \(s/u\). Each additional decimal place
+multiplies \(D\) by 10. Larger samples shrink \(s\) and so make chance
+duplications \emph{more} likely.
+
+The approximation assumes that the density of the difference is roughly
+constant within one rounding unit. Its relative error is about
+\(u^2/(12(s_i^2+s_j^2))\), about 4\% even when \(s = u\) (Appendix A).
+It breaks down when the statistic varies less than one rounding unit
+across samples, in which case nearly every sample reports the same
+value. Discrete data, whose possible values may be spaced more widely
+than the rounding unit, need the corrections of
+Section~\ref{sec-discrete}.
+
+\subsection{The spread of common
+estimates}\label{the-spread-of-common-estimates}
+
+For \(n\) participants per group, an outcome with population SD
+\(\sigma\) (in the units in which it is reported) and a true
+standardised effect \(\delta\) between two groups, the sampling SDs are
+approximately \begin{equation}\phantomsection\label{eq-se}{
+s_d \approx \sqrt{\frac{2}{n} + \frac{\delta^2}{4n}}, \qquad s_M = \frac{\sigma}{\sqrt n}, \qquad s_{SD} \approx \frac{\sigma}{\sqrt{2(n-1)}}
+}\end{equation} (\citeproc{ref-hedges_statistical_1985}{Hedges \& Olkin,
+1985}). The expression for the SD is a large-sample approximation. In
+small samples the SD's sampling distribution is right-skewed: for normal
+data its skewness is about 0.17 at \(n = 20\) and 0.41 at \(n = 5\). The
+match probability is insensitive to modest skew, however, because it
+depends only on the overlap of the two densities. The exact distribution
+of the SD (a scaled \(\chi\) distribution) gives a closed-form match
+probability that differs from the normal approximation by less than 1\%
+for \(n \geq 15\) and by about 4\% at \(n = 5\) (Appendix A). We use the
+exact form throughout. Non-normal data such as Likert responses are
+treated in Section~\ref{sec-discrete}. Differences between populations
+(e.g., between-study heterogeneity in a meta-analysis) add the variance
+of the true values to \(s^2\), which spreads the statistic and makes
+duplication \emph{less} likely. The true effect enters \(s_d\) only
+through the small term \(\delta^2/4n\), so it barely affects duplication
+of Cohen's \(d\).
+
+\subsection{Discrete data}\label{sec-discrete}
+
+Many outcomes in psychology and medicine are Likert items or sums and
+means of them. For such data Equation~\ref{eq-equal} understates chance
+matches, for three reasons, each of which has a simple correction
+(derivations in Appendix A).
+
+\emph{The mean lies on a lattice.} The mean of \(n\) scores that are
+spaced \(c\) apart (\(c = 1\) for single items and sum scores,
+\(c = 1/L\) for the mean of \(L\) items) can only take values spaced
+\(g = c/n\) apart. When this lattice is coarser than the rounding unit,
+it is the lattice and not the rounding that limits the number of
+distinct values, and the match probability is that of
+Equation~\ref{eq-equal} with \(u\) replaced by \(g\). With 20
+participants, the mean of a single item moves in steps of 0.05, so
+reporting it to 2 or 3 dp adds no resolution. In general \(u\) is
+replaced by an effective unit
+\(u^* = g\,\{\lfloor r \rfloor^2 (1 - \varphi) + \lceil r \rceil^2 \varphi\}/r\),
+where \(r = u/g\) and \(\varphi\) is its fractional part; \(u^* = g\)
+when \(g \geq u\) and \(u^* = u\) when \(u\) is a whole multiple of
+\(g\). One consequence reverses the rule for continuous data. While the
+lattice is coarser than the rounding unit, \(D \propto \sqrt{n}\), so
+larger samples make chance matches \emph{less} likely. Matches are least
+likely near \(n \approx c/u\) (100 participants for a single item at 2
+dp) and become more likely again beyond it.
+
+\emph{The SD varies less than under normality.} Bounded scales are
+light-tailed, and the sampling SD of an SD depends on the kurtosis
+\(\kappa\) of the scores:
+\(s_{SD} \approx \sigma\sqrt{(\kappa - 1)/(4n)}\), which reduces to the
+normal result at \(\kappa = 3\). Likert-type scores typically have
+\(\kappa\) of about 2.2 to 2.5, which makes identical SDs roughly 10 to
+30\% more likely than the normal formula implies.
+
+\emph{Given the mean, the SD also lies on a lattice.} When two samples
+of integer scores have the same mean, their sums of squares can differ
+only in steps of 2, so their SDs can differ only in steps of about
+\(g_{SD} = c^2/\{(n-1)\sigma\}\). The probability that both the mean and
+the SD match is therefore the product of the two match probabilities
+with \(u\) replaced by its effective value for \(g_{SD}\) in the second.
+Skewed scores add a small further factor \(1/\sqrt{1 - r_{M,SD}^2}\),
+because the mean and SD of a skewed sample are correlated,
+\(r_{M,SD} \approx \gamma/\sqrt{\kappa - 1}\) for skewness \(\gamma\).
+For a single item with 20 participants this lattice matters more than
+anything else: a joint match of mean and SD is three to seven times as
+likely as the product of the separate probabilities, depending on the
+scale.
+
+We checked these corrections against the match probabilities of 28
+combinations of scale and response distribution (1, 3, 5 or 10 items; 5
+or 7 response options; mean or sum scoring; a centred and a floor-heavy
+response distribution) at five sample sizes from 10 to 200 (simulation
+S4; Appendix B). At 2 dp the uncorrected normal formula understated the
+probability of a joint match of mean and SD by a median factor of 1.3
+and by up to 210. With the corrections, the ratio of simulated to
+approximate probability ranged from 0.99 to 1.01 for the mean and from
+0.90 to 1.30 for the joint match, across all conditions
+(Figure~\ref{fig-limits} B). The corrected marginal probability for the
+SD was within 2\% for multi-item scales with \(n \geq 50\), and was too
+low for single items in very small samples, where the SD itself takes
+few distinct values. Discrete data therefore fit within the same
+framework: only the calculation of \(D\) changes. For cases outside the
+range we checked, \(D\) can be estimated directly by drawing samples of
+the single statistic from the score distribution (Appendix D), which
+takes about a second and does not require simulating studies or
+searches.
+
+\subsection{\texorpdfstring{Typical values of
+\(D\)}{Typical values of D}}\label{typical-values-of-d}
+
+Table~\ref{tbl-D} gives \(D\) for single means, SDs and values of
+Cohen's \(d\) at 2 dp. Three features matter for everything that
+follows. First, the numbers are small: a single estimate has only some
+18 to 790 effective values, far fewer than the range of values that
+could in principle be reported. Second, for means and SDs, \(D\) is
+proportional to the outcome's SD \(\sigma\) in the units in which it is
+reported. ``Narrow'' metrics such as item means and single items have
+\(\sigma\) of about 1; ``wide'' metrics such as sum scores have
+\(\sigma\) of about 10. This one number captures most of the difference
+between outcome scales. Cohen's \(d\) is the exception: it is
+standardised, so its \(D\) does not depend on the scale. Third, larger
+samples have fewer effective values, and each decimal place of precision
+changes \(D\) tenfold.
+
+\begin{table}
+
+\caption{\label{tbl-D}Effective number of values \(D\)
+(Equation~\ref{eq-equal}) of a single reported mean, SD or Cohen's \(d\)
+at 2 decimal places, by the outcome's SD in reported units (\(\sigma\))
+and the sample size per group (\(n\)). Multiply by 10 for 3 decimal
+places and divide by 10 for 1. For Cohen's \(d\), \(D\) does not depend
+on \(\sigma\).}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{4}{c}{Narrow metric (SD = 1)} & \multicolumn{4}{c}{Wide metric (SD = 10)} \\
+\cmidrule(l{3pt}r{3pt}){2-5} \cmidrule(l{3pt}r{3pt}){6-9}
+Statistic & $n = 20$ & $n = 50$ & $n = 100$ & $n = 200$ & $n = 20$ & $n = 50$ & $n = 100$ & $n = 200$\\
+\midrule
+Mean & 79 & 50 & 35 & 25 & 790 & 500 & 350 & 250\\
+SD & 57 & 36 & 25 & 18 & 570 & 360 & 250 & 180\\
+Cohen's $d$ & 110 & 71 & 50 & 35 & 110 & 71 & 50 & 35\\
+\bottomrule
+\end{tabular}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\section{Searching, and the size of the tuple}\label{sec-search}
+
+\subsection{Many pairs: the birthday
+paradox}\label{many-pairs-the-birthday-paradox}
+
+A set of \(m\) values of the same statistic from independent samples
+contains \(\binom{m}{2}\) pairs. Treating rare matches across pairs as
+approximately independent (\citeproc{ref-arratia_poisson_1990}{Arratia
+et al., 1990}), \begin{equation}\phantomsection\label{eq-plot}{
+P(\geq 1 \text{ duplicated pair}) \approx 1 - \exp(-\lambda), \qquad \lambda = \sum_{i<j} p_{ij} = \tbinom{m}{2}\,\bar p,
+}\end{equation} where \(\lambda\) is the expected number of duplicated
+pairs and \(\bar p\) is the average of \(p_{ij}\) over pairs. A
+duplication becomes more likely than not at about
+\(m \approx 1.2\sqrt{D}\) values; with \(D = 365\) this gives the
+birthday paradox's 23.
+
+Only pairs of comparable values contribute appreciably to \(\lambda\):
+the same statistic of the same variable, on the same scale, in samples
+from similar populations. For pairs of values whose expected difference
+is many times their spread, the exponential term in
+Equation~\ref{eq-pair} makes \(p_{ij}\) negligible. The number of
+comparable pairs is therefore what matters, not the number of values
+reported. The same logic applies to the number of pairs \emph{searched}:
+a duplication found by scanning a large table, many tables or many
+articles should be judged against the base rate for everything scanned,
+not for the one pair in which it was found.
+
+We checked the step from pairs to searches by drawing sets of \(m\)
+rounded normal values directly (simulation S2; Appendix B). Across 14
+combinations of \(m\) from 5 to 500 and \(D\) from 30 to \(10^6\) with
+\(\lambda\) between 0.01 and 5, the simulated probability of at least
+one duplicate was 0.98 to 1.04 times that given by
+Equation~\ref{eq-plot}.
+
+\subsection{Joint matches}\label{joint-matches}
+
+More generally, suppose two samples report a set of \(j\) estimates, and
+the vector of differences between them, \(\boldsymbol\Delta\), is
+approximately multivariate normal with mean \(\boldsymbol\mu_\Delta\)
+and covariance matrix \(\Sigma_\Delta\). The probability that all \(j\)
+rounded estimates match is then approximately
+\begin{equation}\phantomsection\label{eq-joint}{
+P(\text{all } j \text{ match}) \approx u^j\,\phi_j(\boldsymbol\mu_\Delta;\,\Sigma_\Delta),
+}\end{equation} the multivariate analogue of Equation~\ref{eq-pair}.
+When the estimates are independent, this is the product of their
+individual probabilities, so the effective numbers of values multiply.
+Under normality, the mean and SD of a sample are independent, so the
+probability that two groups match on both is \(p_M \, p_{SD}\). Two
+independent groups each contribute a mean and an SD, so matching both
+groups' means and SDs has probability about \(p_M^2\,p_{SD}^2\).
+
+When the elements of a tuple are correlated, for example several
+outcomes measured in the same participants, the multiplication is
+weakened only by a bounded factor: for correlated normal elements with
+correlation matrix \(R\), the joint probability is the product of the
+individual probabilities times \(1/\sqrt{\det R}\)
+(Section~\ref{sec-limits}). This factor is small next to \(D\) unless
+correlations are very high, so the conclusion stands: each element added
+to the tuple divides the chance rate by roughly its \(D\), which at 2 dp
+is one to three orders of magnitude.
+
+\subsection{The cost of a large tuple}\label{the-cost-of-a-large-tuple}
+
+Larger tuples are not free. A rule that demands a complete tuple catches
+whole-row copies, but misses copies in which some values were edited,
+re-extracted from a different source, or reported at a different
+precision. If each element of a copied row survives intact with
+probability \(1 - \varepsilon\), a tuple of \(j\) elements survives with
+probability \((1 - \varepsilon)^j\): with \(\varepsilon = 0.1\), a rule
+requiring four identical values misses a third of copied rows, and one
+requiring twelve misses nearly three-quarters. The size of the tuple
+therefore trades false positives against missed cases. Partial matching
+(Section~\ref{sec-evaluate}) avoids the trade-off, because it does not
+require the investigator to decide in advance which elements must be
+identical.
+
+\subsection{How large a tuple does a search
+need?}\label{how-large-a-tuple-does-a-search-need}
+
+Figure~\ref{fig-core} shows the screening result in one picture: the
+probability that error-free data contain at least one duplicate, as a
+function of the number of units searched, for tuples of one, two and
+four values. For a single mean on a narrow metric, a chance duplicate is
+more likely than not among 9 groups, and near-certain among 30.
+Requiring a group's mean and SD to match moves the curve to the right: a
+chance duplicate becomes likely only among about 50 groups on a narrow
+metric and about 500 on a wide one. Requiring both groups' means and SDs
+moves it out of the range of any search within an article or a
+meta-analysis: on a narrow metric a chance duplicate becomes likely only
+among about 2,100 studies, and on a wide metric among about 210,000. The
+simulated points lie on the analytic curves: across the 19 simulated
+conditions with probabilities between 0.01 and 0.99, the ratio of
+approximate to simulated probability ranged from 0.97 to 1.05.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{manuscript_files/figure-pdf/fig-core-1.pdf}}
+
+}
+
+\caption{\label{fig-core}Probability that error-free data contain at
+least one duplicate, by the number of comparable units searched (log
+scale) and the number of values that must match jointly. Units are
+two-group studies with \(n = 50\) per group, reported to 2 decimal
+places, on a narrow metric (outcome SD of 1 reported unit) or a wide
+metric (SD of 10). Lines are the analytic approximation
+(Equation~\ref{eq-plot}); points are simulated (S2). The dashed line
+marks a probability of 50\%.}
+
+\end{figure}%
+
+Table~\ref{tbl-bench} turns this into benchmarks for searches of typical
+size, as the expected number of chance duplicates \(\lambda\). For small
+\(\lambda\), the probability of at least one chance duplicate is
+approximately \(\lambda\) itself. Three conclusions follow. A single
+repeated mean or SD is expected in almost every search on a narrow
+metric, and in many on a wide one. A group's repeated mean and SD is
+rare enough to mean something within a single table or a small forest
+plot on a wide metric, but not on a narrow metric, and not in searches
+across a research group's output. Both groups' means and SDs are rare in
+any search short of a whole literature. These benchmarks are for 2 dp.
+At 1 dp every \(\lambda\) is larger by a factor of 10 per value in the
+tuple, so that even four matching values become unremarkable on a narrow
+metric (multiply the last narrow-metric column by \(10^4\)).
+
+\begin{table}
+
+\caption{\label{tbl-bench}Expected number of chance duplicates
+\(\lambda\) in searches of typical size, for tuples of one value (a
+mean), two values (a group's mean and SD) and four values (both groups'
+means and SDs), at 2 decimal places and \(n = 50\) per group. For one
+and two values the units compared are groups; for four values they are
+two-group studies. All units are assumed comparable (same measure,
+similar populations), which gives an upper bound. The probability of at
+least one chance duplicate is \(1 - e^{-\lambda}\), approximately
+\(\lambda\) when \(\lambda\) is small.}
+
+\centering{
+
+\centering\begingroup\fontsize{8}{10}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\multicolumn{2}{c}{ } & \multicolumn{3}{c}{Narrow metric (SD = 1)} & \multicolumn{3}{c}{Wide metric (SD = 10)} \\
+\cmidrule(l{3pt}r{3pt}){3-5} \cmidrule(l{3pt}r{3pt}){6-8}
+Search & Pairs of groups & 1 value & 2 values & 4 values & 1 value & 2 values & 4 values\\
+\midrule
+Baseline table, two arms, 20 variables & 20 & 0.4 & 0.011 & -- & 0.04 & $1.1 \times 10^{-4}$ & --\\
+Three time points, within arms$^a$ & 6 & 0.17 & $5.5 \times 10^{-3}$ & -- & 0.017 & $5.5 \times 10^{-5}$ & --\\
+Forest plot, 10 studies & 180 & 3.6 & 0.1 & $1.4 \times 10^{-5}$ & 0.36 & $1.0 \times 10^{-3}$ & $1.4 \times 10^{-9}$\\
+Forest plot, 20 studies & 760 & 15 & 0.42 & $5.9 \times 10^{-5}$ & 1.5 & $4.2 \times 10^{-3}$ & $5.9 \times 10^{-9}$\\
+Forest plot, 50 studies & 4,900 & 98 & 2.7 & $3.8 \times 10^{-4}$ & 9.8 & 0.027 & $3.8 \times 10^{-8}$\\
+A research group's 30 studies & 1,770 & 35 & 0.99 & $1.4 \times 10^{-4}$ & 3.5 & $9.9 \times 10^{-3}$ & $1.4 \times 10^{-8}$\\
+A literature of 10,000 studies & $2 \times 10^{8}$ & $4.0 \times 10^{6}$ & $1.1 \times 10^{5}$ & 16 & $4.0 \times 10^{5}$ & $1.1 \times 10^{3}$ & $1.6 \times 10^{-3}$\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item[a] Identical values of the same arm at two time points, for a measure with correlation .5 between time points and no true change (see the section on limits).
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\section{Evaluating an observation}\label{sec-evaluate}
+
+The previous section asked how often error-free data would be flagged.
+This section asks how improbable a particular observation is under
+chance. There are three patterns, corresponding to the three readings of
+Figure~\ref{fig-matrix}: an excess count of repeats, a partial match
+within one pair of units, and a full match.
+
+\subsection{An excess count of
+repeats}\label{an-excess-count-of-repeats}
+
+Among \(m\) comparable values, the expected number of matching pairs is
+\(\lambda = \binom{m}{2}/D\). An observed count well above \(\lambda\)
+is evidence that the values are not independent, even when each is a
+single statistic. This is the sense in which single values can carry
+evidence: one repeat cannot, but an excess of repeats can.
+
+The reference distribution for the count needs care. The number of
+matching pairs \(W\) is approximately Poisson when matches are rare, and
+this is accurate for its mean and for the probability of at least one
+match. It is not accurate for the upper tail when \(m\) is not small
+relative to \(D\), because \(W\) is clumped: a value that appears three
+times makes three pairs, and one that appears four times makes six. For
+rounded normal values the variance of \(W\) exceeds its mean by a factor
+of about \(1 + \{0.31(m-2) - 1\}/D\) (Appendix A). In simulation S2 a
+Poisson reference rejected too often: tests with a nominal size of 1\%
+had true sizes of up to 5.1\%, and tests with a nominal size of 0.1\%
+had true sizes of up to 2.0\%, so that the evidence was overstated by a
+factor of up to 20 (Figure~\ref{fig-limits} D). We recommend two
+alternatives. The first is to obtain the tail probability directly, by
+drawing sets of \(m\) values from the fitted chance model, rounding
+them, and counting. This is exact for the model, takes under a second,
+and can be applied to any count statistic. The second, for mental
+arithmetic, is to count \emph{repeats}, the number of values minus the
+number of distinct values, so that a value appearing three times counts
+twice, and to refer the count to a Poisson distribution with mean
+\(\lambda\). In S2 this never rejected too often, and it was very
+conservative when \(m\) was large relative to \(D\).
+
+\subsection{A partial match within a pair of
+units}\label{a-partial-match-within-a-pair-of-units}
+
+Reuse of data typically shows up as one pair of units that agree on many
+elements, not all of them. For one pair of units compared on \(J\)
+elements with match probabilities \(p_e = 1/D_e\), the number of
+matching elements under chance has a Poisson-binomial distribution, and
+the probability of \(x\) or more matches, \(P_{\text{pair}}(\geq x)\),
+is its upper tail. It is computed exactly by a short recursion and needs
+only the \(D_e\). For a pair chosen before looking, this is the
+evidence. For a pair found by scanning \(N\) pairs of units, the
+probability that some pair shows \(x\) or more matches is
+\begin{equation}\phantomsection\label{eq-partial}{
+P(\text{some pair matches on} \geq x \text{ of } J) \approx 1 - \exp\{-N \cdot P_{\text{pair}}(\geq x)\}.
+}\end{equation} In simulation S3, with 4 to 40 independent elements and
+1, 45 or 1,225 pairs searched, the simulated probabilities were 0.91 to
+1.09 times those given by Equation~\ref{eq-partial}. When the elements
+are correlated within a unit, the product form understates the chance
+probability, by a factor that is bounded by \(1/\sqrt{\det R_x}\), where
+\(R_x\) is the correlation matrix of the \(x\) matching elements
+(Section~\ref{sec-limits}). The bound should be reported as a
+sensitivity analysis whenever elements share participants.
+
+\subsection{A full match}\label{a-full-match}
+
+A full match of a tuple is the special case \(x = J\). Its per-pair
+probability is the product \(\prod_e 1/D_e\), and the expected number of
+chance full matches among \(N\) pairs searched is
+\(\lambda = N \prod_e 1/D_e\).
+
+\subsection{Accounting for the search, and what a flag is
+worth}\label{accounting-for-the-search-and-what-a-flag-is-worth}
+
+When the search is known, the search-adjusted probability above is the
+quantity to report. Often it is not known: a duplicate is noticed, and
+it is unclear how many comparisons would have been reported had they
+matched. A summary that does not depend on the search is
+\(N^* = 1/p_{\text{pattern}}\), the number of comparable pairs that one
+would have to search to expect one such match by chance. The reader can
+compare \(N^*\) with any plausible search. A pattern with \(N^*\) of a
+few hundred is unremarkable in any real search; one with \(N^*\) of
+\(10^{9}\) would remain surprising had the whole literature been
+scanned.
+
+The same quantities show what a flag is worth. Suppose a search covers
+\(N\) comparable pairs, that each is a real duplicate with prior
+probability \(\pi\), and that a pair of independent units matches by
+chance with probability \(p\). The expected number of real duplicates is
+\(\kappa = N\pi\) and the expected number of chance matches is
+\(\lambda = Np\). The probability that a given flagged pair is real is
+then approximately \begin{equation}\phantomsection\label{eq-ppv}{
+\frac{\kappa}{\kappa + \lambda} = \frac{\pi}{\pi + p}.
+}\end{equation} The size of the search cancels. Wide searches make flags
+less trustworthy because \(\pi\) falls as the search widens, two
+arbitrary studies in a literature being much less likely to be copies of
+each other than two rows of one table, and not because of multiplicity
+as such. It follows that \(\lambda\) is a \emph{break-even prevalence}:
+a flag is more likely real than chance only if more than \(\lambda\)
+real duplicates are expected in a search of that kind. This is useful
+without committing to a prior. For a match on both groups' means and SDs
+at 2 dp in a forest plot of 20 studies on a narrow metric, \(\lambda\)
+is about \(6 \times 10^{-5}\) (Table~\ref{tbl-bench}), so the flag is
+credible unless double-counted studies occur in fewer than about one in
+17,000 such forest plots. For a repeated mean in the same plot,
+\(\lambda\) is about 15, so the flag is worth nothing unless one expects
+many real duplicates per plot. We do not go further than this. A
+posterior probability that a case is problematic requires a prevalence
+that base rates cannot supply.
+
+\subsection{Worked examples}\label{worked-examples}
+
+Four examples illustrate the calculations (Table~\ref{tbl-examples}).
+Each follows the same steps: define the units, elements and search;
+obtain \(D\) for each element; compute the relevant quantity; vary the
+inputs; and consider benign explanations.
+
+\textbf{A full-row match in a meta-analysis.} In the meta-analysis of
+Zhao et al. (\citeproc{ref-zhao_effect_2023}{2023}), two of the 11
+included studies had identical means, SDs and sample sizes in both arms,
+with 95 and 87 participants. The units are studies, the tuple is both
+groups' means and SDs, and the search is the 55 pairs of studies. We do
+not have the outcome's SD or the reporting precision to hand, so we give
+a range. For a depression sum score with an SD of 10 reported to 2 dp,
+the per-pair probability of a full match is about \(10^{-10}\), and the
+expected number of chance matches among the 55 pairs is
+\(6 \times 10^{-9}\). In the least favourable case we considered, an SD
+of 5 reported to 1 dp, \(\lambda\) is still only \(9 \times 10^{-4}\).
+The match was therefore credible as a real duplicate under any
+reasonable prior, and the authors confirmed it: the same study had been
+published in Chinese and in English. Here the benign-sounding
+explanation and the problematic one coincide, since a study counted
+twice is an error in the synthesis whatever its cause.
+
+\textbf{A partial match between two trials.} Bolland et al.
+(\citeproc{ref-bolland_identical_2021}{2021}) examined two trials in
+rats, reported as independent, with groups of 10. The trials shared 39
+variable-by-group cells, each with a mean and an SD. As reported, 10
+means and 12 SDs were identical, six cells on both. Bolland and
+colleagues simulated the probability of an identical mean, SD or both
+for the 16 cells with any match. Equation~\ref{eq-equal} and the exact
+match probability for SDs reproduce their 32 simulated probabilities of
+an identical mean or SD closely (median ratio of approximation to
+simulation 1.00; 30 of 32 within 10\%; Appendix B), so each of these
+probabilities takes one line of arithmetic. The evidence, however, is in
+the pattern as a whole: one pair of units, \(J = 78\) elements,
+\(x = 22\) matches. The denominator must be all 39 cells and not the 16
+that matched, because selecting cells for having matched conditions on
+the outcome. We have match probabilities for 16 cells and assume that
+the other 23 resemble them on average, which gives an expected 1.7
+matching statistics under chance. The Poisson-binomial probability of 22
+or more is about \(4 \times 10^{-19}\). Halving every SD, which doubles
+every match probability, gives \(6 \times 10^{-13}\). The variables were
+measured in the same animals, so their match events are not independent;
+even the bound for 22 elements with a common correlation of .5, a factor
+of about 430, leaves the probability negligible. No search could account
+for it: \(N^*\) exceeds any number of pairs of trials that exist. The
+inference this licenses is that the two reports do not describe
+independent samples. Which of the mechanisms in
+Table~\ref{tbl-mechanisms} is responsible is a separate question.
+
+\textbf{Repeated effect sizes in a forest plot (hypothetical).} Suppose
+a forest plot shows 30 values of Cohen's \(d\) at 2 dp, with an SD
+across studies of 0.30. Taking the spread of the reported values as the
+estimate of \(s\) (Section~\ref{sec-limits}) gives \(D \approx 106\) and
+\(\lambda = \binom{30}{2}/D \approx 4.1\) matching pairs. Under the
+fitted chance model the expected number of repeats is 3.7, and four or
+more repeats occur in 53\% of plots. Four repeated effect sizes in this
+plot would be entirely unremarkable. Ten repeats would not be: they
+occur in about \(6.8 \times 10^{-4}\) of plots under chance. An excess
+of that size would indicate that the effect sizes are not independent
+draws. It would not say which are problematic, and the next step would
+be to compare the studies' descriptive statistics for partial or full
+matches.
+
+\textbf{A baseline table.} Consider a two-arm trial with 100
+participants per arm and a baseline table of 20 continuous variables, of
+which eight are reported coarsely (\(D \approx 3.5\); for example, an SD
+of 10 reported to whole numbers), eight moderately (\(D \approx 35\))
+and four finely (\(D \approx 350\)). These values are illustrative. The
+expected number of variables with identical means in the two arms is the
+sum of \(1/D_v\), here 2.5 of the 20. Identical baseline means in two or
+three variables are what an error-free trial of this kind should show.
+
+\begin{table}
+
+\caption{\label{tbl-examples}Worked examples. \(N^*\) is the number of
+comparable pairs that would have to be searched to expect one such
+pattern by chance. Probabilities are orders of magnitude; see text for
+the inputs and their sensitivity.}
+
+\centering{
+
+\centering\begingroup\fontsize{8}{10}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}{llllll}
+\toprule
+Example & Observed & Search & Under chance & $N^*$ & Reading\\
+\midrule
+Two rows of a meta-analysis (Zhao et al.) & Full match on 4 values & 55 pairs of studies & $\lambda \approx$ $6 \times 10^{-9}$ & $10^{10}$ & Not chance\\
+Two animal trials (Bolland et al.) & 22 of 78 values match & 1 pair of trials & $P \approx$ $4 \times 10^{-19}$ & $2 \times 10^{18}$ & Not chance\\
+Forest plot, 30 effect sizes (hypothetical) & 4 repeats & all 435 pairs & $P = 0.53$ & -- & Expected\\
+ & 10 repeats & all 435 pairs & $P \approx$ $6.8 \times 10^{-4}$ & -- & Not chance\\
+Baseline table, 20 variables (illustrative) & 2 or 3 identical means & 20 pairs of values & $\lambda = 2.5$ & -- & Expected\\
+\bottomrule
+\end{tabular}}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\section{Limits of the approximations}\label{sec-limits}
+
+The results above rest on approximations. This section states where each
+fails and in which direction, with one check for each
+(Figure~\ref{fig-limits}; details in Appendices A and B).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{manuscript_files/figure-pdf/fig-limits-1.pdf}}
+
+}
+
+\caption{\label{fig-limits}Limits of the approximations. A: ratio of the
+approximate to the exact-sampling probability that two studies report
+the same Cohen's \(d\), by the ratio of sampling SD to rounding unit
+(S1). B: ratio of simulated to approximate match probability for
+Likert-type scores at 2 decimal places, for the normal formula and for
+the corrected formula, by sample size (S4; each point is one scale and
+response distribution). C: ratio of simulated to approximate probability
+of \(x\) or more matching elements, by the correlation between elements
+within a unit; lines are the bound \(1/\sqrt{\det R_x}\) (S3). D: true
+size of a test of an excess count with nominal size 1\%, relative to
+nominal, for three reference distributions (S2); values below 0.02 are
+plotted at 0.02. E: estimated relative to true expected number of chance
+duplicates \(\lambda\) (median and 5th to 95th percentile), when
+\(\lambda\) is computed from the reported sample sizes ignoring
+heterogeneity or from the observed spread of the values (S6). Log scales
+on all vertical axes.}
+
+\end{figure}%
+
+\subsection{Coarse rounding}\label{coarse-rounding}
+
+Equation~\ref{eq-pair} assumes that the rounding unit is small relative
+to the spread of the statistic. Its relative error is of order
+\(u^2/\{12(s_i^2 + s_j^2)\}\), a few percent even when \(s = u\). In an
+exact-sampling check (S1), the approximation for Cohen's \(d\) was
+within a few percent of the simulated probability at every precision,
+including 1 dp, where the sampling SD is only one to three rounding
+units (Figure~\ref{fig-limits} A). The approximation fails when the
+statistic varies by less than about one rounding unit across samples.
+Nearly all samples then report the same one or two values, \(D\)
+approaches 1, and a match carries no information at all.
+
+\subsection{Discrete data}\label{discrete-data}
+
+For Likert-type scores the normal formula understates chance matches,
+slightly for single means and SDs in large samples and by one to two
+orders of magnitude for joint matches of mean and SD in small samples
+(Figure~\ref{fig-limits} B). The corrections of
+Section~\ref{sec-discrete} remove nearly all of the discrepancy. They
+are less accurate at 1 dp in large samples, where the statistic varies
+by less than a rounding unit and the coarse-rounding limit applies
+(ratios of 0.61 to 1.31 for the joint match), and for the marginal SD of
+single items in samples of 20 or fewer.
+
+\subsection{Dependence between values}\label{sec-corr}
+
+Many studies report the same groups at several time points, and many
+tables report several outcomes from the same participants. Estimates
+from the same participants are correlated, and correlation raises chance
+matches in two ways (derivations and an exact-sampling check in Appendix
+A).
+
+\emph{Across samples}, correlation between the elements of a tuple makes
+a joint match more likely than the product of the individual
+probabilities, by the factor \(1/\sqrt{\det R}\), where \(R\) is the
+correlation matrix of the differences between the two units' elements.
+For means, this is the correlation matrix of the outcomes themselves;
+for SDs of normal data, its entries are squared. The factor is modest
+unless correlations are high: for two elements with correlation .5 it is
+1.15, and for three with correlation .9 about 6. Each additional element
+still divides the probability by its \(D\), which is typically in the
+dozens to hundreds, so correlated elements make joint matches much
+rarer, only somewhat less so than independent ones. The same factor
+bounds the effect on partial matches. In simulation S3, the probability
+of \(x\) or more matching elements exceeded the independence result by a
+factor close to \(1/\sqrt{\det R_x}\) for the \(x\) matching elements:
+1.1 to 3.2 times for a correlation of .5 and 1.4 to 39.2 times for .8,
+with \(x\) from 2 to 7 (Figure~\ref{fig-limits} C).
+
+\emph{Within a sample}, a value may be identical at two time points of
+the same group, for example an identical mean at baseline and follow-up.
+If the measure has correlation \(\rho\) between time points and there is
+no true change, such a match is \(1/\sqrt{1-\rho}\) times as likely for
+a mean as a match between independent groups, and \(1/\sqrt{1-\rho^2}\)
+times for an SD: 1.4 and 1.2 times for \(\rho = .5\), and 3.2 and 2.3
+times for \(\rho = .9\). A true change reduces the probability
+(Equation~\ref{eq-within}). Stable measures with little change over time
+therefore produce identical means and SDs across time points more often
+than intuition suggests, and such matches are not in themselves
+suspicious (Table~\ref{tbl-bench}).
+
+\subsection{Clumping in counts}\label{clumping-in-counts}
+
+As described in Section~\ref{sec-evaluate}, the number of matching pairs
+is overdispersed relative to a Poisson distribution when the number of
+values is not small relative to \(D\). The predicted variance-to-mean
+ratio matched the simulated one closely (Appendix B). The practical
+consequences are shown in Figure~\ref{fig-limits} D: with a Poisson
+reference for the number of pairs, a test with nominal size 1\% had a
+true size of up to 5.1 times nominal; a negative binomial reference with
+the predicted dispersion reduced this to at most 1.4 times; and a
+Poisson reference for the number of repeats never exceeded nominal size.
+For tuples and wide metrics, where \(m\) is much smaller than \(D\),
+clumping is negligible and all three agree.
+
+\subsection{Estimated inputs}\label{estimated-inputs}
+
+Users of these results have estimates of \(\sigma\) and \(n\), not their
+true values, and usually no estimate of the heterogeneity between
+populations. Two points follow.
+
+First, errors compound across a tuple. If each element's \(D\) is
+uncertain by a factor \(1 + e\), the \(D\) of a tuple of \(J\) elements
+is uncertain by \((1 + e)^J\): an error of 25\% per element becomes a
+factor of 2.4 for four elements and about 36 for sixteen. Probabilities
+for tuples and partial matches should therefore be reported as orders of
+magnitude, with the inputs varied (for example, every SD halved and
+doubled, or the next coarser precision), as in the worked examples.
+Where precision differs between two reports, the coarser governs.
+
+Second, when \(m\) comparable values are at hand, such as a column of a
+table or the effect sizes of a forest plot, their spread can serve as
+the estimate of \(s\): \(D \approx 3.5\,SD_{\text{obs}}/u\), where
+\(SD_{\text{obs}}\) is the SD of the reported values. This needs no
+sample sizes or population SDs and includes heterogeneity automatically.
+In simulation S6, with sample sizes varying across units, \(\lambda\)
+computed from the reported sample sizes alone was accurate for
+homogeneous populations and too large by a factor of 1.3 to 1.9 for
+heterogeneous ones, which is the cautious direction when judging a case.
+\(\lambda\) computed from the observed spread was nearly unbiased in
+both (median ratio to the true value 0.95 to 1.04 for \(m \geq 10\)),
+but imprecise for small \(m\): its 5th to 95th percentile range was 0.6
+to 1.7 times the true value for 10 values and 0.7 to 1.4 for 20
+(Figure~\ref{fig-limits} E). We suggest using the observed spread when
+there are at least 10 comparable values, and treating the result as
+accurate to within a factor of about two.
+
+\section{Discussion}\label{discussion}
+
+Whether a duplicated summary statistic is evidence of error, undeclared
+reuse or fabrication depends on how often such duplications occur by
+chance. For approximately normal estimates the answer follows from three
+quantities: the effective number of values of each statistic
+(\(D \approx 3.5\,s/u\)), the number of values that must match jointly,
+and the number of comparable pairs searched. Each additional independent
+value that must match divides the chance base rate by roughly its \(D\),
+one to three orders of magnitude at 2 dp. The same quantities answer two
+different questions. The probability of at least one chance match
+describes the false-positive rate of a screening rule. Tail
+probabilities for an observed count of repeats, or for a partial or full
+match within a pair of units, describe the evidence in a particular
+observation.
+
+\textbf{A single repeated value is not evidence; an excess of repeated
+values can be.} A single estimate has only some 18 to 790 effective
+values at 2 dp, so a chance duplicate is likely among a handful to a few
+dozen comparable values. In a forest plot of 20 studies of 50
+participants per group, about 2.7 pairs of studies are expected to share
+a Cohen's \(d\), and counter to intuition better-powered studies make
+this \emph{more} likely. A repeated value should not be flagged as
+suspicious on its own. That does not make single values uninformative in
+aggregate: the expected number of repeats is known, and a count far
+above it is evidence that the values are not independent. The count has
+to be judged against the right reference distribution, because repeats
+arrive in clumps and a Poisson reference for the number of matching
+pairs overstates the evidence.
+
+\textbf{A duplicated pair of values, a group's mean and SD, is
+informative only on some metrics.} On narrow metrics such as item-mean
+scores, single items, or any outcome whose SD is about 1 to 2 units of
+the reported scale, chance duplications of a group's mean and SD are
+common enough in searches of a few dozen groups that they cannot, on
+their own, indicate a reused control group. On wide metrics such as sum
+scores, or any outcome whose SD is about 10 or more reported units, they
+are rare enough to warrant follow-up in a table or a small forest plot.
+For Likert-type outcomes in small samples they are considerably more
+common than the normal formula suggests, because the mean and the SD
+both lie on lattices.
+
+\textbf{A duplicated set of four values is strong evidence at typical
+reporting precision.} At 2 dp, the expected number of chance
+duplications of both groups' means and SDs is below 0.001 in a forest
+plot of 50 studies even on a narrow metric, and many orders of magnitude
+lower on a wide one. This supports using full-row duplication as a
+signal of a problem, as in the Zhao et al.
+(\citeproc{ref-zhao_effect_2023}{2023}) example. A derived statistic
+such as Cohen's \(d\) adds little or nothing to such a match and is
+better used as a check of internal consistency.
+
+\textbf{Partial matches capture what full matches miss.} Data that have
+been reused and edited, or reported at different precisions, rarely
+produce complete identical rows, and a rule that insists on them misses
+such cases. The number of matching values within a pair of units, judged
+against its Poisson-binomial distribution and adjusted for the pairs
+searched, uses all the evidence without requiring the investigator to
+guess which values were copied.
+
+\textbf{Correlated estimates change the numbers only modestly.} Repeated
+measures of the same participants make joint matches across independent
+samples more likely than for independent estimates, but only by a factor
+of about 1.2 to 6 for two or three time points with correlations up to
+.9. The same correlations make a duplicated value \emph{within} a
+sample, between time points, more likely: by a factor of
+\(1/\sqrt{1-\rho}\) when nothing changes, about three times for highly
+stable measures. Identical baseline and follow-up means in an arm with
+little change are therefore not in themselves suspicious, especially on
+narrow scales.
+
+\textbf{What the base rates add to the interpretation of Bolland et al.
+(\citeproc{ref-bolland_identical_2021}{2021}).} Their conclusion that an
+identical mean and SD are uncommon in two independent groups agrees with
+our pairwise probabilities: on the variables and rounding they examined,
+\(p_M\,p_{SD}\) was at most about 0.25\%. Our results explain several of
+their findings. Their observation that rounding matters more than the
+size of the SD is the ratio \(s/u\): each significant figure changes
+\(D\) tenfold, whereas SDs of comparable variables rarely differ by that
+much. The rates they observed in published trials are of the size the
+base rates predict: a match rate of about 13\% for baseline means
+corresponds to an average \(D\) of 7 or 8, which is what coarsely
+reported baseline variables have (an SD of 10 reported to whole numbers
+with 100 participants per arm has \(D \approx 3.5\); at one decimal
+place, 35). That 5.1\% of variables matched on both the mean and the SD,
+when the product of the two marginal rates is about 2\%, is what pooling
+over variables with very different \(D\) produces, because the coarsely
+reported variables match on both. This shows why pooled proportions are
+hard to interpret. It also suggests why the \emph{proportion} of
+identical statistics failed to distinguish datasets with integrity
+concerns from controls. Single identical means or SDs are common by
+chance, so the proportion is dominated by chance and by the mix of
+reporting precisions. The evidence lies in the excess over the expected
+count and in clustering within pairs of units, as their own case
+analysis of the two animal trials illustrates and as the partial-match
+calculation quantifies.
+
+\textbf{Reporting precision matters as much as the outcome metric.} At 1
+dp, every value in a tuple has a tenth as many effective values, so a
+tuple of four is \(10^4\) times as likely to match by chance. On a
+narrow metric this makes even a full-row match unremarkable in a forest
+plot of a few dozen studies, whereas on a wide metric it remains rare.
+For discrete outcomes in small samples, finer reporting does not help,
+because the lattice of the data and not the rounding limits how many
+distinct values can occur. Investigators should note the precision at
+which duplicated statistics were reported, which may differ between the
+original articles and a meta-analysis that extracted them.
+
+\textbf{What about matching sample sizes?} Observed duplications often
+include identical sample sizes, as in the Zhao et al.
+(\citeproc{ref-zhao_effect_2023}{2023}) example. All of our results are
+conditional on the sample sizes of the units compared, and so give the
+base rate of duplicated estimates \emph{given that} two units have the
+sample sizes they have. A matching \(N\) adds evidence beyond this only
+to the extent that two studies having the same \(N\) would itself be
+surprising. Sample sizes are chosen, not sampled, and probably cluster
+on common values, so a matching \(N\) may often not be very surprising.
+Its evidential value is an empirical question that our analyses do not
+address (Section~\ref{sec-limitations}).
+
+\textbf{What a rejected chance model does and does not show.} An
+improbable pattern shows that the values are not independent draws. It
+does not show why. Shared control groups, overlapping samples,
+carried-forward values and extraction errors all produce duplicates
+(Table~\ref{tbl-mechanisms}), and they have to be excluded by reading
+the reports and, where possible, asking the authors. Nor does a small
+probability under chance give the probability that a case is
+problematic. That requires a prevalence, and the most that base rates
+provide is the prevalence a flag must exceed to be credible
+(Equation~\ref{eq-ppv}).
+
+\textbf{Recommendations for investigators.}
+
+\begin{itemize}
+\tightlist
+\item
+  Match the strength of the inference to the base rate of the pattern
+  observed. A repeated single value warrants no concern on its own. A
+  group's repeated mean and SD warrants concern mainly on wide metrics.
+  Repeated full rows warrant concern in almost any context at 2 dp or
+  finer.
+\item
+  Compare what was observed with what was expected. For counts, compute
+  \(\lambda\) and a tail probability for the number of repeats. For a
+  pair of units that agree on several values, compute the partial-match
+  probability.
+\item
+  State the search, and adjust for it. Where it cannot be reconstructed,
+  report \(N^*\).
+\item
+  Report probabilities for tuples and partial matches as orders of
+  magnitude, with the inputs varied, and allow for dependence between
+  values that share participants.
+\item
+  Exclude benign mechanisms before drawing conclusions about integrity.
+\end{itemize}
+
+\textbf{Recommendations for duplication-checking tools.}
+
+\begin{itemize}
+\tightlist
+\item
+  Do not flag single repeated values. Flag tuples of several independent
+  values, or pairs of units with an improbable number of matching
+  values.
+\item
+  Take the outcome's scale, the reporting precision and the discreteness
+  of the data into account. The same pattern of matches is far more
+  diagnostic for sum scores reported to 2 dp than for item means
+  reported to 1 dp.
+\item
+  Report the expected number of chance matches and a tail probability
+  for what was found, based on the number of comparable pairs searched,
+  in place of a binary flag. For approximately normal estimates these
+  are cheap to compute, and for Likert-type data the corrections given
+  here make them so.
+\item
+  Treat derived statistics such as Cohen's \(d\) as consistency checks,
+  not as additional matches.
+\end{itemize}
+
+More generally, error-detection heuristics should be validated against
+their null distribution before they are used. Intuitions about
+coincidences, like intuitions about shared birthdays, can be badly
+miscalibrated.
+
+\subsection{Limitations and future directions}\label{sec-limitations}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{The chance model is a model.} We characterise the null only.
+  We have no model of how data are fabricated or reused, so we can say
+  how improbable a pattern is under chance but not how probable it is
+  under any particular alternative. The favourable null (identical
+  populations) makes our probabilities upper bounds for normal
+  estimates, but only if discreteness and dependence are allowed for.
+\item
+  \textbf{Statistics and dependence outside our scope.} We did not treat
+  proportions and counts, correlation coefficients, medians or sample
+  sizes (Section~\ref{sec-scope}). The base rate of duplicated sample
+  sizes in particular is unknown, and estimating it empirically would
+  show how much additional evidence a matching \(N\) provides. For
+  correlated values we derived results for compound symmetry and gave a
+  bound for the general case; estimates that share participants in other
+  ways, such as overlapping subgroups or a total and its subgroups, need
+  their dependence modelled.
+\item
+  \textbf{Discrete data.} The corrections for Likert-type data were
+  checked for scales of 1 to 10 items, 5 or 7 response options, two
+  response distributions and samples of 10 to 200. Other discrete
+  outcomes, and strongly bimodal or ceiling-bound distributions, may
+  behave differently and should be checked by direct calculation
+  (Appendix D).
+\item
+  \textbf{Mixed measures and precisions.} Real tables and forest plots
+  combine variables, instruments and reporting precisions. Chance
+  duplications arise among comparable values only, so the relevant
+  search is the number of units per instrument and population, and each
+  element needs its own \(D\). Values of Cohen's \(d\) recomputed by
+  meta-analysts from rounded descriptives add a further layer of
+  rounding.
+\item
+  \textbf{The search is rarely documented.} The adjusted probabilities
+  assume that the search has been described honestly, including the
+  patterns that would have counted. \(N^*\) reduces but does not remove
+  this dependence.
+\item
+  \textbf{Near matches.} Values that differ by one or two rounding units
+  may also indicate edited copies. We did not treat them. Each tolerance
+  multiplies the chance probabilities by a known factor (about 3 for one
+  unit either side), so the framework extends, but the tolerance would
+  have to be fixed in advance.
+\item
+  \textbf{No test against real data.} We did not apply the
+  approximations to a corpus of published data, beyond noting that the
+  rates observed by Bolland et al.
+  (\citeproc{ref-bolland_identical_2021}{2021}) are of the expected
+  size. A per-variable comparison of predicted and observed match rates
+  in such a corpus would be a natural test of the chance model.
+\end{enumerate}
+
+\subsection{Code and data
+availability}\label{code-and-data-availability}
+
+All code is available in the project folder.
+\texttt{approx\_heuristics.R} implements the analytic approximations,
+the corrections for discrete data, the reference distribution for counts
+and the partial-match probabilities. The validation simulations are
+\texttt{sim\_idealised.R} and \texttt{sim\_correlated.R} (S1),
+\texttt{sim\_search.R} (S2), \texttt{sim\_partial.R} (S3),
+\texttt{sim\_discrete.R} (S4) and \texttt{sim\_inputs.R} (S6).
+\texttt{sim\_main.R} and \texttt{sim\_extensions.R} (with shared
+functions in \texttt{sim\_functions.R}) run the forest-plot simulations
+(S5; Appendix C). This manuscript is a reproducible Quarto document that
+generates all tables and figures from the saved results. An interactive
+Shiny app (\texttt{app/}) computes the approximations for user-specified
+designs.
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
+\bibitem[\citeproctext]{ref-arratia_poisson_1990}
+Arratia, R., Goldstein, L., \& Gordon, L. (1990). Poisson approximation
+and the {Chen-Stein} method. \emph{Statistical Science}, \emph{5}(4),
+403--424. \url{https://doi.org/10.1214/ss/1177012015}
+
+\bibitem[\citeproctext]{ref-bolland_identical_2021}
+Bolland, M. J., Gamble, G. D., Avenell, A., \& Grey, A. (2021).
+Identical summary statistics were uncommon in randomized trials and
+cohort studies. \emph{Journal of Clinical Epidemiology}, \emph{136},
+180--188. \url{https://doi.org/10.1016/j.jclinepi.2021.05.002}
+
+\bibitem[\citeproctext]{ref-brown_grim_2017}
+Brown, N. J. L., \& Heathers, J. A. J. (2017). The {GRIM} {Test}: {A}
+{Simple} {Technique} {Detects} {Numerous} {Anomalies} in the {Reporting}
+of {Results} in {Psychology}. \emph{Social Psychological and Personality
+Science}, \emph{8}(4), 363--369.
+\url{https://doi.org/10.1177/1948550616673876}
+
+\bibitem[\citeproctext]{ref-carlisle_data_2017}
+Carlisle, J. B. (2017). Data fabrication and other reasons for
+non-random sampling in 5087 randomised, controlled trials in anaesthetic
+and general medical journals. \emph{Anaesthesia}, \emph{72}(8),
+944--952. \url{https://doi.org/10.1111/anae.13938}
+
+\bibitem[\citeproctext]{ref-diaconis_methods_1989}
+Diaconis, P., \& Mosteller, F. (1989). Methods for studying
+coincidences. \emph{Journal of the American Statistical Association},
+\emph{84}(408), 853--861.
+\url{https://doi.org/10.1080/01621459.1989.10478847}
+
+\bibitem[\citeproctext]{ref-hedges_statistical_1985}
+Hedges, L. V., \& Olkin, I. (1985). \emph{Statistical methods for
+meta-analysis}. Academic Press.
+\url{https://doi.org/10.1016/C2009-0-03396-0}
+
+\bibitem[\citeproctext]{ref-munford_note_1977}
+Munford, A. G. (1977). A note on the uniformity assumption in the
+birthday problem. \emph{The American Statistician}, \emph{31}(3), 119.
+\url{https://doi.org/10.1080/00031305.1977.10479214}
+
+\bibitem[\citeproctext]{ref-simonsohn_just_2013}
+Simonsohn, U. (2013). Just post it: {The} lesson from two cases of
+fabricated data detected by statistics alone. \emph{Psychological
+Science}, \emph{24}(10), 1875--1888.
+\url{https://doi.org/10.1177/0956797613480366}
+
+\bibitem[\citeproctext]{ref-wilkinson_inspect-sr_2025}
+Wilkinson, J., Heal, C., Flemyng, E., Antoniou, G. A., Aburrow, T.,
+Alfirevic, Z., Avenell, A., Barbour, V., Berghella, V., Bishop, D. V.
+M., Bordewijk, E. M., Brown, N. J. L., Christopher, J., Clarke, M.,
+Dahly, D., Dennis, J., Dicker, P., Dumville, J., Frankish, H., \ldots{}
+Kirkham, J. J. (2025). \emph{{INSPECT}-{SR}: A tool for assessing
+trustworthiness of randomised controlled trials}. medRxiv.
+\url{https://doi.org/10.1101/2025.09.03.25334905}
+
+\bibitem[\citeproctext]{ref-zhao_effect_2023}
+Zhao, B., Wang, Q., Wang, L., Chen, J., Yin, T., Zhang, J., Cheng, X.,
+\& Hou, R. (2023). Effect of acceptance and commitment therapy for
+depressive disorders: A meta-analysis. \emph{Annals of General
+Psychiatry}, \emph{22}(1), 34.
+\url{https://doi.org/10.1186/s12991-023-00462-1}
+
+\end{CSLReferences}
+
+\newpage
+
+\section*{Appendix A: Derivation and accuracy of the
+approximations}\label{appendix-a-derivation-and-accuracy-of-the-approximations}
+\addcontentsline{toc}{section}{Appendix A: Derivation and accuracy of
+the approximations}
+
+This appendix sketches the derivations behind the equations of the main
+text and checks the pairwise approximations against an exact-sampling
+simulation (S1). The results used are elementary, so we give derivations
+with citations for the standard components rather than formal proofs.
+
+\textbf{Rounded values.} Let \(X_i\) and \(X_j\) be independent, with
+\(\Delta = X_i - X_j\) having density \(f_\Delta\). Both are rounded to
+the nearest multiple of \(u\). If the position of \(X_i\) within its
+rounding cell is approximately uniform and independent of \(\Delta\),
+which holds when the spread of \(X_i\) is not small relative to \(u\),
+then two values a distance \(|\Delta| < u\) apart fall in the same cell
+with probability \(1 - |\Delta|/u\). Hence \[
+P(\text{same rounded value}) \approx \int f_\Delta(t)\left(1 - \frac{|t|}{u}\right)_{+} dt \approx u\, f_\Delta(0),
+\] where the second step holds when \(f_\Delta\) is nearly linear over
+\((-u, u)\). For normal \(X_i \sim N(\mu_i, s_i^2)\) and
+\(X_j \sim N(\mu_j, s_j^2)\),
+\(\Delta \sim N(\mu_i - \mu_j, s_i^2 + s_j^2)\), which gives
+Equation~\ref{eq-pair}. A second-order Taylor expansion shows that the
+relative error of the second step is of order
+\(u^2 / \{12(s_i^2 + s_j^2)\}\), which is about 4\% even when
+\(s_i = s_j = u\). This is why the approximations remained accurate at 1
+dp. The discrete analogue is the birthday problem with unequal
+probabilities, in which the probability that two people share a birthday
+is \(\sum_c p_c^2\) rather than \(1/365\), and is always larger
+(\citeproc{ref-munford_note_1977}{Munford, 1977}).
+
+\textbf{Searches.} Let \(W\) be the number of matching pairs among the
+\(\binom{m}{2}\) pairs of units, with expectation
+\(\lambda = \sum_{i<j} p_{ij}\). When the \(p_{ij}\) are small and the
+dependence between pairs (which arises only through shared units) is
+weak, \(W\) is approximately Poisson, so
+\(P(W \geq 1) \approx 1 - e^{-\lambda}\)
+(\citeproc{ref-arratia_poisson_1990}{Arratia et al., 1990};
+\citeproc{ref-diaconis_methods_1989}{Diaconis \& Mosteller, 1989}). This
+gives Equation~\ref{eq-plot}. For identically distributed units
+\(\lambda = \binom{m}{2}/D\), and setting \(P(W \geq 1) = 0.5\) gives
+\(m \approx \tfrac12 + \sqrt{\tfrac14 + 2D\ln 2} \approx 1.18\sqrt{D}\).
+
+\textbf{Dispersion of the number of matching pairs.} Let \(I_{ij}\)
+indicate that units \(i\) and \(j\) match. Indicators for disjoint pairs
+are independent. For two pairs that share a unit,
+\(\mathrm{Cov}(I_{ij}, I_{ik}) = \sum_c \pi_c^3 - (\sum_c \pi_c^2)^2\),
+which is zero when all cells are equally likely and positive otherwise.
+For rounded normal values,
+\(\sum_c \pi_c^3 \approx u^2\int f^3 = u^2/(2\sqrt{3}\,\pi s^2)\) and
+\((\sum_c \pi_c^2)^2 \approx u^2/(4\pi s^2)\), so the covariance is
+about \(0.155/D^2\). There are \(m(m-1)(m-2)\) ordered pairs of pairs
+that share a unit, so \[
+\frac{\mathrm{Var}(W)}{E(W)} \approx 1 - \frac{1}{D} + \frac{2(m-2)\,0.155}{D} = 1 + \frac{0.31(m-2) - 1}{D}.
+\] Higher moments are inflated further, which is why a negative binomial
+reference with this variance still understates the far tail.
+
+\textbf{Sampling SDs.} For two groups of \(n\), the large-sample
+variance of Cohen's \(d\) is \(2/n + \delta^2/(4n)\)
+(\citeproc{ref-hedges_statistical_1985}{Hedges \& Olkin, 1985}). The
+variance of a group mean is \(\sigma^2/n\). Under normality,
+\(SD = \sigma\sqrt{\chi^2_{n-1}/(n-1)}\), and since
+\(\mathrm{Var}\{\chi^2_{\nu}/\nu\} = 2/\nu\), the delta method gives
+\(\mathrm{Var}(SD) \approx \sigma^2/\{2(n-1)\}\). Because the SD is
+skewed in small samples, we instead use its exact density with
+\(\nu = n - 1\), \[
+f_\nu(x) = \frac{2}{\Gamma(\nu/2)}\left(\frac{\nu}{2\sigma^2}\right)^{\nu/2} x^{\nu-1}\exp\!\left(-\frac{\nu x^2}{2\sigma^2}\right).
+\] For two SDs from populations with the same \(\sigma\),
+\(\int f_{\nu_i} f_{\nu_j}\,dx\) reduces to a gamma integral, giving \[
+p_{SD} \approx u \int f_{\nu_i}(x) f_{\nu_j}(x)\,dx = \frac{u}{2}\, c_{\nu_i} c_{\nu_j}\, \Gamma\!\left(\frac{\nu_i+\nu_j-1}{2}\right) a^{-(\nu_i+\nu_j-1)/2},
+\] where \(c_\nu = 2(\nu/2\sigma^2)^{\nu/2}/\Gamma(\nu/2)\) and
+\(a = (\nu_i + \nu_j)/(2\sigma^2)\). For \(\nu_i = \nu_j\), the ratio of
+this to the normal approximation is \(1.041\) at \(n = 5\), \(1.016\) at
+\(n = 10\), \(1.007\) at \(n = 20\) and \(1.001\) at \(n = 100\). The
+mean and SD of a normal sample are independent, so their joint match
+probability is the product of their separate match probabilities. If a
+study's true value varies across studies with SD \(\tau\), the
+statistic's marginal variance is \(s^2 + \tau^2\), so \(s_i^2 + s_j^2\)
+in Equation~\ref{eq-pair} becomes \(s_i^2 + s_j^2 + 2\tau^2\). When
+studies differ in \(n\), Equation~\ref{eq-pair} is averaged over pairs
+of studies.
+
+\textbf{Discrete data.} \emph{Lattice of the mean.} Suppose a statistic
+takes values on a lattice with spacing \(g\), with probabilities
+approximately \(g f(x)\) for a smooth density \(f\). A rounding cell of
+width \(u\) contains \(k\) lattice points, where \(k\) is
+\(\lfloor r \rfloor\) or \(\lceil r \rceil\) with \(r = u/g\), and has
+probability approximately \(k g f\). Summing squared cell probabilities,
+and noting that a fraction \(\varphi = r - \lfloor r \rfloor\) of cells
+contain \(\lceil r \rceil\) points, gives
+\(\sum_c \pi_c^2 \approx u^* \int f^2\) with
+\(u^* = g\{\lfloor r \rfloor^2(1-\varphi) + \lceil r \rceil^2\varphi\}/r\).
+\emph{Kurtosis.} For independent scores with variance \(\sigma^2\) and
+kurtosis \(\kappa\),
+\(\mathrm{Var}(S^2) \approx \sigma^4(\kappa - 1)/n\), and the delta
+method gives \(\mathrm{Var}(SD) \approx \sigma^2(\kappa-1)/(4n)\).
+\emph{Correlation of mean and SD.} \(\mathrm{Cov}(M, S^2) = \mu_3/n\),
+so \(\mathrm{Corr}(M, SD) \approx \gamma/\sqrt{\kappa-1}\) for skewness
+\(\gamma\), and by Equation~\ref{eq-joint} the joint match probability
+is inflated by \(1/\sqrt{1 - \mathrm{Corr}^2}\). \emph{Lattice of the SD
+given the mean.} For scores that are multiples of \(c\),
+\((\sum x^2)/c^2\) has the same parity as \((\sum x)/c\). Given the sum,
+the sum of squares therefore moves in steps of \(2c^2\), and
+\(SD = \sqrt{(\sum x^2 - nM^2)/(n-1)}\) moves in steps of about
+\(2c^2/\{2(n-1)\,SD\} \approx c^2/\{(n-1)\sigma\}\).
+
+\textbf{Group matches.} A pair of studies contributes four pairs of
+groups: control--control, treatment--treatment and two
+control--treatment pairs. In the main simulation's realistic
+heterogeneity condition, the study baseline means vary with SD
+\(\tau_\mu\) and the effects with SD \(\tau_\delta\) (latent SD units),
+so in the outcome's units:
+
+\begin{itemize}
+\tightlist
+\item
+  the difference between two control means has variance
+  \(2s_M^2 + 2\tau_\mu^2\sigma^2\);
+\item
+  the difference between two treatment means has variance
+  \(2s_M^2 + 2(\tau_\mu^2 + \tau_\delta^2)\sigma^2\);
+\item
+  the difference between a control and a treatment mean has expectation
+  \(\delta\sigma\) and variance
+  \(2s_M^2 + (2\tau_\mu^2 + \tau_\delta^2)\sigma^2\).
+\end{itemize}
+
+The expected number of matching groups per pair of studies is \(p_{SD}\)
+times the sum of the four mean-match probabilities from
+Equation~\ref{eq-pair}, and this replaces \(p_{ij}\) in
+Equation~\ref{eq-plot}.
+
+\textbf{Four and five statistics.} The two mean differences of a pair of
+studies share the baseline heterogeneity, so the probability that both
+means match is \(u^2 / (2\pi\sqrt{\det \Sigma})\), where \(\Sigma\) is
+the covariance matrix of the control and treatment mean differences
+(covariance \(2\tau_\mu^2\sigma^2\)). Without heterogeneity this is
+\(p_M^2\). Given that the four descriptives fall in the same rounding
+cells, their unrounded within-cell differences are approximately
+triangular on \((-u, u)\) with variance \(u^2/6\). The resulting
+difference in Cohen's \(d\) is approximately \[
+\Delta_d \approx \frac{\Delta_{M_2} - \Delta_{M_1}}{\sigma} - \frac{d\,(\Delta_{SD_1} + \Delta_{SD_2})}{2\sigma}, \qquad \mathrm{SD}(\Delta_d) \approx \frac{u}{\sigma}\sqrt{\frac{1 + d^2/4}{3}}.
+\] Two values of \(d\) a distance \(\Delta_d\) apart share a rounding
+cell of width \(u_d\) with probability \((1 - |\Delta_d|/u_d)_+\).
+Treating \(\Delta_d\) as normal with SD \(r u_d\), \[
+q_d = 2\Phi(1/r) - 1 - r\sqrt{2/\pi}\left(1 - e^{-1/(2r^2)}\right) \approx 1 - r\sqrt{2/\pi}.
+\] When the means and \(d\) are reported to the same precision
+(\(u = u_d\)) and \(d\) is small, \(r \approx 1/(\sqrt3\,\sigma)\),
+giving \(q_d \approx 1 - 0.46/\sigma\).
+
+\textbf{Derived statistics.} A statistic derived from others, such as
+Cohen's \(d\) computed from two groups' means and SDs, adds less.
+Matching rounded descriptives can hide unrounded differences of up to
+one rounding unit, which can still change the rounded \(d\), so a
+matching \(d\) is not guaranteed. If \(q_d\) is the probability that
+Cohen's \(d\) also matches given that the four descriptives do, then
+matching all five has probability about \(p_M^2\,p_{SD}^2\,q_d\). When
+the means and \(d\) are reported to the same precision,
+\(q_d \approx 1 - 0.46/\sigma\): about one half for \(\sigma = 1\), and
+close to 1 for \(\sigma \geq 10\); this is the factor \(q_d\) derived
+above.
+
+\textbf{Partial matches.} For one pair of units, the match indicators of
+independent elements are independent Bernoulli variables with
+probabilities \(p_e\), so their sum is Poisson-binomial. Its
+distribution is obtained by convolving the \(J\) two-point distributions
+in turn. Over \(N\) pairs of units, the number of pairs with \(x\) or
+more matches is approximately Poisson with mean
+\(N \cdot P_{\text{pair}}(\geq x)\) when that probability is small,
+which gives Equation~\ref{eq-partial}. If the elements are correlated,
+the probability that a given set of \(x\) elements all match is, by
+Equation~\ref{eq-joint}, \(\prod p_e/\sqrt{\det R_x}\), where \(R_x\) is
+the correlation matrix of the differences in those elements. Summing
+over sets of size \(x\) shows that the tail probability is inflated by
+at most about the largest such factor.
+
+\textbf{Break-even prevalence.} With \(N\) pairs, each independently a
+real duplicate with probability \(\pi\) (matching with probability near
+1) or a chance match with probability \(p\), the expected numbers of
+flagged pairs of the two kinds are \(N\pi\) and
+\(N(1-\pi)p \approx Np\), and the proportion of flagged pairs that are
+real is \(\pi/(\pi + p)\) to first order.
+
+\textbf{Accuracy.} We checked the pairwise approximations against an
+exact-sampling simulation of idealised studies
+(\texttt{sim\_idealised.R}). For each of 32 conditions crossing the true
+effect \(\delta\) (0, 0.2, 0.5, 0.8), \(n\) per group (20, 50, 100, 200)
+and \(\sigma\) (1, 10), 4 million studies were drawn from the exact
+sampling distributions of the group means and SDs and rounded to 1, 2
+and 3 dp. The pairwise probability was estimated from the counts \(c_v\)
+of each distinct rounded value (or combination of values) as
+\(\sum_v c_v(c_v - 1)/\{N(N-1)\}\), which is equivalent to comparing all
+\(\approx 8 \times 10^{12}\) pairs. Table~\ref{tbl-appendix-check} shows
+that the approximations were accurate to within a few percent for
+Cohen's \(d\), and to within about 30\% for all five statistics, with
+the largest errors at 1 dp, where the SDs of large samples are narrower
+than the rounding unit. The same simulation shows that the true effect
+barely matters: from \(\delta = 0\) to \(\delta = 0.8\), the pairwise
+probability of a duplicated Cohen's \(d\) fell by only 4\% on average.
+
+\begin{longtable}[]{@{}llrr@{}}
+
+\caption{\label{tbl-appendix-check}Ratio of the analytic approximation
+to the exact-sampling estimate of the pairwise probability of a
+duplication: range across the 16 conditions (\(\delta \times n\)) for
+each \(\sigma\) and precision. For all five statistics, only estimates
+based on at least 100 matching pairs of simulated studies are included;
+the number of included conditions is given in brackets.}
+
+\tabularnewline
+
+\toprule\noalign{}
+\(\sigma\) & Precision & Cohen's \(d\) & Both groups' M/SD + Cohen's
+\(d\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1 dp & 1.02--1.04 & 1.02--1.29 (16) \\
+& 2 dp & 1.00--1.02 & 0.97--1.03 (16) \\
+& 3 dp & 1.00--1.02 & 0.96--1.17 (11) \\
+10 & 1 dp & 1.02--1.04 & 1.00--1.01 (16) \\
+& 2 dp & 1.00--1.02 & 1.00--1.06 (12) \\
+& 3 dp & 1.00--1.02 & -- (0) \\
+
+\end{longtable}
+
+\textbf{Correlated estimates.} \emph{Across independent samples.} Two
+independent studies (or groups) each report the group's means at all
+\(T\) time points. The differences between their means have correlation
+matrix \(R\), with \(\rho\) off the diagonal, so by
+Equation~\ref{eq-joint} the probability that all \(T\) means match is
+\(p_M^T/\sqrt{\det R}\). Sample SDs (and variances) from bivariate
+normal data correlate about \(\rho^2\), so the probability that all
+\(T\) SDs match is \(p_{SD}^T/\sqrt{\det R^{(2)}}\), where \(R^{(2)}\)
+has \(\rho^2\) off the diagonal. Means and SDs remain independent of
+each other. Correlation therefore makes joint matches more likely than
+for independent estimates, by the inflation factors in
+Table~\ref{tbl-corr}. These are modest unless correlations are high: for
+two time points and \(\rho = .5\), joint matches of means are only 15\%
+more likely than for independent estimates, and for three time points
+and \(\rho = .9\) about six times more likely. Since each additional
+time point divides the probability by about \(D\), which is typically in
+the dozens to hundreds, correlated time points still make joint matches
+much rarer.
+
+\emph{Within a sample.} A duplication may also occur between time points
+of the same group, for example an identical mean at baseline and
+follow-up. If the true change is \(\Delta\mu\), the difference between
+the two sample means has variance \(2s_M^2(1-\rho)\), so
+\begin{equation}\phantomsection\label{eq-within}{
+p_{\text{within}} \approx u \cdot \phi\!\left(\Delta\mu;\; 2 s_M^2 (1-\rho)\right),
+}\end{equation} and for SDs, with no true change in SD,
+\(p_{SD}/\sqrt{1-\rho^2}\). Without true change, a within-group match of
+means is therefore \(1/\sqrt{1-\rho}\) times as likely as a match
+between independent groups: 1.4 times for \(\rho = .5\) and 3.2 times
+for \(\rho = .9\) (Table~\ref{tbl-corr}). A true change reduces it,
+through the exponential term in Equation~\ref{eq-within}, once the
+change is large relative to \(s_M\sqrt{2(1-\rho)}\). Stable measures
+with little change over time therefore produce identical means and SDs
+across time points more often than intuition might suggest.
+
+For a group of \(n\) measured at \(T\) time points with correlation
+matrix \(\sigma^2 R\), the vector of sample means is
+\(N(\boldsymbol\mu, \sigma^2 R/n)\) and is independent of the sample
+covariance matrix. The difference between two independent samples' mean
+vectors is therefore \(N(\mathbf 0, 2\sigma^2 R/n)\), and
+Equation~\ref{eq-joint} gives
+\(u^T \phi_T(\mathbf 0; 2\sigma^2 R/n) = p_M^T/\sqrt{\det R}\). For
+bivariate normal data, the large-sample correlation between two sample
+variances is \(\rho^2\), and so approximately is that between two sample
+SDs, which gives \(p_{SD}^T/\sqrt{\det R^{(2)}}\). For compound
+symmetry, \(\det R = (1-\rho)^{T-1}(1+(T-1)\rho)\). Within a sample, the
+difference between two time points' means has variance
+\(2\sigma^2(1-\rho)/n\), which gives Equation~\ref{eq-within}, and the
+difference between their SDs has variance about
+\(2 s_{SD}^2(1-\rho^2)\).
+
+\begin{table}
+
+\caption{\label{tbl-corr}Inflation of chance duplication by correlation
+between repeated measures, relative to independent estimates, for \(T\)
+time points with correlation \(\rho\) between any two. Across samples:
+the probability that two independent samples match on all \(T\) means
+(or all \(T\) SDs) of a group, divided by the probability for \(T\)
+independent estimates. Within a sample: the probability that the same
+group's mean (or SD) is identical at two time points, with no true
+change, divided by the probability for two independent groups.}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\begin{tabular}{crrrrrr}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{4}{c}{Across independent samples} & \multicolumn{2}{c}{Within a sample} \\
+\cmidrule(l{3pt}r{3pt}){2-5} \cmidrule(l{3pt}r{3pt}){6-7}
+\multicolumn{1}{c}{ } & \multicolumn{2}{c}{All means} & \multicolumn{2}{c}{All SDs} & \multicolumn{2}{c}{ } \\
+\cmidrule(l{3pt}r{3pt}){2-3} \cmidrule(l{3pt}r{3pt}){4-5}
+$\rho$ & $T = 2$ & $T = 3$ & $T = 2$ & $T = 3$ & Mean & SD\\
+\midrule
+0.3 & 1.05 & 1.13 & 1.00 & 1.01 & 1.20 & 1.05\\
+0.5 & 1.15 & 1.41 & 1.03 & 1.09 & 1.41 & 1.15\\
+0.7 & 1.40 & 2.15 & 1.15 & 1.39 & 1.83 & 1.40\\
+0.9 & 2.29 & 5.98 & 1.71 & 3.25 & 3.16 & 2.29\\
+\bottomrule
+\end{tabular}
+\endgroup{}
+
+}
+
+\end{table}%
+
+We checked these approximations by exact sampling
+(\texttt{sim\_correlated.R}). For each condition, 2 million pairs of
+independent samples were drawn, with sample mean vectors from their
+multivariate normal distribution and sample covariance matrices from the
+Wishart distribution, which is exact under multivariate normality.
+Table~\ref{tbl-appendix-corr} shows the ratios of simulated to
+approximate probabilities.
+
+\begin{table}[H]
+
+\caption{\label{tbl-appendix-corr}Exact-sampling check of the
+approximations for correlated estimates: ratio of simulated to
+approximate probability (2 million sample pairs per condition), for a
+group of \(n\) measured at \(T\) time points with correlation \(\rho\)
+and no true change. Across samples: all \(T\) means (or SDs) of two
+independent samples match. Within a sample: the same sample's mean (or
+SD) is identical at times 1 and 2.}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\begin{tabular}{rrrrrrrr}
+\toprule
+\multicolumn{4}{c}{ } & \multicolumn{2}{c}{Across samples} & \multicolumn{2}{c}{Within a sample} \\
+\cmidrule(l{3pt}r{3pt}){5-6} \cmidrule(l{3pt}r{3pt}){7-8}
+$n$ & $T$ & $\rho$ & dp & Means & SDs & Mean & SD\\
+\midrule
+20 & 2 & 0.3 & 2 & 1.04 & 1.01 & 1.01 & 1.00\\
+20 & 2 & 0.5 & 2 & 1.03 & 0.99 & 1.01 & 1.00\\
+20 & 2 & 0.8 & 2 & 0.93 & 1.02 & 1.00 & 0.99\\
+100 & 2 & 0.3 & 2 & 1.00 & 1.01 & 1.00 & 1.00\\
+100 & 2 & 0.5 & 2 & 0.97 & 1.00 & 1.00 & 1.00\\
+100 & 2 & 0.8 & 2 & 1.01 & 1.01 & 1.00 & 1.00\\
+30 & 3 & 0.5 & 1 & 0.94 & 0.92 & 0.98 & 0.97\\
+30 & 3 & 0.8 & 1 & 0.88 & 0.86 & 0.94 & 0.93\\
+\bottomrule
+\end{tabular}
+\endgroup{}
+
+}
+
+\end{table}%
+
+At 2 dp, all ratios were within Monte Carlo error of 1. At 1 dp with
+three time points, the approximations overstated the probabilities by up
+to 14\%, because the rounding unit is then not small relative to the
+spread of the estimates.
+
+An exact-sampling check of these approximations, for \(n = 20\) to 100
+and \(\rho = .3\) to \(.8\), agreed with them to within Monte Carlo
+error at 2 dp (ratios of 0.93--1.04), and to within 14\% at 1 dp with
+three time points. The approximations assume compound symmetry and
+multivariate normality. Other correlation structures can be handled
+through Equation~\ref{eq-joint} with the appropriate \(\Sigma_\Delta\).
+
+\newpage
+
+\section*{Appendix B: Validation
+simulations}\label{appendix-b-validation-simulations}
+\addcontentsline{toc}{section}{Appendix B: Validation simulations}
+
+Each simulation addresses one link in the argument. S1 (pairwise
+probabilities for normal estimates) is reported in Appendix A, and S5
+(composite forest plots) in Appendix C.
+
+\textbf{Reproducing published simulations.} Table~\ref{tbl-bolland}
+compares the simulated probabilities of Bolland et al.
+(\citeproc{ref-bolland_identical_2021}{2021}) for two independent groups
+of 10 animals with Equation~\ref{eq-equal} and the exact match
+probability for SDs, using their population SDs and the reported
+rounding of each statistic. Their probabilities of both an identical
+mean and SD rest on only a handful of simulated matches each, and agreed
+approximately.
+
+\begin{table}
+
+\caption{\label{tbl-bolland}Probability (\%) that two independent groups
+of 10 animals report an identical mean, an identical SD, or both, for
+the 16 variables of the two trials examined by Bolland et al.
+(\citeproc{ref-bolland_identical_2021}{2021}): their simulations (Sim.,
+100,000 replications) and our approximation (Approx.). SD is the
+population SD of the variable used in their simulations; \(u_M\) and
+\(u_{SD}\) are the rounding units of the reported means and SDs (the
+finer of the two trials' when they differed).}
+
+\centering{
+
+\centering\begingroup\fontsize{8}{10}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multicolumn{4}{c}{ } & \multicolumn{2}{c}{Mean} & \multicolumn{2}{c}{SD} & \multicolumn{2}{c}{Mean and SD} \\
+\cmidrule(l{3pt}r{3pt}){5-6} \cmidrule(l{3pt}r{3pt}){7-8} \cmidrule(l{3pt}r{3pt}){9-10}
+Variable (group) & SD & $u_M$ & $u_{SD}$ & Sim. & Approx. & Sim. & Approx. & Sim. & Approx.\\
+\midrule
+Weight (Intact) & 9.7 & 1 & 0.1 & 9.23 & 9.20 & 1.20 & 1.25 & 0.1 & 0.115\\
+Weight (HxGH) & 10.8 & 1 & 0.1 & 8.16 & 8.26 & 1.15 & 1.13 & 0.1 & 0.093\\
+Final weight (Intact) & 18.3 & 0.1 & 0.1 & 0.52 & 0.49 & 0.66 & 0.66 & $<$0.01 & 0.003\\
+Tibial cortical CSA \% (Intact) & 1.77 & 0.01 & 0.01 & 0.52 & 0.50 & 0.66 & 0.69 & 0.01 & 0.003\\
+Tibial cortical CSA \% (HxGH) & 1.89 & 0.01 & 0.01 & 0.49 & 0.47 & 0.62 & 0.64 & 0.01 & 0.003\\
+Periosteal MS/BS (Intact) & 9.7 & 0.1 & 0.1 & 0.92 & 0.92 & 1.28 & 1.25 & 0.01 & 0.012\\
+Periosteal MS/BS (HxGH) & 3.8 & 0.01 & 0.1 & 0.25 & 0.23 & 3.25 & 3.20 & 0.01 & 0.008\\
+Periosteal MAR (Intact) & 0.28 & 0.01 & 0.01 & 3.16 & 3.19 & 4.46 & 4.34 & 0.14 & 0.138\\
+Periosteal MAR (Hx) & 0.25 & 0.01 & 0.01 & 3.54 & 3.57 & 4.84 & 4.86 & 0.18 & 0.174\\
+Periosteal MAR (HxGH) & 0.68 & 0.01 & 0.01 & 1.30 & 1.31 & 1.75 & 1.79 & 0.03 & 0.023\\
+Periosteal BFR (Intact) & 34.3 & 1 & 0.1 & 2.59 & 2.60 & 0.36 & 0.35 & 0.01 & 0.009\\
+Periosteal BFR (HxGH) & 64.5 & 1 & 0.1 & 1.33 & 1.38 & 0.21 & 0.19 & $<$0.01 & 0.003\\
+Endocortical MS/BS (HxGH) & 11.6 & 0.1 & 0.01 & 0.75 & 0.77 & 0.11 & 0.10 & $<$0.01 & 0.001\\
+Endocortical MAR (Intact) & 0.21 & 0.01 & 0.01 & 4.22 & 4.25 & 5.83 & 5.79 & 0.24 & 0.246\\
+Endocortical MAR (HxGH) & 0.34 & 0.01 & 0.01 & 2.66 & 2.62 & 3.53 & 3.58 & 0.1 & 0.094\\
+Endocortical BFR (HxGH) & 32.9 & 0.01 & 0.1 & 0.02 & 0.03 & 0.36 & 0.37 & $<$0.01 & 0.000\\
+\bottomrule
+\end{tabular}}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\textbf{S2: from pairs to searches.} Sets of \(m\) values were drawn
+from a normal distribution with a given \(D\) and rounded, for \(m\) =
+5, 10, 20, 50, 100 and 500 and \(D\) = 30, 100, \(10^3\), \(10^4\) and
+\(10^6\) (200,000 sets per condition; 40,000 for \(m\) = 500).
+Table~\ref{tbl-s2} gives the dispersion of the number of matching pairs
+and the true size of tests of an excess count at a nominal 1\%, for
+conditions with \(\lambda\) between 0.5 and 200. The critical value of
+each test was the smallest count whose tail probability under the
+reference distribution was at most 1\%. The simulated reference used
+critical values from one half of the simulated sets and was evaluated in
+the other half. For Figure~\ref{fig-core}, sets of \(m\) two-group
+studies were drawn from the exact sampling distributions of their means
+and SDs.
+
+\begin{table}[H]
+
+\caption{\label{tbl-s2}Simulation S2: variance-to-mean ratio (VMR) of
+the number of matching pairs, simulated and predicted, and true size
+(\%) of tests of an excess count with nominal size 1\%, for four
+reference distributions.}
+
+\centering{
+
+\centering\begingroup\fontsize{8}{10}\selectfont
+
+\begin{tabular}{rrrrrrrrr}
+\toprule
+\multicolumn{3}{c}{ } & \multicolumn{2}{c}{VMR of pairs} & \multicolumn{3}{c}{Pairs} & \multicolumn{1}{c}{Repeats} \\
+\cmidrule(l{3pt}r{3pt}){4-5} \cmidrule(l{3pt}r{3pt}){6-8} \cmidrule(l{3pt}r{3pt}){9-9}
+$m$ & $D$ & $\lambda$ & Simulated & Predicted & Poisson & Neg. binomial & Simulated & Poisson\\
+\midrule
+10 & 30 & 1.5 & 1.05 & 1.05 & 1.17 & 1.17 & 0.46 & 0.01\\
+20 & 30 & 6.3 & 1.15 & 1.15 & 1.59 & 0.94 & 0.96 & 0.00\\
+20 & 100 & 1.9 & 1.04 & 1.05 & 0.77 & 0.77 & 0.80 & 0.03\\
+50 & 30 & 40.8 & 1.46 & 1.46 & 3.44 & 1.20 & 0.96 & 0.00\\
+50 & 100 & 12.2 & 1.13 & 1.14 & 1.60 & 1.03 & 0.63 & 0.00\\
+50 & 1,000 & 1.2 & 1.02 & 1.01 & 1.06 & 1.06 & 0.31 & 0.61\\
+100 & 30 & 165.0 & 1.99 & 1.98 & 5.15 & 1.32 & 0.98 & 0.00\\
+100 & 100 & 49.5 & 1.29 & 1.29 & 2.13 & 1.37 & 0.84 & 0.00\\
+100 & 1,000 & 5.0 & 1.03 & 1.03 & 0.69 & 0.69 & 0.69 & 0.19\\
+500 & 1,000 & 124.8 & 1.17 & 1.15 & 1.77 & 1.06 & 0.91 & 0.00\\
+500 & 10,000 & 12.5 & 1.01 & 1.02 & 0.95 & 0.95 & 0.89 & 0.56\\
+\bottomrule
+\end{tabular}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\textbf{S3: partial matches.} Units reported \(J\) = 4, 8, 16 or 40
+normal elements with \(D_e\) spaced evenly on a log scale from 30 to
+1,000, independent or with a common correlation of .5 or .8 within a
+unit. We simulated one pair of units (2 million pairs) and the most
+similar pair among 10 or 50 units (45 or 1,225 pairs; 20,000 sets each).
+Table~\ref{tbl-s3} summarises the ratio of the simulated probability of
+\(x\) or more matching elements to Equation~\ref{eq-partial}, for
+results based on at least 50 simulated events and approximate
+probabilities below 0.2.
+
+\begin{table}[H]
+
+\caption{\label{tbl-s3}Simulation S3: ratio of the simulated probability
+of \(x\) or more matching elements to the Poisson-binomial approximation
+assuming independent elements (range across numbers of elements and of
+pairs searched; number of conditions in brackets), by the correlation
+between elements within a unit, with the bound \(1/\sqrt{\det R_x}\).}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\begin{tabular}{rrrrrr}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{1}{c}{Independent} & \multicolumn{2}{c}{Correlation .5} & \multicolumn{2}{c}{Correlation .8} \\
+\cmidrule(l{3pt}r{3pt}){2-2} \cmidrule(l{3pt}r{3pt}){3-4} \cmidrule(l{3pt}r{3pt}){5-6}
+$x$ & Ratio & Ratio & Bound & Ratio & Bound\\
+\midrule
+2 & 0.94--1.03 (6) & 1.08--1.18 (6) & 1.15 & 1.42--1.61 (6) & 1.67\\
+3 & 0.98--1.09 (5) & 1.28--1.54 (7) & 1.41 & 2.49--3.34 (7) & 3.10\\
+4 & 0.91--1.03 (3) & 1.64--1.73 (3) & 1.79 & 4.67--7.68 (6) & 6.06\\
+5 & 1.01--1.04 (2) & 2.09--2.26 (3) & 2.31 & 8.09--11.48 (4) & 12.20\\
+6 & -- & 3.19--3.19 (1) & 3.02 & 18.63--18.63 (1) & 25.00\\
+\bottomrule
+\end{tabular}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\textbf{S4: discrete data.} Scores were generated by thresholding latent
+normal variables (multi-item scales: one factor, inter-item latent
+correlation .5), for scales of 1, 3, 5 or 10 items with 5 or 7 response
+options, scored as the item mean or the sum, with a centred response
+distribution or one shifted 1.5 latent SDs towards the floor. For each
+of the resulting 28 score distributions and each \(n\) (10, 20, 50, 100,
+200), one million samples were drawn and the match probabilities of the
+rounded mean, SD and both were estimated from the counts of each
+distinct value, as in S1. Table~\ref{tbl-s4} compares them with the
+normal formula and the corrected formula. Conditions in which a single
+statistic matched with probability above 0.5 (saturated), or with fewer
+than 100 simulated joint matches, were excluded.
+
+\begin{table}[H]
+
+\caption{\label{tbl-s4}Simulation S4: ratio of simulated to approximate
+match probability for Likert-type scores (median and range across scales
+and response distributions), for the normal formula and the corrected
+formula, by reporting precision and sample size.}
+
+\centering{
+
+\centering\begingroup\fontsize{7}{9}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\multicolumn{2}{c}{ } & \multicolumn{2}{c}{Mean} & \multicolumn{2}{c}{SD} & \multicolumn{2}{c}{Mean and SD} \\
+\cmidrule(l{3pt}r{3pt}){3-4} \cmidrule(l{3pt}r{3pt}){5-6} \cmidrule(l{3pt}r{3pt}){7-8}
+ & $n$ & Normal & Corrected & Normal & Corrected & Normal & Corrected\\
+\midrule
+1 dp & 10 & 1 (0.99--1) & 1.00 (0.99--1.01) & 1.07 (0.93--1.24) & 0.92 (0.89--1.15) & 1.1 (1.1--2.1) & 0.94 (0.88--1.31)\\
+ & 20 & 1 (0.98--1) & 1.00 (0.98--1.00) & 1.08 (0.82--1.24) & 0.95 (0.93--1.00) & 1.1 (1.1--1.3) & 0.95 (0.91--0.99)\\
+ & 50 & 0.99 (0.96--1) & 0.99 (0.96--1.00) & 1.08 (0.78--1.24) & 0.96 (0.91--0.99) & 1.1 (1--1.2) & 0.94 (0.86--0.99)\\
+ & 100 & 0.98 (0.93--1) & 0.98 (0.93--1.00) & 1.05 (0.75--1.21) & 0.94 (0.81--0.99) & 1.1 (0.88--1.2) & 0.90 (0.75--1.00)\\
+ & 200 & 0.99 (0.91--1) & 0.99 (0.91--1.00) & 1.02 (0.69--1.20) & 0.97 (0.68--0.99) & 1.1 (0.74--1.2) & 0.95 (0.61--0.99)\\
+\addlinespace
+2 dp & 10 & 10 (0.99--10) & 1.00 (0.99--1.01) & 1.15 (0.97--3.08) & 0.98 (0.91--3.71) & 14 (1.1--210) & 0.96 (0.90--1.30)\\
+ & 20 & 5 (1--5) & 1.00 (1.00--1.00) & 1.13 (0.98--1.50) & 0.97 (0.95--1.81) & 6.1 (1.1--41) & 0.97 (0.94--1.10)\\
+ & 50 & 2 (1--2) & 1.00 (1.00--1.00) & 1.10 (0.91--1.30) & 0.98 (0.98--1.19) & 2.3 (1.1--5.9) & 0.98 (0.98--1.03)\\
+ & 100 & 1 (1--1) & 1.00 (1.00--1.00) & 1.10 (0.81--1.31) & 0.99 (0.99--1.01) & 1.2 (1.1--1.5) & 0.99 (0.99--1.01)\\
+ & 200 & 1 (1--1) & 1.00 (1.00--1.00) & 1.11 (0.80--1.32) & 0.99 (0.99--1.00) & 1.2 (1.1--1.3) & 0.99 (0.96--1.00)\\
+\bottomrule
+\end{tabular}}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\textbf{S6: estimated inputs.} Sets of \(m\) = 5, 10, 20 or 50 values of
+Cohen's \(d\) or of a group mean (2 dp) were generated with sample sizes
+varying across units (lognormal, median 40 per group, range 10 to 500),
+with or without heterogeneity between populations (SD of true effects
+0.2; SD of true means 0.25 population SDs), 20,000 sets per condition.
+For each set, \(\lambda\) was computed from the reported sample sizes
+(and, for means, each unit's reported SD) ignoring heterogeneity, and
+from the observed spread of the \(m\) values. Table~\ref{tbl-s6} gives
+the distribution of the ratio of each estimate to the true \(\lambda\),
+the mean number of matching pairs across sets.
+
+\begin{table}[H]
+
+\caption{\label{tbl-s6}Simulation S6: ratio of the estimated to the true
+expected number of chance duplicates \(\lambda\) (median, with 5th and
+95th percentiles), when \(\lambda\) is computed from the reported sample
+sizes ignoring heterogeneity, or from the observed spread of the
+values.}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\begin{tabular}{llrrrr}
+\toprule
+Statistic & Heterogeneity & $m$ & True $\lambda$ & From reported $n$ & From observed spread\\
+\midrule
+Cohen's $d$ & None & 5 & 0.12 & 1.02 (0.82--1.28) & 1.10 (0.59--2.45)\\
+ &  & 10 & 0.55 & 1.00 (0.86--1.17) & 1.00 (0.65--1.68)\\
+ &  & 20 & 2.34 & 1.00 (0.90--1.12) & 0.97 (0.71--1.37)\\
+ &  & 50 & 15.08 & 1.00 (0.94--1.07) & 0.95 (0.77--1.17)\\
+\addlinespace
+ & Yes & 5 & 0.09 & 1.39 (1.12--1.74) & 1.13 (0.65--2.47)\\
+ &  & 10 & 0.41 & 1.34 (1.15--1.57) & 1.02 (0.70--1.65)\\
+ &  & 20 & 1.72 & 1.36 (1.22--1.52) & 1.01 (0.76--1.38)\\
+ &  & 50 & 11.19 & 1.35 (1.26--1.45) & 0.99 (0.83--1.19)\\
+\addlinespace
+Mean & None & 5 & 0.18 & 1.01 (0.79--1.27) & 1.06 (0.57--2.39)\\
+ &  & 10 & 0.78 & 1.02 (0.86--1.20) & 1.00 (0.65--1.67)\\
+ &  & 20 & 3.31 & 1.02 (0.91--1.15) & 0.97 (0.71--1.37)\\
+ &  & 50 & 21.46 & 1.02 (0.94--1.09) & 0.95 (0.78--1.17)\\
+\addlinespace
+ & Yes & 5 & 0.09 & 1.94 (1.52--2.43) & 1.11 (0.66--2.43)\\
+ &  & 10 & 0.42 & 1.91 (1.62--2.25) & 1.04 (0.72--1.67)\\
+ &  & 20 & 1.77 & 1.91 (1.70--2.15) & 1.02 (0.78--1.37)\\
+ &  & 50 & 11.44 & 1.90 (1.77--2.05) & 1.00 (0.85--1.20)\\
+\bottomrule
+\end{tabular}
+\endgroup{}
+
+}
+
+\end{table}%
+
+\newpage
+
+\section*{Appendix C: Composite searches in simulated forest
+plots}\label{appendix-c-composite-searches-in-simulated-forest-plots}
+\addcontentsline{toc}{section}{Appendix C: Composite searches in
+simulated forest plots}
+
+Simulation S5 checks that the pieces compose in a realistic search, in
+which sample sizes vary across units, populations are heterogeneous, and
+groups are compared within and across arms. It uses whole simulated
+forest plots of two-group studies, the setting with the most comparable
+pairs.
+
+A meta-analysis's forest plot is the setting with the most comparable
+pairs. Every study estimates the same quantity in samples from similar
+populations, and forest plots commonly include 10 to 50 studies or more.
+A forest plot of two-group comparisons on a continuous outcome typically
+reports each group's mean, SD and sample size, together with Cohen's
+\(d\). We organise duplications in forest plots by the number of
+estimates that match jointly:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{One estimate:} two studies report the same Cohen's \(d\); or
+  two groups from different studies report the same mean, or the same
+  SD.
+\item
+  \textbf{Two estimates:} two groups from different studies report the
+  same mean \emph{and} SD. This is what a reused control (or
+  intervention) group would look like.
+\item
+  \textbf{Four estimates:} two studies report the same M1, SD1, M2 and
+  SD2.
+\item
+  \textbf{Five estimates:} two studies report the same M1, SD1, M2, SD2
+  and Cohen's \(d\). This is what a study entered twice would look like.
+\end{enumerate}
+
+\textbf{Factors.} The main simulation fully crosses the following
+factors, each at \(k\) = 10, 20 and 50 and at three reporting precisions
+(1, 2, 3 dp).
+
+\emph{Outcome type} (5 levels; Table~\ref{tbl-outcomes}). Likert
+responses were generated by thresholding latent normal variables, using
+a moderately skewed response distribution. Multi-item scales had a
+one-factor structure with inter-item latent correlation .5. Effects were
+shifts in the latent mean, so observed Cohen's \(d\) is slightly
+attenuated relative to the latent \(\delta\).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2737}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2211}}@{}}
+
+\caption{\label{tbl-outcomes}Outcome types in the main simulation.}
+
+\tabularnewline
+
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Label
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Outcome
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+SD of reported score
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Continuous, \(\sigma = 1\) & Normal outcome, population SD 1 & 1.0 \\
+Continuous, \(\sigma = 10\) & Normal outcome, population SD 10 & 10.0 \\
+1 item (1--7) & Single 1--7 Likert item & 1.6 \\
+5 items (1--7), mean & 5-item 1--7 Likert scale scored as the item mean
+& 1.2 \\
+10 items (1--5), sum & 10-item 1--5 Likert scale scored as the sum &
+8.6 \\
+
+\end{longtable}
+
+\emph{Sample size} (3 levels): fixed at \(n = 20\) per group, fixed at
+\(n = 100\) per group, or varying across studies within a forest plot
+(lognormal, median 40, range 10--500).
+
+\emph{Between-study heterogeneity} (2 levels): either \emph{none}, where
+every study has the same latent baseline mean and \(\delta = 0.3\); or
+\emph{realistic}, where study baseline means vary with SD 0.25 and study
+effects vary around \(\delta = 0.3\) with SD 0.2, both in latent SD
+units. The realistic level reflects that different samples differ in
+their baseline levels as well as in their treatment effects.
+
+\textbf{Procedure.} For each of the 30 conditions, 50,000 forest plots
+of 50 studies were simulated. The \(k\) = 10 and 20 results use the
+first 10 and 20 studies of each plot (nested subsets).
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Likert outcomes.} Each participant's score is an independent
+  draw from a known population distribution, so each group's category
+  counts were drawn exactly from the corresponding multinomial
+  distribution, without simulating individual participants.
+\item
+  \emph{Continuous outcomes.} Group means and SDs were drawn from their
+  exact sampling distributions under normality:
+  \(M \sim N(\mu, \sigma^2/n)\) and
+  \(SD = \sigma\sqrt{\chi^2_{n-1}/(n-1)}\). Cohen's \(d\) was computed
+  with the pooled SD.
+\item
+  \emph{Counting duplications.} All statistics were rounded to 1, 2 and
+  3 dp in turn (the same simulated studies at each precision), and
+  duplications of each of the six kinds were counted directly within
+  each forest plot. Duplicated means, SDs, and means and SDs were
+  counted when any two groups from different studies, in either arm,
+  shared them. Duplicated sets of four or five estimates were counted
+  arm to arm (control with control, treatment with treatment).
+\item
+  \emph{Uncertainty.} 95\% Clopper--Pearson intervals quantify Monte
+  Carlo error. When no duplications occurred in 50,000 forest plots, the
+  upper bound is about \(7 \times 10^{-5}\).
+\end{itemize}
+
+For continuous outcomes, the analytic approximations closely matched the
+simulated probabilities (Figure~\ref{fig-approx}; analytic details for
+forest plots are given under ``Group matches'' and ``Four and five
+statistics'' in Appendix A). Across the 275 combinations of condition,
+precision, \(k\) and type of duplication with at least 100 forest plots
+with, and at least 100 without, a duplication (so that Monte Carlo error
+is about 10\% or less and the probability is not saturated at 1), the
+ratio of approximate to simulated probability had a median of 1.00 and
+ranged from 0.91 to 1.19. This held even at 1 dp, where the rounding
+unit is not small relative to the spread of the means and SDs. In the
+137 combinations where no duplication was observed, the approximations
+predicted probabilities of at most 3.3e-05, consistent with the
+simulation's upper bound. The approximations can therefore stand in for
+simulation for continuous outcomes, including for probabilities too
+small to simulate.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{manuscript_files/figure-pdf/fig-approx-1.pdf}}
+
+}
+
+\caption{\label{fig-approx}Analytic approximations versus simulated
+probabilities of at least one duplication per forest plot, for the
+continuous outcomes of the main simulation (all conditions, precisions
+and \(k\) with at least 100 forest plots with, and 100 without, a
+duplication). The diagonal marks perfect agreement; the dotted lines
+mark ratios of 0.8 and 1.25. Log scales.}
+
+\end{figure}%
+
+Table~\ref{tbl-range} summarises the simulated probabilities across all
+conditions, including the Likert outcomes. The pattern is that of
+Table~\ref{tbl-bench}: single duplicated values were common under every
+condition, a group's duplicated mean and SD was common on narrow metrics
+and rare on wide ones, and duplication of both groups' means and SDs was
+rare at 2 dp and common on narrow metrics at 1 dp. The Likert conditions
+exceeded the continuous ones, as the corrections of
+Section~\ref{sec-discrete} predict. Full results for every condition are
+in the project repository.
+
+\begin{table}
+
+\caption{\label{tbl-range}Range (minimum--maximum) of the probability of
+at least one duplicated pair per forest plot across the 30 conditions of
+the main simulation (outcome type \(\times\) sample size \(\times\)
+heterogeneity), by reporting precision. The number of estimates matched
+jointly is given in brackets. 0 means no duplications were observed in
+any condition.}
+
+\centering{
+
+\begin{tabular}{llrrr}
+\toprule
+Duplication & Precision & $k$ = 10 & $k$ = 20 & $k$ = 50\\
+\midrule
+Same Cohen's $d$ (1) & 1 dp & 0.981–1.000 & 1.000 & 1.000\\
+ & 2 dp & 0.289–0.609 & 0.763–0.985 & 1.000\\
+ & 3 dp & 0.032–0.086 & 0.133–0.316 & 0.596–0.917\\
+\addlinespace
+Same mean in a group (1) & 1 dp & 0.735–1.000 & 0.997–1.000 & 1.000\\
+ & 2 dp & 0.122–0.999 & 0.424–1.000 & 0.971–1.000\\
+ & 3 dp & 0.013–0.999 & 0.054–1.000 & 0.294–1.000\\
+\addlinespace
+Same SD in a group (1) & 1 dp & 0.965–1.000 & 1.000 & 1.000\\
+ & 2 dp & 0.270–1.000 & 0.742–1.000 & 1.000\\
+ & 3 dp & 0.031–0.671 & 0.126–0.991 & 0.576–1.000\\
+\addlinespace
+Same M and SD in a group (2) & 1 dp & 0.022–1.000 & 0.091–1.000 & 0.457–1.000\\
+ & 2 dp & 2.4e-04–0.233 & 9.0e-04–0.671 & 0.006–0.999\\
+ & 3 dp & 0–0.233 & 0–0.671 & 2.0e-05–0.999\\
+\addlinespace
+Both groups' M and SD (4) & 1 dp & 0–0.363 & 0–0.841 & 6.0e-05–1.000\\
+ & 2 dp & 0–1.8e-04 & 0–5.2e-04 & 0–0.004\\
+ & 3 dp & 0–1.8e-04 & 0–5.2e-04 & 0–0.004\\
+\addlinespace
+Both groups' M and SD + Cohen's $d$ (5) & 1 dp & 0–0.234 & 0–0.660 & 6.0e-05–0.998\\
+ & 2 dp & 0–1.8e-04 & 0–5.2e-04 & 0–0.004\\
+ & 3 dp & 0–1.8e-04 & 0–5.2e-04 & 0–0.004\\
+\bottomrule
+\end{tabular}
+
+}
+
+\end{table}%
+
+\section*{\texorpdfstring{Appendix D: Direct calculation of \(D\) for
+discrete
+data}{Appendix D: Direct calculation of D for discrete data}}\label{appendix-d-direct-calculation-of-d-for-discrete-data}
+\addcontentsline{toc}{section}{Appendix D: Direct calculation of \(D\)
+for discrete data}
+
+For data outside the range in which the corrections of
+Section~\ref{sec-discrete} were checked, \(D\) can be estimated directly
+from the score distribution, without simulating studies or searches. Let
+the possible scores have probabilities \(q_1, \dots, q_C\) in the
+population under the chance model. The steps are:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  draw \(B\) vectors of category counts from the multinomial
+  distribution with \(n\) trials and probabilities \(q\);
+\item
+  compute each sample's mean and SD from its counts, and round them;
+\item
+  count the number of samples \(b_v\) with each distinct rounded value
+  (or pair of values) \(v\);
+\item
+  estimate the collision probability as
+  \(\hat p = \sum_v b_v(b_v - 1)/\{B(B-1)\}\), and \(D = 1/\hat p\).
+\end{enumerate}
+
+The estimator uses all \(B(B-1)/2\) pairs of samples, so with
+\(B = 10^6\) it is based on \(5 \times 10^{11}\) comparisons and is
+precise for probabilities as small as \(10^{-8}\). It takes about a
+second (\texttt{p\_discrete\_mc} in \texttt{approx\_heuristics.R}). For
+single items in small samples the count vectors can also be enumerated
+exactly. The population probabilities \(q\) are not known in practice;
+the observed response distribution, or a plausible distribution with the
+reported mean and SD, can be used, and the sensitivity of \(D\) to that
+choice should be reported.
+
+
+
+
+\end{document}
