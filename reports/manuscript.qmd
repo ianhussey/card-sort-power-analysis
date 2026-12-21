@@ -99,29 +99,8 @@ Sources in this repo:
 - Under pure noise, the expected correlation is exactly r = √(n/M), so n* = r²M: 0.81M at r = .90, 0.90M at r = .95. Independent of card count, category count and M.
 - Box: the three-line derivation (variance of subset and full matrices, covariance from shared participants).
 - Figure 1 (resampling critique, §3 figure): pure noise "passes" at every M; disjoint independent replication stays at r ≈ 0.
-
-## 2.4 What random sorting would have produced in the published studies
-
-- Table: each published study's M, its recommendation, and the random-sorting benchmark 0.81M / 0.90M.
-- Reading: a recommendation below the benchmark shows the data contained *some* structure; it says nothing about *how much* or how many participants are needed.
-- Kuric et al.'s hardest condition (25–31 of 40) sits close to the random-sorting value.
-
-## 2.5 The answer drifts with the dataset when agreement is low
-
-- Demo across four populations (calibrated, low, very low agreement, no structure), analysed as if data collection stopped at different M.
 - Supplementary Figure S1 (resampling critique, §5 figure; supplement only, not in the main text): recommended N vs dataset size. Flat at high agreement; tracks M as agreement falls. Main text states the result in one or two sentences and points to S1.
-- The method is most reassuring exactly when it is least valid: low agreement is when you need more participants, and also when overlap inflation dominates.
-- A researcher holding one dataset cannot tell which of these worlds they are in.
-
-## 2.6 A cheap fix for existing data
-
-- Disjoint split-half: correlate two non-overlapping groups. Stays at 0 under random sorting, rises only with real recovery. Conservative (two noisy sides need roughly twice the n).
-- Recommendation for anyone reanalysing existing card sort data.
-
-## 2.7 The deeper problems (brief)
-
-- One dataset per curve: no study manipulates agreement, card count or heterogeneity, so none can say how N changes for *your* study.
-- Mantel r ≥ .90 is a convention, not a decision. Its meaning shifts with the variance of the co-assignment matrix.
+- Furthermore, Mantel r ≥ .90 is a convention, not a decision. Its meaning shifts with the variance of the co-assignment matrix.
 - Transition: answering "how many for my study" needs a model of how individual sorts arise.
 
 # 3. A simulation-based alternative
@@ -129,6 +108,7 @@ Sources in this repo:
 ## 3.1 Design analysis in one paragraph
 
 - Specify a population (DGP), simulate studies of size N, score the decisions the study would lead to, find the N where they are good enough with stated probability. Same logic as power analysis.
+  - Needs a point here about sources of variance: between cards, between participants, etc; I think this is noted in the simulation qmd file.
 - Precedents in adjacent fields: Sauro (2012) binomial margins of error; Weller (2007) cultural consensus sample-size tables; Schmettow (2012) heterogeneity in usability-test sample sizes. None applied to recovering card sort structure.
 - Reporting follows ADEMP (Morris et al., 2019) and preregistration of simulation studies (Siepe et al., 2026). (Consider preregistering the final sweep.)
 
@@ -160,6 +140,7 @@ Sources in this repo:
   - ε-correct placement rate (N* at 95% of cards).
   - All-cards assurance: probability every card is ε-correct (N* at 80%, analogous to power).
 - Open sort: pair decisions ("do most people group these two together?"), ignoring pairs within ε of 50%; ARI of the dendrogram cut against the population clustering.
+- Note the other purposes of cart sort that these simuations do not attempt to speak to.
 - Mantel r kept only for comparison with the literature.
 - Practitioner framing: ε is "the smallest difference in agreement between two candidate categories that would change where I put a card". It is the researcher's choice and should be set before the study.
 
@@ -201,7 +182,8 @@ Sources in this repo:
 
 # 5. Practical guidance for card sort study designers
 
-- Decide what the sort is for: typical-card placement, every card, or a dendrogram. These need very different N.
+- Decide what the sort is for: typical-card placement, every card, or a dendrogram. These need very different N, and this article makes no attempt to inform some of them.
+- Even for the ones this article simulates for, how well calibrated its choices are is unknown due to the lack of public data to base it on. The rules of thumb repeated in previous studies should not be simply replaced by the results of this simulation. What is really needed is more calibration to real data to understand the data generating process and meaningful variation.
 - Set ε before the study: what gap in agreement would change your decision?
 - Planning rule for closed sorts (box): for a card whose top two categories differ by δ, N ≈ z²(p₁ + p₂ − δ²)/δ² ≤ z²(1 − δ²)/δ². A 20-point gap needs ~60 participants at 95% confidence; a 10-point gap ~270. The 15–30 norms resolve only gaps of ~30 points or more.
 - Rules of thumb from the sweep: more cards → more N; diverse users → more N; ambiguous cards cost less than expected.
@@ -253,6 +235,6 @@ Sources in this repo:
 - Open-sort calibration (food data) and broad open-sort sweep.
 - Decide whether to include the original Dirichlet DGP at all (probably supplement only).
 - Decide on calculator scope.
-- Check IJHCI word limits and format (and whether a shorter version suits Journal of User Experience).
+- Check IJHCS or IJHCI word limits and format. Former might be more interested in a more methods piece.
 
 # References
