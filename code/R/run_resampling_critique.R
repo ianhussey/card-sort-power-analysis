@@ -1,6 +1,6 @@
 # ---- Why the published resampling analyses can't answer "how many participants?" ----
 # Runs the Tullis & Wood (2004) procedure on simulated data where the truth is
-# known, and stores results for simulation_resampling_demo.qmd.
+# known, and stores results for simulation_resampling_critique.qmd.
 #
 #   One large dataset is analysed as if the researcher had stopped collecting at
 #   M = 30, 60, 120, 250, 500 or 1000 participants, under three populations:
@@ -93,4 +93,4 @@ dir.create("results", showWarnings = FALSE)
 saveRDS(list(demo = demo,
              params = list(K = K, C = C, kappa = kappa, scenarios = scenarios,
                            Npop = Npop, M_vals = M_vals, n_draws = n_draws, n_sets = n_sets)),
-        "../data/outputs/results/resampling_demo.rds")
+        "../data/outputs/results/resampling_critique.rds")

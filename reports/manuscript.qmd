@@ -22,8 +22,8 @@ Hook: the critique. The standard analysis cannot answer the sample size question
 half (a DGP-based design analysis) is the payoff.
 Sources in this repo:
   - reports/literature_review_sample_size.md         (lit review, venues, citation corrections)
-  - code/simulation_resampling_demo.qmd               (random-sort negative control, r = sqrt(n/M))
-  - code/simulation_resampling_confounds.qmd          (overlap inflation, reference attenuation)
+  - code/simulation_resampling_critique.qmd           (rule-of-thumb sources, random-sort negative control,
+                                                       r = sqrt(n/M), published-study benchmarks, drift with M)
   - code/simulation_latent_space_dgp.qmd              (latent-space DGP, calibration, estimands,
                                                        sources of variance, broad sweep, planning rule)
   - code/simulation_card_sort.qmd                     (original Dirichlet DGP; comparison only)
@@ -46,15 +46,35 @@ Sources in this repo:
 - Practitioners want a number. Textbooks, NN/g, Optimal Workshop and the UXPA Body of Knowledge give one (15; 15–30; 30–50).
 - Open with a short scenario: a team planning a 40-card closed sort of a website's navigation, reading the guidance, getting 15–50.
 
-## 1.2 Where the numbers come from
+## 1.2 What card sorts are for, and what each purpose needs from N
+
+- "How many participants?" has no answer until you say what the sort is for. Practitioner guidance describes (at least) six distinct inferential purposes; each implies a different estimand and so a different sample size calculation.
+- Table 1 (draft): purpose × what N has to buy × does the resampling analysis speak to it?
+
+| Purpose | Typical format | What N has to buy | Does the Tullis & Wood resampling analysis address it? |
+|---|---|---|---|
+| A. Discover structure (which cards go together; how many groups) | Open | Recovery of the population partition/hierarchy and number of groups | Loosely: a global matrix correlation, not recovery of a partition or of the number of groups |
+| B. Placement / validate given categories | Closed (or hybrid) | Each card's plurality category, within an indifference zone ε | No: it never looks at individual placements, even in closed sorts |
+| C. Diagnose problem cards or labels | Either | Precision of per-card agreement relative to a cut-off | No |
+| D. Compare candidate schemes (does IA X fit users better than Y?) | Closed, two arms | Power for a difference in agreement or fit | No |
+| E. Compare user segments (novices vs experts; users vs staff) | Either | Detecting group differences; N *per group* | No |
+| F. Harvest terminology (what users call things) | Open | Probability of observing a label used by p% of users, 1 − (1 − p)^N | No |
+
+- Plus non-inferential uses that need no particular N: building stakeholder consensus, workshops, "internal politics" (IxDF; Lyssna; Spencer & Warfel, 2004).
+- All six purposes appear in practitioner guidance (lit review §2b): A and B everywhere; C in NN/g (Tankala & Sherwin, 2024), UXPA BoK, dscout, Spencer & Warfel; D in IxDF and Hudson's "reference sort"; E in UXPA BoK ("how different groups … view the same subject matter"), Spencer & Warfel, dscout, Optimal Workshop ("compare audience segments"); F in Hudson, Maze, User Interviews, UserTesting, dscout.
+- Yet the recommended N almost never varies with purpose. The only split is "qualitative 15–30 vs quantitative 30–50". Exceptions: Optimal Workshop says "enough participants in each segment" for E (no number); UserTesting gives "30 per group". Spencer (2009) explicitly declines to give a number.
+- Key point for the paper: **the rule-of-thumb numbers come from an analysis that is, at best, a proxy for purpose A, and is unrelated to purposes B–F.** Applying 15–30 to placement, diagnosis, scheme comparison, segmentation or terminology borrows a number from an analysis that never looked at those questions. This holds even before the critique in §2, which shows that the analysis does not measure recovery of structure (A) either.
+- This paper's simulations cover B fully (calibrated + broad sweep) and A partly (open-sort sims, uncalibrated, number of groups not estimated). C–F are flagged as future work; the framework (DGP + decision-tied estimand) extends to each.
+
+## 1.3 Where the numbers come from
 
 - One dataset, one conference presentation, never peer reviewed: Tullis & Wood (2004), 168 Fidelity employees, open sort.
 - Nielsen (2004) read "15 users" off the curve at r = .90. The r = .90 threshold has no decision-theoretic justification.
-- Propagation through textbooks and vendors adds no new data (lit review §2; one compact table or a citation-lineage figure).
+- Propagation through textbooks and vendors adds no new data (lit review §2 and §2b; one compact table or a citation-lineage figure). Of 16 practitioner sources checked, every number traces to Tullis & Wood, Nielsen, or no source; the exceptions are Sauro (2012), who reasons from a binomial margin of error, and Spencer (2009), who declines to give a number.
 - Since 2019 about five studies have re-run the same design on new datasets (Lantz et al., 2019; Pechlevanoudis et al., 2023; Dougalis & Katsanos, 2025, 2026; Kuric et al., 2026). Their answers range from 8–12 to ~80–90 and each is tied to its dataset.
 - Note the UXPA BoK's own conclusion: "no clear evidence exists on an appropriate number of participants."
 
-## 1.3 This paper
+## 1.4 This paper
 
 - Claim 1 (critique): the resampling analysis measures agreement between part of a dataset and the whole of it, not recovery of the population's structure. It returns an answer even when there is no structure, so its output cannot be read as evidence of how many participants are needed.
 - Claim 2 (alternative): sample size should come from a design analysis with an explicit data-generating process (DGP) and an estimand tied to the IA decision.
@@ -71,9 +91,7 @@ Sources in this repo:
 ## 2.2 The reference is not the population
 
 - The subset is literally part of the reference, so r → 1 as n → M by arithmetic.
-- Two confounds that pull in opposite directions (from simulation_resampling_confounds.qmd):
-  - Overlap inflation: r overstated when n/M is large → recommended N too small. The bias is almost entirely a function of n/M.
-  - Reference attenuation: the full sample is itself noisy, so r is understated when M is small → recommended N too large.
+- Overlap inflation: the published r overstates true recovery, most when n/M is large and agreement is low → recommended N too small (simulation_resampling_critique.qmd §5, bias table). A noisy reference could in principle pull the other way (attenuation), but in every simulated condition, under both the latent-space and the original Dirichlet DGP, the net effect was overstatement.
 - Neither can be fixed inside the paradigm without collecting the very large dataset the study is meant to avoid.
 
 ## 2.3 Negative control: random sorting
@@ -81,7 +99,7 @@ Sources in this repo:
 - If participants sort at random there is nothing to recover, so a valid method should never report that structure has been recovered.
 - Under pure noise, the expected correlation is exactly r = √(n/M), so n* = r²M: 0.81M at r = .90, 0.90M at r = .95. Independent of card count, category count and M.
 - Box: the three-line derivation (variance of subset and full matrices, covariance from shared participants).
-- Figure 1 (resampling demo fig 1): pure noise "passes" at every M; disjoint independent replication stays at r ≈ 0.
+- Figure 1 (resampling critique, §3 figure): pure noise "passes" at every M; disjoint independent replication stays at r ≈ 0.
 
 ## 2.4 What random sorting would have produced in the published studies
 
@@ -92,7 +110,7 @@ Sources in this repo:
 ## 2.5 The answer drifts with the dataset when agreement is low
 
 - Demo across four populations (calibrated, low, very low agreement, no structure), analysed as if data collection stopped at different M.
-- Figure 2 (resampling demo fig 2): recommended N vs dataset size. Flat at high agreement; tracks M as agreement falls.
+- Supplementary Figure S1 (resampling critique, §5 figure; supplement only, not in the main text): recommended N vs dataset size. Flat at high agreement; tracks M as agreement falls. Main text states the result in one or two sentences and points to S1.
 - The method is most reassuring exactly when it is least valid: low agreement is when you need more participants, and also when overlap inflation dominates.
 - A researcher holding one dataset cannot tell which of these worlds they are in.
 
@@ -180,7 +198,7 @@ Sources in this repo:
 
 ## 4.5 Sanity check against the critique
 
-- Apply the resampling procedure to data simulated from the calibrated DGP and set its recommendation beside the true N* (resampling demo fig 3 / Table). Closes the loop between §2 and §4: at high agreement it happens to land near the typical-card answer, but far below the all-cards answer, and it drifts with M as agreement falls.
+- Apply the resampling procedure to data simulated from the calibrated DGP and set its recommendation beside the true N* (resampling critique §5 table). Closes the loop between §2 and §4: at high agreement it happens to land near the typical-card answer, but far below the all-cards answer, and it drifts with M as agreement falls.
 
 # 5. Practical guidance for card sort study designers
 
@@ -219,12 +237,14 @@ Sources in this repo:
 # Figures and tables (planned)
 
 - Fig 1. Schematic of the resampling procedure (reference contains the subset).
-- Fig 2. Random sorting passes the test at every M (resampling demo fig 1).
-- Fig 3. Recommended N tracks dataset size as agreement falls (resampling demo fig 2).
+- Fig 2. Random sorting passes the test at every M (resampling critique §3). Main text.
+- Supplementary Fig S1 (supplement only). Recommended N tracks dataset size as agreement falls (resampling critique §5).
 - Fig 4. Latent-space DGP illustration.
 - Fig 5. N* by decision criterion, calibrated conditions.
 - Fig 6. Multiplicative effects on N* from the broad sweep.
-- Table 1. Published recommendations vs random-sorting benchmark.
+- Table 1. Purposes of card sorting × what N must buy × whether the resampling analysis addresses it (§1.2).
+- Table 1b. Practitioner sources: purposes described and N recommended (lit review §2b; supplement or appendix).
+- Table 1c. Published recommendations vs random-sorting benchmark.
 - Table 2. Sources of variance: parameter, meaning, signature in data, does more N help.
 - Table 3. Practical planning summary.
 

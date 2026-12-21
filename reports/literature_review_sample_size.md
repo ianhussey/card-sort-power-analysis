@@ -30,6 +30,75 @@ These sources add no data. They pass on, and sometimes reinterpret, the numbers 
 - **Nielsen Norman Group, updated.** Tankala & Sherwin (2024) recommend at least 15 participants for qualitative sorts and 30–50 for quantitative sorts, citing Tullis & Wood (2004) and Lantz et al. (2019).
 - **Vendors.** Optimal Workshop recommends 15–30 participants for exploratory sorts and 30–50 or more for quantitative sorts, with no citations.
 
+## 2b. What practitioner guidance says card sorts are for, and how many people it recommends
+
+Checked December 2026 against the live pages, or the publisher's page for books. Purposes use the six-way split from the project's DGP work:
+
+- **A. Discover structure:** which cards go together, and how many groups.
+- **B. Placement / validation:** where cards go in given categories.
+- **C. Diagnose problem cards or labels.**
+- **D. Compare candidate schemes.**
+- **E. Compare user segments.**
+- **F. Harvest terminology.**
+
+Uses that need no inference from the data (stakeholder buy-in, workshops, "internal politics") are noted separately.
+
+| Source | Purposes described | N recommended | Basis given |
+|---|---|---|---|
+| Nielsen (2004), NN/g | A | 15; 30 for large projects | Tullis & Wood (2004) curve |
+| Tankala & Sherwin (2024), NN/g | A; B ("sometimes used for validation"); C (cards "hard to place", unclear labels) | ≥15 qualitative; ≥30–50 quantitative | Tullis & Wood (2004); Lantz et al. (2019) |
+| Optimal Workshop help centre (2026) | A; quantitative confidence in groupings; E ("compare audience segments") | 15–30 exploratory; 30–50+ quantitative; "enough participants in each segment" | None cited |
+| Maze, card sorting guide (n.d.) | A; B (assess an IA, where users expect content); F (labelling ideas) | 15–30 qualitative; 30+ quantitative | Maze blog; no study named |
+| Lyssna, card sorting guide (2023) | A; B ("validating existing structures"); C/F (label clarity); stakeholder consensus | 15–30; minimum 15 | "Jakob Nielsen recommends a minimum of 15" |
+| User Interviews, UX Research Field Guide (2025) | A; B (closed sorts validate categories, place new content); F (terms people use) | ≥15, up to 30 for high-stakes work | NN/g; Tullis & Wood (2004) |
+| UserTesting Knowledge Base (2026) | A; B (evaluate IA); F (terminology, labels) | 30–50; "30/30 rule": ~30 participants per group and 30 cards | Internal sample-size article |
+| Anderson (2023), dscout People Nerds | A; C (cards left in "unknown" piles); E (novice vs. experienced shoppers); F (missing or misunderstood terms) | 10–15 open; ~30–50 closed or hybrid | None cited |
+| Interaction Design Foundation topic page (2026) | A; B and D ("validate existing IAs or test proposed structures"); prioritising content; internal politics | "3 to 5 participants" per session | None cited |
+| Hudson (2014), *Encyclopedia of HCI*, ch. 22 | A; B and D (compare sorts with an existing or proposed "reference sort"); F (vocabulary, terminology checks at scale) | 15–30 | Nielsen (2004); Tullis & Wood (2004) |
+| UXPA *Usability Body of Knowledge* | A; C (usability issues "due to problems with grouping or group labels"); E ("how different groups … view the same subject matter"); ranking items | 20–30 (Tullis & Wood; Weller, 1998); 15 (Nielsen); ≥10 (Kaufman); as few as 5 (Paul) | Concludes "no clear evidence exists" |
+| Spencer & Warfel (2004), *Boxes and Arrows* | A; B (closed sorts for adding content to an existing structure); C (content not understood, cards that fit several places); E (how user groups' needs differ); F (what to call groups); workshops | 7–10 individual; 5 groups of 3 | Expert opinion |
+| Spencer (2009), *Card Sorting* (Rosenfeld Media FAQ excerpt) | A; B (closed sort shows "where they think content goes", not whether people can find it) | No number: "Statistical significance is really not important … involve enough people so that you see enough similarities and differences" | — |
+| Mathis (2011), *Designed for Use*, ch. 8 | A | 15 | "Jakob Nielsen recommends fifteen" |
+| Babich (2020), Shopify Partners blog | A; B (closed sorts evaluate an existing product); hybrid fills gaps | 15; 5 groups of 3 for group sorts | NN/g |
+| Sauro (2012), MeasuringU | A | Precision-based: ±27% at n = 10, ~±7% at ~193 | Binomial margin of error |
+
+**What this shows**
+
+1. **Every purpose appears in the practitioner literature.** Structure discovery and placement/validation are universal. Diagnosing problem cards (C), comparing user groups (E) and harvesting terminology (F) each appear in several sources. Comparing candidate schemes (D) appears in a few (IxDF, Hudson's "reference sort").
+2. **The recommended N almost never depends on the purpose.** The only distinction most sources draw is "qualitative vs. quantitative". Only two attach a number to a specific purpose:
+   - Optimal Workshop: "enough participants in each segment" for E, with no number given.
+   - UserTesting: "30 per group".
+   
+   No source gives different numbers for diagnosis, comparing schemes or terminology.
+3. **Every number traces back to Tullis & Wood or Nielsen, or to nothing.** The exceptions are Sauro's precision argument and Spencer's explicit refusal to give a number. The newer "30–50 for quantitative" band cites Tullis & Wood and Lantz et al. at most, and neither source derives it.
+4. **Even the one dataset behind the numbers fits only purpose A.** The Tullis & Wood resampling analysis correlates the whole co-assignment matrix. It says nothing about placing individual cards (B), flagging problem cards (C), detecting a difference between schemes (D) or segments (E), or the chance of seeing a given label (F). Yet guides apply the same 15–30 to all of these.
+
+### References for this section
+
+Anderson, N. (2023, June 12). *How to conduct an effective card sort: A comprehensive guide*. dscout People Nerds. https://dscout.com/people-nerds/card-sorting
+
+Babich, N. (2020, July 9). *Card sorting: Learn more about your users and create better products*. Shopify Partners. https://www.shopify.com/partners/blog/card-sorting
+
+Hudson, W. (n.d.). Card sorting. In M. Soegaard & R. F. Dam (Eds.), *The encyclopedia of human-computer interaction* (2nd ed., ch. 22). Interaction Design Foundation. https://ixdf.org/encyclopedia/card_sorting.html
+
+Interaction Design Foundation. (2026). *What is card sorting?* https://ixdf.org/literature/topics/card-sorting
+
+Lyssna. (2023, August 28). *Card sorting guide*. https://www.lyssna.com/guides/card-sorting
+
+Mathis, L. (2011). *Designed for use: Create usable interfaces for applications and the web*. Pragmatic Bookshelf. (Ch. 8, "Card sorting: Participants".) https://www.oreilly.com/library/view/designed-for-use/9781941222980/f_0077.html
+
+Maze. (n.d.). *Card sorting: How to uncover mental models & inform UX decisions*. https://maze.co/guides/ux-research/card-sorting/
+
+Optimal Workshop. (2026, October 27). *How many participants you need for reliable results*. https://support.optimalworkshop.com/en/articles/9679633-how-many-participants-you-need-for-reliable-results
+
+Rosenfeld Media. (n.d.). *Card sorting: Frequently asked questions* [Excerpt from Spencer, 2009]. https://rosenfeldmedia.com/card-sorting-frequently-asked-questions/
+
+User Interviews. (2025, November 1). *Card sorting*. In *UX research field guide*. https://userinterviews.com/ux-research-field-guide-chapter/card-sorting
+
+UserTesting. (2026, August 18). *Best practices for card sorting and tree testing*. https://help.usertesting.com/hc/en-us/articles/11880307135773
+
+(Nielsen, 2004; Tankala & Sherwin, 2024; Spencer & Warfel, 2004; Spencer, 2009; Sauro, 2012; UXPA BoK; Tullis & Wood, 2004; Lantz et al., 2019 are in the main reference list below.)
+
 ## 3. Empirical sample-size studies (resampling paradigm)
 
 All of these follow the Tullis and Wood design: one large sample is treated as the "population", subsamples of size *n* are drawn, and agreement with the full-sample result is plotted against *n*.
@@ -49,7 +118,7 @@ Related evidence on reliability (no sample-size recommendation):
 
 ### What the resampling studies have in common
 
-These points are also the motivation for `simulation_resampling_confounds.qmd`:
+These points are also the motivation for `code/simulation_resampling_critique.qmd`:
 
 1. **The estimand is agreement with the full sample, not with the population.** The full sample is itself an estimate, so agreement approaches 1 as *n* approaches N_full by construction, and the curve's shape depends on N_full.
 2. **One dataset per curve.** Each recommendation is bound to one card set, one category scheme, one participant pool and one agreement level. The spread of recommendations (8–12 for closed sorts, 15–20 for open sorts, 25–35 for card subsets) is consistent with N* depending strongly on how much participants agree, which no study manipulates.
