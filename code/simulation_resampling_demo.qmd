@@ -32,8 +32,8 @@ library(tidyr)
 library(ggplot2)
 library(knitr)
 source("R/latent_dgp.R")
-if (!file.exists("results/resampling_demo.rds")) source("R/run_resampling_demo.R")
-res  <- readRDS("results/resampling_demo.rds")
+if (!file.exists("../data/outputs/results/resampling_demo.rds")) source("R/run_resampling_demo.R")
+res  <- readRDS("../data/outputs/results/resampling_demo.rds")
 demo <- res$demo
 pars <- res$params
 theme_set(theme_linedraw(base_size = 11) + theme(legend.position = "bottom"))
@@ -71,7 +71,7 @@ The resampling analysis used in research to date to choose card sort sample size
 
 ## The procedure
 
-Tullis & Wood (2004) and every later study in `docs/literature_review_sample_size.md` follow the same steps:
+Tullis & Wood (2004) and every later study in `reports/literature_review_sample_size.md` follow the same steps:
 
 1. Collect one dataset of M participants.
 2. For each candidate n < M, draw random subsets of n participants and compute each subset's co-assignment matrix.
@@ -251,4 +251,4 @@ The published recommendations are not necessarily wrong: real card sorts often h
 
 # Reproducing
 
-`R/run_resampling_demo.R` writes `results/resampling_demo.rds` (about 15 minutes on one core); this document renders from that file and reruns the script only if the file is missing.
+`code/R/run_resampling_demo.R` writes `data/outputs/results/resampling_demo.rds` (about 15 minutes on one core); this document renders from that file and reruns the script only if the file is missing.

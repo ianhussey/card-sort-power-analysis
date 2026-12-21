@@ -419,9 +419,9 @@ experiment_parameters_grid <- expand_grid(
   iteration = 1:n_iterations
 )
 
-if (file.exists("simulation_card_sort.rds")) {
+if (file.exists("../data/outputs/results/simulation_card_sort.rds")) {
 
-  simulation_results <- read_rds("simulation_card_sort.rds")
+  simulation_results <- read_rds("../data/outputs/results/simulation_card_sort.rds")
 
   if (nrow(simulation_results) != nrow(experiment_parameters_grid)) {
     stop(
@@ -453,7 +453,7 @@ if (file.exists("simulation_card_sort.rds")) {
     )) |>
     unnest_wider(res)
 
-  write_rds(simulation_results, "simulation_card_sort.rds")
+  write_rds(simulation_results, "../data/outputs/results/simulation_card_sort.rds")
 
 }
 
@@ -946,9 +946,9 @@ lognormal_parameters_grid <- expand_grid(
   iteration    = 1:n_iterations
 )
 
-if (file.exists("simulation_card_sort_lognormal.rds")) {
+if (file.exists("../data/outputs/results/simulation_card_sort_lognormal.rds")) {
 
-  lognormal_results <- read_rds("simulation_card_sort_lognormal.rds")
+  lognormal_results <- read_rds("../data/outputs/results/simulation_card_sort_lognormal.rds")
 
   if (nrow(lognormal_results) != nrow(lognormal_parameters_grid)) {
     stop(
@@ -972,7 +972,7 @@ if (file.exists("simulation_card_sort_lognormal.rds")) {
     )) |>
     unnest_wider(res)
 
-  write_rds(lognormal_results, "simulation_card_sort_lognormal.rds")
+  write_rds(lognormal_results, "../data/outputs/results/simulation_card_sort_lognormal.rds")
 
 }
 

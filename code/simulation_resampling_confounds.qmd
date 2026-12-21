@@ -216,9 +216,9 @@ experiment_parameters_grid <- expand_grid(
 ) |>
   filter(N < M)   # cannot subsample more participants than the dataset contains
 
-if (file.exists("simulation_resampling_confounds.rds")) {
+if (file.exists("../data/outputs/results/simulation_resampling_confounds.rds")) {
 
-  simulation_results <- read_rds("simulation_resampling_confounds.rds")
+  simulation_results <- read_rds("../data/outputs/results/simulation_resampling_confounds.rds")
 
   if (nrow(simulation_results) != nrow(experiment_parameters_grid)) {
     stop(
@@ -242,7 +242,7 @@ if (file.exists("simulation_resampling_confounds.rds")) {
     )) |>
     unnest(res)
 
-  write_rds(simulation_results, "simulation_resampling_confounds.rds")
+  write_rds(simulation_results, "../data/outputs/results/simulation_resampling_confounds.rds")
 
 }
 
