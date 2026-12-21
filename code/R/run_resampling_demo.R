@@ -93,4 +93,4 @@ dir.create("results", showWarnings = FALSE)
 saveRDS(list(demo = demo,
              params = list(K = K, C = C, kappa = kappa, scenarios = scenarios,
                            Npop = Npop, M_vals = M_vals, n_draws = n_draws, n_sets = n_sets)),
-        "results/resampling_demo.rds")
+        "../data/outputs/results/resampling_demo.rds")

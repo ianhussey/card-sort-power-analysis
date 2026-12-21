@@ -1,5 +1,5 @@
 # Runs the latent-space DGP simulations and caches results.
-# Usage (from the repo root): Rscript R/run_latent_dgp_sims.R
+# Usage (from the code/ folder): Rscript R/run_latent_dgp_sims.R
 # Uses parallel::mclapply (forking); on Windows set cores <- 1.
 source("R/latent_dgp.R")
 library(parallel)
@@ -17,19 +17,19 @@ run_grid <- function(grid, fun, reps, seed) {
   do.call(rbind, res)
 }
 
-if (!file.exists("results/latent_closed.rds")) {
+if (!file.exists("../data/outputs/results/latent_closed.rds")) {
   dir.create("results", showWarnings = FALSE)
   g <- expand.grid(K = c(20, 40, 80), C = c(5, 8), tau = c(0.3, 0.5, 0.7), sb = c(0, 0.2, 0.4))
   g$cell <- seq_len(nrow(g))
-  saveRDS(run_grid(g, closed_rep, reps = 200, seed = 101), "results/latent_closed.rds")
+  saveRDS(run_grid(g, closed_rep, reps = 200, seed = 101), "../data/outputs/results/latent_closed.rds")
 }
-if (!file.exists("results/dirichlet_closed.rds")) {
+if (!file.exists("../data/outputs/results/dirichlet_closed.rds")) {
   g <- expand.grid(K = c(20, 40, 80), C = c(5, 8), alpha = c(0.08, 0.2))
   g$cell <- seq_len(nrow(g)); g$tau <- NA; g$sb <- NA; g$dgp <- "dirichlet"
-  saveRDS(run_grid(g, closed_rep, reps = 200, seed = 102), "results/dirichlet_closed.rds")
+  saveRDS(run_grid(g, closed_rep, reps = 200, seed = 102), "../data/outputs/results/dirichlet_closed.rds")
 }
-if (!file.exists("results/latent_open.rds")) {
+if (!file.exists("../data/outputs/results/latent_open.rds")) {
   g <- expand.grid(K = c(20, 40), C = c(5, 8), tau = c(0.3, 0.5, 0.7), sb = c(0, 0.2, 0.4))
   g$cell <- seq_len(nrow(g))
-  saveRDS(run_grid(g, open_rep, reps = 120, seed = 103), "results/latent_open.rds")
+  saveRDS(run_grid(g, open_rep, reps = 120, seed = 103), "../data/outputs/results/latent_open.rds")
 }

@@ -1,2 +1,4 @@
-/card sort food and environmental impact
 .quarto/
+.DS_Store
+.Rproj.user/
+.Rhistory

@@ -2,7 +2,7 @@
 # raw closed card sorts of Dougalis & Katsanos (2025). The raw data are
 # downloaded from the authors' repository at run time (not redistributed here);
 # only derived summary statistics are cached.
-# Usage (from the repo root): Rscript R/calibrate_latent_dgp.R
+# Usage (from the code/ folder): Rscript R/calibrate_latent_dgp.R
 source("R/latent_dgp.R")
 library(parallel)
 cores <- max(1L, detectCores())
@@ -51,4 +51,4 @@ dirichlet_fit <- lapply(empirical, function(e) {
 })
 dir.create("results", showWarnings = FALSE)
 saveRDS(list(empirical = empirical, latent_fit = latent_fit, dirichlet_fit = dirichlet_fit),
-        "results/latent_calibration.rds")
+        "../data/outputs/results/latent_calibration.rds")

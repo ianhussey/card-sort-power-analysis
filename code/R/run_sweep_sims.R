@@ -1,7 +1,7 @@
 # Broad sweep over the latent-space DGP (closed sort).
 # Conditions are sampled uniformly at random from the factor ranges below,
 # so N* can be modelled as a function of all factors jointly.
-# Usage (from the repo root): Rscript R/run_sweep_sims.R  (~45 min on 4 cores)
+# Usage (from the code/ folder): Rscript R/run_sweep_sims.R  (~45 min on 4 cores)
 source("R/latent_dgp.R")
 library(parallel)
 cores <- max(1L, detectCores())
@@ -22,7 +22,7 @@ conds <- data.frame(
   sub_shift = runif(n_cond, 0.2, 1.0)          # how different the subgroup's model is
 )
 
-if (!file.exists("results/sweep_closed.rds")) {
+if (!file.exists("../data/outputs/results/sweep_closed.rds")) {
   jobs <- conds[rep(seq_len(n_cond), each = reps), ]
   res <- mclapply(seq_len(nrow(jobs)), function(i) {
     j <- jobs[i, ]
@@ -32,5 +32,5 @@ if (!file.exists("results/sweep_closed.rds")) {
   }, mc.cores = cores, mc.set.seed = TRUE)
   res <- do.call(rbind, res)
   sweep <- aggregate(cbind(eps_correct, all_eps) ~ cond + eps + N, data = res, FUN = mean)
-  saveRDS(list(conds = conds, curves = sweep, reps = reps), "results/sweep_closed.rds")
+  saveRDS(list(conds = conds, curves = sweep, reps = reps), "../data/outputs/results/sweep_closed.rds")
 }
