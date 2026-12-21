@@ -22,8 +22,8 @@ Hook: the critique. The standard analysis cannot answer the sample size question
 half (a DGP-based design analysis) is the payoff.
 Sources in this repo:
   - reports/literature_review_sample_size.md         (lit review, venues, citation corrections)
-  - code/simulation_resampling_demo.qmd               (random-sort negative control, r = sqrt(n/M))
-  - code/simulation_resampling_confounds.qmd          (overlap inflation, reference attenuation)
+  - code/simulation_resampling_critique.qmd           (rule-of-thumb sources, random-sort negative control,
+                                                       r = sqrt(n/M), published-study benchmarks, drift with M)
   - code/simulation_latent_space_dgp.qmd              (latent-space DGP, calibration, estimands,
                                                        sources of variance, broad sweep, planning rule)
   - code/simulation_card_sort.qmd                     (original Dirichlet DGP; comparison only)
@@ -91,9 +91,7 @@ Sources in this repo:
 ## 2.2 The reference is not the population
 
 - The subset is literally part of the reference, so r → 1 as n → M by arithmetic.
-- Two confounds that pull in opposite directions (from simulation_resampling_confounds.qmd):
-  - Overlap inflation: r overstated when n/M is large → recommended N too small. The bias is almost entirely a function of n/M.
-  - Reference attenuation: the full sample is itself noisy, so r is understated when M is small → recommended N too large.
+- Overlap inflation: the published r overstates true recovery, most when n/M is large and agreement is low → recommended N too small (simulation_resampling_critique.qmd §5, bias table). A noisy reference could in principle pull the other way (attenuation), but in every simulated condition, under both the latent-space and the original Dirichlet DGP, the net effect was overstatement.
 - Neither can be fixed inside the paradigm without collecting the very large dataset the study is meant to avoid.
 
 ## 2.3 Negative control: random sorting
@@ -101,7 +99,7 @@ Sources in this repo:
 - If participants sort at random there is nothing to recover, so a valid method should never report that structure has been recovered.
 - Under pure noise, the expected correlation is exactly r = √(n/M), so n* = r²M: 0.81M at r = .90, 0.90M at r = .95. Independent of card count, category count and M.
 - Box: the three-line derivation (variance of subset and full matrices, covariance from shared participants).
-- Figure 1 (resampling demo fig 1): pure noise "passes" at every M; disjoint independent replication stays at r ≈ 0.
+- Figure 1 (resampling critique, §3 figure): pure noise "passes" at every M; disjoint independent replication stays at r ≈ 0.
 
 ## 2.4 What random sorting would have produced in the published studies
 
@@ -112,7 +110,7 @@ Sources in this repo:
 ## 2.5 The answer drifts with the dataset when agreement is low
 
 - Demo across four populations (calibrated, low, very low agreement, no structure), analysed as if data collection stopped at different M.
-- Figure 2 (resampling demo fig 2): recommended N vs dataset size. Flat at high agreement; tracks M as agreement falls.
+- Figure 2 (resampling critique, §5 figure): recommended N vs dataset size. Flat at high agreement; tracks M as agreement falls.
 - The method is most reassuring exactly when it is least valid: low agreement is when you need more participants, and also when overlap inflation dominates.
 - A researcher holding one dataset cannot tell which of these worlds they are in.
 
@@ -200,7 +198,7 @@ Sources in this repo:
 
 ## 4.5 Sanity check against the critique
 
-- Apply the resampling procedure to data simulated from the calibrated DGP and set its recommendation beside the true N* (resampling demo fig 3 / Table). Closes the loop between §2 and §4: at high agreement it happens to land near the typical-card answer, but far below the all-cards answer, and it drifts with M as agreement falls.
+- Apply the resampling procedure to data simulated from the calibrated DGP and set its recommendation beside the true N* (resampling critique §5 table). Closes the loop between §2 and §4: at high agreement it happens to land near the typical-card answer, but far below the all-cards answer, and it drifts with M as agreement falls.
 
 # 5. Practical guidance for card sort study designers
 
@@ -239,8 +237,8 @@ Sources in this repo:
 # Figures and tables (planned)
 
 - Fig 1. Schematic of the resampling procedure (reference contains the subset).
-- Fig 2. Random sorting passes the test at every M (resampling demo fig 1).
-- Fig 3. Recommended N tracks dataset size as agreement falls (resampling demo fig 2).
+- Fig 2. Random sorting passes the test at every M (resampling critique §3).
+- Fig 3. Recommended N tracks dataset size as agreement falls (resampling critique §5).
 - Fig 4. Latent-space DGP illustration.
 - Fig 5. N* by decision criterion, calibrated conditions.
 - Fig 6. Multiplicative effects on N* from the broad sweep.
