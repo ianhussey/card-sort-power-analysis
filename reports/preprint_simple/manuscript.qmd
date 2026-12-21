@@ -1,0 +1,256 @@
+---
+title: |
+  Resampling analyses cannot tell us how many\
+  participants a card sort needs
+author:
+  - name: Ian Hussey
+    email: ian.hussey@unibe.ch
+    affiliations:
+      - ref: unibe
+    attributes:
+        corresponding: true
+affiliations:
+  - id: unibe
+    name: University of Bern
+abstract: |
+  Practitioner guidance on how many participants a card sort needs (variously described as 15, 15–30, 30–50) appears to trace back to one unpublished resampling analysis of a single dataset, and empirical studies since have repeated its design: draw subsets of participants from one sample, correlate each subset's similarity matrix with the full-sample matrix, and recommend the subset size at which the Mantel correlation crosses .90 or .95. I show that this resampling approach cannot answer the question it is used for. When participants sort cards completely at random, so that there is nothing to recover, it still recommends a sample size: exactly 81% of whatever was collected at r = .90, and 90% at r = .95. More generally, the recommendation is a mixture of the sample size actually needed and this random-sorting benchmark, $1/n_{\text{resample}} \approx 1/n_{\text{needed}} + 1/(r^2 M)$, where M is the size of the dataset. It is therefore always too low, it drifts with the size of the dataset, and it lands near the right answer only when agreement is high, which a researcher holding one dataset cannot verify. The analysis also correlates whole similarity matrices, so it does not speak to most of the purposes card sorts are used for, such as placing individual cards, diagnosing problem labels or comparing user groups. I close with what study designers can do instead: decide what the sort is for, set the smallest difference that would change a decision, use a simple planning rule for closed sorts, check existing data with disjoint split halves, and plan sample size with an explicit model of how participants sort.
+keywords:
+  - card sorting
+  - information architecture
+  - sample size
+  - resampling
+  - research methods
+format:
+  elsevier-pdf:
+    keep-tex: true
+    latex-tinytex: false
+    # The elsevier extension defaults to cite-method: natbib, which formats the
+    # reference list with elsarticle-harv.bst and ignores csl. Switch to
+    # citeproc so the APA 7th CSL below governs both in-text and list style.
+    cite-method: citeproc
+    # elsarticle.cls loads natbib unconditionally unless given nonatbib, and
+    # natbib then errors on the CSLReferences list citeproc emits. nonatbib is
+    # the class's own opt-out and is the supported way to pair elsarticle with citeproc.
+    classoption:
+      - nonatbib
+    fig-format: pdf # vector figures embedded in the PDF (no rasterization)
+    journal:
+      name: psyarxiv
+      formatting: preprint
+      cite-style: authoryear
+execute:
+  echo: false
+header-includes:
+      - \usepackage{threeparttable}
+      - \usepackage{unicode-math}
+      - \usepackage{amsmath}
+      - \usepackage[margin=4cm]{geometry} # tighter page margins
+      - \usepackage{etoolbox}
+      - \AtBeginEnvironment{longtable}{\footnotesize} # smaller font inside tables
+      - \AtBeginEnvironment{tabular}{\small}
+      # double the paragraph indent. AtBeginDocument because the elsevier
+      # template sets \parindent after header-includes.
+      - \AtBeginDocument{\setlength{\parindent}{2\parindent}}
+bibliography: bibliography.bib
+csl: apa.csl # APA Style 7th edition
+# Make each in-text citation a hyperlink to its reference-list entry.
+link-citations: true
+knitr:
+  opts_chunk:
+    dev: cairo_pdf # vector device
+---
+
+<!--
+Critique-only version, December 2026, derived from ../preprint/manuscript.qmd with the latent-space
+simulation study (DGP, calibration, sweep, results) removed. The random-sorting negative control (Figure 1)
+is kept as the critique's demonstration; everything else in the argument is analytic.
+-->
+
+# Introduction
+
+## The practitioner question
+
+Card sorting is one of the standard methods of information architecture [citation needed, eg some UX tutorials and books]. Participants group a set of cards, each naming a piece of content or a function, into categories that make sense to them (an open sort) or into categories the researcher provides (a closed sort). The aggregated sorts are then used to design or check a site's navigation, a product's menu structure, or the labels used for both. Every card sort has to recruit some number of participants, and recruitment is usually the main cost, so "how many participants do I need?" is one of the first questions a team asks.
+
+Consider a team about to run a closed sort of 40 cards into eight candidate navigation categories for a retail website. If they consult the usual sources, they will be told that 15 participants are enough [@nielsen_card_2004; @mathis_designed_2011], or 15–30 [@hudson_card_2014; @lyssna_card_2023; @maze_card_nd], or 30–50 for a "quantitative" study [@tankala_card_2024; @optimal_workshop_how_2026; @usertesting_best_2026]. None of these sources asks what the sort is for, how many cards it has, or how much the team's users are likely to agree. This paper asks where these numbers come from, whether the analysis behind them can support them, and what a defensible answer would look like.
+
+To my knowledge, no power analysis or design analysis for card sorting exists. A non-systematic search of the HCI, classification, and psychology methods literatures found only studies that resample a single existing dataset. The nearest principled approaches are in neighbouring fields: precision-based margins of error for single card placements [@sauro_10_2012], sample-size tables from cultural consensus theory [@weller_cultural_2007], and multi-dataset stability studies of consumer sorting [@vidal_stability_2014].
+
+## What card sorts are for
+
+"How many participants?" has no answer until one says what the sort is for, because different purposes require the data to support different conclusions. Reading the practitioner guidance closely, I found six distinct inferential purposes (@tbl-purposes). All six appear in widely used sources. Discovering structure and placing cards into given categories are described almost everywhere. Diagnosing problem cards and labels appears in Nielsen Norman Group's guidance [@tankala_card_2024], the UXPA *Usability Body of Knowledge* [@uxpa_card_nd] and @spencer_card_2004. Comparing candidate schemes appears in the Interaction Design Foundation's guidance and Hudson's "reference sort" [@hudson_card_2014]. Comparing user segments appears in the UXPA *Body of Knowledge* and in Optimal Workshop's guidance ("compare audience segments"). Harvesting terminology appears in @hudson_card_2014, @maze_card_nd, @user_interviews_card_2025 and @usertesting_best_2026. There are also non-inferential uses, such as building stakeholder consensus or running a workshop, which need no particular sample size [@spencer_card_2004].
+
+| Purpose | Typical format | What N has to buy | Does the resampling analysis address it? |
+|---|---|---|---|
+| A. Discover structure (which cards go together; how many groups) | Open | Recovery of the population's grouping and number of groups | Loosely: a whole-matrix correlation, not recovery of a partition or of the number of groups |
+| B. Place cards in given categories | Closed or hybrid | Each card's most popular category, within a tolerance | No: it never looks at individual placements |
+| C. Diagnose problem cards or labels | Either | Precision of each card's agreement relative to a cut-off | No |
+| D. Compare candidate schemes | Closed, two arms | Power to detect a difference in fit between schemes | No |
+| E. Compare user segments | Either | Power to detect group differences; N per group | No |
+| F. Harvest terminology | Open | Probability of observing a label used by a share p of users, 1 − (1 − p)^N | No |
+
+: Purposes of card sorting, what a larger sample has to buy for each, and whether the standard resampling analysis addresses it. {#tbl-purposes}
+
+Despite this variety, the recommended sample size almost never depends on purpose. The only distinction most sources draw is between "qualitative" (15–30) and "quantitative" (30–50) sorts. Two sources attach a number to a specific purpose: @optimal_workshop_how_2026 asks for "enough participants in each segment" when comparing segments, without giving a number, and @usertesting_best_2026 suggests about 30 per group. @spencer_card_2009 explicitly declines to give a number at all. As @sec-critique shows, the analysis behind the common numbers correlates whole similarity matrices, so at best it bears on purpose A. Applying the same numbers to placement, diagnosis, scheme comparison, segment comparison or terminology borrows them from an analysis that never looked at those questions.
+
+## Where the rules of thumb come from
+
+The commonly repeated rules of thumb have a relatively short and traceable history. @tullis_how_2004 presented an analysis of a single open card sort by 168 Fidelity Investments employees at the 2004 Usability Professionals' Association conference. The work was never published as a peer-reviewed paper and no copy is publicly available. Its results are known mainly through @nielsen_card_2004, who reported correlations of about .75 with 5 participants, .90 with 15, .95 with 30 and .98 with 60, read "15 users" off the curve at r = .90, and recommended 30 for large, well-funded projects. Nielsen's own article concedes the limits of this: the advice rests on a single study ("it's always better to have data from multiple companies"), and his team had had good results with as few as 12 users. The threshold of r = .90 that later work adopted comes from this reading of one curve, not from any analysis of what level of agreement a design decision needs.
+
+The canonical "15" has a second, independent origin in the same year. @spencer_card_2004, in a widely cited *Boxes and Arrows* guide, recommended 7–10 participants for individual sorts, or five groups of three (15 people) for group sorts, on the basis of expert opinion alone. Their guide is cited more often than Tullis and Wood. The familiar number therefore rests on one dataset and on opinion.
+
+Since then, textbooks and the practitioner research literature have repeated these numbers rather than tested them [@courage_card_2005; @hudson_card_2014; @baxter_card_2015]. @wood_card_2008, a short invited editorial in the *Journal of Usability Studies*, reviews current practice without new data. @righi_card_2013, the "card sort analysis best practices" paper from a UXPA workshop, sets no minimum sample size, says that larger online samples give "a measure of statistical validity not provided by small 'n' research", and cites only @tullis_how_2004 on sample size. Of 16 practitioner sources I checked (Supplementary Table S1), every number traces back to Tullis and Wood, to Nielsen, or to no source at all. The newer "30–50 for quantitative studies" band cites Tullis and Wood and @lantz_card_2019 at most, and neither derives it. The only two exceptions are @sauro_10_2012, who reasons from a binomial margin of error for a single card placement, and @spencer_card_2009, who declines to give a number. The UXPA *Usability Body of Knowledge* summarises the state of the evidence candidly: "no clear evidence exists on an appropriate number of participants to use."
+
+A small empirical literature does exist. Since 2019, at least five studies have revisited the question with new data (@tbl-replications). All of them use the Tullis and Wood design: treat one large convenience sample as the population, draw subsets of size n, and correlate each subset's result with the full-sample result. Their recommendations range from 8–12 participants for closed sorts to about 80–90 for strict agreement between card subsets and full card sets, and each recommendation is bound to the dataset it came from.
+
+| Study | Venue | Sort type | Data | Agreement metric | Recommendation |
+|---|---|---|---|---|---|
+| @lantz_card_2019 | *Journal of Classification* | Card sorting vs. pairwise ratings | Two earlier studies with the same stimuli | Recovery of the similarity matrix | 10–15 |
+| @pechlevanoudis_how_2023 | INTERACT 2023 | Open | Two e-commerce sites, N = 203 and 210 | Correlation with full sample | 15–20 |
+| @dougalis_how_2025 | CHIGreece 2025 | Closed | E-commerce site, N = 191, 45 cards, 7 categories | Correlation with full sample | 8–12 |
+| @dougalis_determining_2026 | HCII 2026 | Closed | Travel site, N = 185, 38 cards, 8 categories | Mantel r; element-centric similarity | 8–12 |
+| @kuric_card_2026 | *IJHCI* | Open; full card sets vs. 60% subsets | E-commerce and banking card sets, 40 per group | Correlation with full set; bootstrap | 25 (r $\geq$ .90) to 35 (r $\geq$ .95) for subsets; ~80–90 for strict agreement with full-set sorting |
+
+: Empirical sample-size studies of card sorting since 2019. All use the resampling design. {#tbl-replications}
+
+Two further studies speak to how much this kind of answer depends on the domain. @katsanos_cross-study_2019 ran six open sorts across two domains and found cross-study Mantel correlations from .61 to .89 in one domain and .75 to .93 in the other. @harloff_sample_2013 compared how cluster solutions converge as N grows across six free-sorting datasets from different fields and found that convergence depended on the number of clusters, the clustering method and the domain, so that no single number emerged.
+
+Neighbouring fields have more principled tools. In anthropology, cultural consensus theory models each informant's answers as a function of their competence against a shared answer key, and @weller_cultural_2007 turns this into sample-size tables: at an average competence of .50, about 30 informants are needed per group. In sensory science, where consumers sort or map food products, resampling studies across many datasets find that stability depends on how different the products are, and recommend around 50 consumers for widely different samples [@vidal_stability_2014]. In usability testing, @schmettow_sample_2012 showed that heterogeneity between participants makes "magic numbers" unreliable. None of this work has been applied to card sorting, and no card sort study derives its sample size from an explicit model of how individual sorts arise.
+
+## The current article
+
+This article makes one claim: the resampling analysis measures how well part of a dataset agrees with the whole of it, not how well the data recover the structure in the population. It returns an answer even when there is no structure at all, and when there is structure its answer is a mixture of the sample size actually needed and the size of the dataset. Its output therefore cannot be read as evidence of how many participants a card sort needs. This does not mean the published numbers are wrong. For many real card sorts, agreement is high and the numbers land in a sensible range. The problem is that the method cannot tell anyone whether they are in that situation.
+
+@sec-critique sets out the resampling procedure, derives its behaviour under random sorting and in general, and explains why a whole-matrix correlation threshold does not correspond to the decisions a card sort informs. @sec-guidance describes what study designers can do instead, and @sec-discussion discusses the implications and limitations.
+
+# Why the resampling analysis cannot answer the question {#sec-critique}
+
+## The procedure
+
+@tullis_how_2004 and every later empirical study follow the same steps:
+
+1. Collect one dataset of M participants.
+2. For each candidate sample size n < M, draw many random subsets of n participants and compute each subset's co-assignment matrix: for every pair of cards, the share of participants who put the two cards in the same group.
+3. Correlate each subset's matrix with the matrix from all M participants, usually with a Mantel (matrix) correlation.
+4. Find the n at which the mean correlation crosses a threshold, usually .90 or .95, and recommend it.
+
+The reference in step 3 is not the population. It is the same participants plus some others. A subset of n participants is part of the full-sample matrix, so as n approaches M the correlation approaches 1 as a matter of arithmetic, whatever the population looks like. The resulting curve always rises to 1 at n = M and so must cross any threshold below 1 on the way. A recommendation from this procedure is therefore guaranteed to exist, and its existence is not evidence that anything has been recovered.
+
+## A negative control: participants who sort at random
+
+A simple way to test whether a method measures what it claims to measure is to apply it where the answer is known to be "nothing". If participants sort cards completely at random, there is no shared structure in the population, and a valid method of judging when structure has been recovered should never report that it has, at any sample size.
+
+Under random sorting the behaviour of the resampling procedure can be derived exactly. Suppose each participant contributes independent noise with variance $\sigma^2$ to each cell of the co-assignment matrix. A subset's matrix averages n participants and the full matrix averages M, and the two share only the n participants in the subset. The variance of a cell in the subset matrix is $\sigma^2$/n, the variance in the full matrix is $\sigma^2$/M, and their covariance is (n/M)($\sigma^2$/n) = $\sigma^2$/M. The expected correlation is therefore
+
+$$
+r = \frac{\sigma^2/M}{\sqrt{(\sigma^2/n)(\sigma^2/M)}} = \sqrt{\frac{n}{M}},
+$$
+
+so the procedure recommends n* = r²M: 81% of the dataset at a threshold of .90, and 90% at .95. This result does not depend on the number of cards, the number of categories or the size of the dataset. Whatever was collected, the procedure recommends a fixed share of it.
+
+I confirmed this by simulation. I generated a dataset of 1,000 participants who each put 40 cards into eight categories at random, and ran the published procedure as if data collection had stopped at M = 30, 60, 120, 250, 500 or 1,000, using the first M participants each time. As the cards were drawn at random, there were no true category structures or card features to recover: the data contains only noise and no signal. In every case the curve crossed .90 at 81% of M (24, 49, 97, 202, 405 and 810 participants respectively) and .95 at 90% of M (@fig-random). For comparison I also correlated two independent samples of n participants, which share no one. This correlation stayed at approximately zero at every n, as it should when there is nothing to agree on. 
+
+![Participants sorting at random. Coloured lines show the published procedure: the correlation between a subset of n participants and the full dataset of M participants it was drawn from. Dots mark the "recommended" n at r = .90, which is 81% of M in every case. The black line shows the correlation between two independent samples of n participants, which stays near zero because there is no structure to recover.](figures/fig1_random_sorting.png){#fig-random}
+
+## When participants do agree
+
+Of course, one could reasonably reply that real participants agree with each other, and that the resampling approach will show higher correlations at lower sample sizes when they do. This is correct, and the same argument shows by how much. Suppose each cell of the population co-assignment matrix has a true value, and that these true values vary across cells with variance $s^2$ (the signal), while each participant again adds independent noise with variance $\sigma^2$. A sample of n participants then correlates with the population matrix at
+
+$$
+r_{\text{true}}(n) = \frac{s}{\sqrt{s^2 + \sigma^2/n}},
+$$
+
+which is the quantity the resampling studies intend to estimate. The subset-versus-full correlation that they actually compute is
+
+$$
+r_{\text{resample}}(n) = \frac{s^2 + \sigma^2/M}{\sqrt{(s^2 + \sigma^2/n)(s^2 + \sigma^2/M)}} = r_{\text{true}}(n)\,\sqrt{1 + \frac{\sigma^2}{M s^2}},
+$$
+
+which is always larger than the true value, by a factor that grows as agreement falls (small $s^2$ relative to $\sigma^2$) and as the dataset shrinks. Writing $n^*$ for the sample size actually needed to reach a threshold r, and solving both expressions for n, gives
+
+$$
+\frac{1}{n^*_{\text{resample}}} = \frac{1}{n^*} + \frac{1}{r^2 M}.
+$$
+
+The resampling recommendation is a harmonic mixture of the sample size actually needed and the random-sorting benchmark $r^2 M$. With no structure, $n^*$ is infinite and the recommendation is $r^2 M$, as above. With strong structure, $n^*$ is small compared with $r^2 M$ and the recommendation is close to the truth. In between, the recommendation is always too low, and it drifts with the size of the dataset (@tbl-mixture). In simulations from a model of card sorting with realistic dependence between cards within a person, this approximation reproduced the resampling procedure's recommendations to within about two participants (`code/simulation_resampling_critique.qmd` in the open materials).
+
+| Sample size actually needed | M = 30 | M = 60 | M = 120 | M = 250 | M = 1,000 |
+|---|---|---|---|---|---|
+| 5 | 4 | 5 | 5 | 5 | 5 |
+| 15 | 9 | 11 | 13 | 14 | 15 |
+| 30 | 13 | 19 | 23 | 26 | 29 |
+| 100 | 20 | 33 | 49 | 67 | 89 |
+| 300 | 22 | 42 | 73 | 121 | 219 |
+| No structure | 24 | 49 | 97 | 202 | 810 |
+
+: Sample size recommended by the resampling procedure at r = .90, by the sample size actually needed to reach r = .90 against the population and the size M of the dataset analysed, from $1/n^*_{\text{resample}} = 1/n^* + 1/(0.81 M)$. {#tbl-mixture}
+
+This does not make the resampling approach informative, because a researcher holding a real dataset cannot tell which row of @tbl-mixture they are in. To what degree is the convergence between the subsets and the full dataset due to the statistical artefact of overlap, and to what degree is it due to real agreement on the cards and categories? From one resampling curve the answer is unknowable, and worse, the approach is least informative exactly when the stakes are highest: low agreement is when a study needs more participants, and it is also when overlap inflation dominates the curve. The results of resampling analyses are therefore not suitable for answering the question of how many participants a card sort needs.
+
+## Correlation thresholds are not decisions
+
+Even with the overlap removed, a whole-matrix correlation of .90 is a convention rather than a criterion tied to any decision. What a given correlation means depends on how much the co-assignment matrix varies: in a card set with a few very clear groups, a correlation of .90 can coexist with several cards being placed in the wrong category, because the correlation is dominated by the many pairs of cards that are obviously together or obviously apart. The questions a card sort study actually has to answer concern decisions: where to put each card, which cards to group, which labels to rename, whether one scheme fits users better than another. As @tbl-purposes shows, the resampling analysis speaks loosely to the first purpose and not at all to the others.
+
+# What to do instead {#sec-guidance}
+
+The critique removes the evidential basis for the familiar numbers, but it does not leave study designers without options.
+
+**Decide what the sort is for.** Getting most cards into a sensible category, getting every card into a sensible category, producing a stable grouping of cards, diagnosing problem cards, comparing schemes or segments, and harvesting terminology are different questions that need different sample sizes (@tbl-purposes). Write down the decision the sort will inform before choosing N.
+
+**Set the smallest difference that matters.** For a closed sort, ask: what gap in agreement between two candidate categories would change where I put a card? If two categories are chosen by 45% and 40% of users, does it matter which one the card goes in? That gap is the single most important input to planning, and it is the researcher's to choose, not the data's.
+
+**Use a planning rule for closed sorts.** For a card whose two leading categories are chosen by proportions $p_1$ and $p_2$ of the population, separated by $\delta$ = $p_1$ − $p_2$, a normal approximation gives the sample size needed to pick the better category with probability 1 − $\beta$:
+
+$$
+N \approx z_{1-\beta}^2\,\frac{p_1 + p_2 - \delta^2}{\delta^2} \;\le\; z_{1-\beta}^2\,\frac{1 - \delta^2}{\delta^2}.
+$$
+
+@tbl-planning gives conservative values. Resolving a 20-point gap for one card with 95% confidence needs about 65 participants; resolving a 10-point gap needs about 270. The usual 15–30 participants are enough to resolve gaps of roughly 30 points or more. Applying the rule to the hardest card that still matters, with a correction for the number of such cards, gives a quick and conservative upper bound.
+
+| Gap to resolve ($\delta$) | 80%, one card | 95%, one card | 95%, each of 5 cards (Bonferroni) |
+|---|---|---|---|
+| 0.10 | 71 | 268 | 536 |
+| 0.15 | 31 | 118 | 236 |
+| 0.20 | 17 | 65 | 130 |
+| 0.25 | 11 | 41 | 82 |
+| 0.30 | 8 | 28 | 55 |
+| 0.40 | 4 | 15 | 29 |
+
+: Conservative sample size needed to pick the better of two categories separated by $\delta$. {#tbl-planning}
+
+**Check existing data with disjoint split halves.** Anyone reanalysing an existing card sort to judge whether it was large enough should correlate two non-overlapping groups of participants rather than subsets with the whole. Under the model in @sec-critique, two disjoint groups of n correlate at $s^2/(s^2 + \sigma^2/n)$, the reliability of a sample of n, with no contribution from M. A disjoint split cannot be inflated by overlap: it stays at zero for random sorting and rises only as structure is actually recovered (@fig-random). It is conservative, because both halves are noisy, so two groups of n reach r = .90 at roughly twice the n that one group needs to match the population. It fixes only the overlap, not the lack of a decision-based criterion.
+
+**Plan with a model of how participants sort.** The general answer to "how many participants?" is a design analysis, the same logic as a power analysis: specify a plausible population, simulate studies of each candidate size from it, score each simulated study on the decision it would lead to, and find the smallest size at which those decisions are good enough with a stated probability [@gelman_beyond_2014; @morris_using_2019; @siepe_simulation_2024]. @hussey_understanding_2026 give a book-length treatment of designing and using simulation studies in the behavioural sciences. For card sorting, the population model needs to represent the different sources of disagreement, because they respond differently to a larger sample: momentary noise in how a person reads a card averages away quickly, people who hold genuinely different mental models disagree on several cards at once and average away more slowly, and cards that are genuinely ambiguous stay split however many participants are recruited.
+
+**Treat a single dendrogram with caution.** For open sorts, report how stable the clustering is, for example by bootstrapping participants and showing how often each group appears, rather than presenting one dendrogram as the answer.
+
+**Sample the right population.** A larger sample buys precision, not validity. A convenience sample of colleagues or panel members estimates the wrong population, however large it is. If users may hold genuinely different models of the domain, such as experts and novices, more participants will not resolve the disagreement: recruit and analyse the segments separately.
+
+# Discussion {#sec-discussion}
+
+The resampling analysis behind current card sort sample-size guidance asks how well part of a dataset agrees with the whole of it. That question has an arithmetic answer, $r = \sqrt{n/M}$ when there is no structure, and in general a recommendation that mixes the sample size actually needed with the size of the dataset. Its answer is always available whether or not the data contain anything worth recovering. The analysis therefore cannot tell a researcher how many participants their card sort needs.
+
+This also helps explain why practice has not obviously failed. When agreement is high, the sample size actually needed for a whole-matrix correlation of .90 is small, the overlap artefact is minor, and the resampling curves of published studies land in a sensible range. What those numbers do not provide is confidence about anything other than the overall similarity matrix: that every card is well placed, that a dendrogram is stable, or any of the other purposes in @tbl-purposes. And because the resampling curve looks equally reassuring whether agreement is high, low or absent, no published study could have told its readers which situation they were in.
+
+This critique is not a criticism of the researchers who used the resampling design. It was the established method, it is intuitive, and the studies that used it collected and in some cases shared valuable data [@dougalis_how_2025]. @kuric_card_2026 already move towards modelling by fitting a parametric curve to their resampling results, and their comparison of full and partial card sets is an important practical question. The point is that the next step should be an explicit model of how participants sort rather than another dataset run through the same procedure. The lesson parallels the debate about "magic numbers" in usability testing, where heterogeneity between participants turned a single recommended sample size into a function of the study [@nielsen_mathematical_1993; @schmettow_sample_2012].
+
+## Limitations
+
+The general result in @sec-critique rests on a simplified model: independent noise from each participant, with equal variance across cells of the co-assignment matrix. Real participants are not independent across cards, because a person who reads a category differently moves several cards at once. The random-sorting result is exact under its own assumptions, and the harmonic approximation matched simulations with realistic within-person dependence closely, but the size of the overlap artefact in any particular published dataset cannot be recovered from the published curves. The benchmarks also assume subsampling without replacement, as in Tullis and Wood; studies that resampled differently would have somewhat different null values. Finally, the guidance in @sec-guidance covers placement decisions in closed sorts most concretely. Diagnosing problem cards, comparing schemes or segments, and harvesting terminology each need their own planning analysis.
+
+# Conclusion
+
+We should stop asking how many participants card sorting needs in general. The analysis that produced the familiar answers cannot distinguish a structured population from random sorting, so it cannot support them. The better question is how many participants a specific decision needs, and that question needs an explicit model to answer.
+
+# Open materials {.unnumbered}
+
+The code for @fig-random and for the comparison of the approximation in @sec-critique with simulated data is available at https://github.com/ianhussey/card-sort-power-analysis (`code/simulation_resampling_critique.qmd`) and will be archived with a DOI on publication.
+
+# Supplementary materials {.unnumbered}
+
+The supplementary materials (`supplementary_materials.qmd`) contain Supplementary Table S1, which lists the practitioner sources checked, the purposes of card sorting they describe and the sample sizes they recommend.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

@@ -19,6 +19,7 @@ methods/                  ADEMP reference, simulation template, Siepe et al. (20
 preregistration/          ADEMP preregistration template
 reports/                  literature review, reference list
   preprint/               manuscript draft (manuscript.qmd, Elsevier preprint template), outline.qmd, figures/
+  preprint_simple/        critique-only version of the manuscript (no latent-space simulation study)
 ```
 
 ## Reproducing
