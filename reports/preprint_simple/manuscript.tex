@@ -221,22 +221,11 @@ full-sample matrix, and recommend the subset size at which the Mantel
 correlation crosses .90 or .95. I show that this resampling approach
 cannot answer the question it is used for. When participants sort cards
 completely at random, so that there is nothing to recover, it still
-recommends a sample size: exactly 81\% of whatever was collected at r =
-.90, and 90\% at r = .95. More generally, the recommendation is a
-mixture of the sample size actually needed and this random-sorting
-benchmark,
-\(1/n_{\text{resample}} \approx 1/n_{\text{needed}} + 1/(r^2 M)\), where
-M is the size of the dataset. It is therefore always too low, it drifts
-with the size of the dataset, and it lands near the right answer only
-when agreement is high, which a researcher holding one dataset cannot
-verify. The analysis also correlates whole similarity matrices, so it
-does not speak to most of the purposes card sorts are used for, such as
-placing individual cards, diagnosing problem labels or comparing user
-groups. I close with what study designers can do instead: decide what
-the sort is for, set the smallest difference that would change a
-decision, use a simple planning rule for closed sorts, check existing
-data with disjoint split halves, and plan sample size with an explicit
-model of how participants sort.
+recommends a sample size on the basis that any subset will increasingly
+correlate with the full sample, by definition. Additionally, by
+correlates whole similarity matrices, this analytic approach does not
+speak to most of the purposes card sorts are used for, such as placing
+individual cards, diagnosing problem labels or comparing user groups.
 \end{abstract}
 
 
@@ -253,17 +242,20 @@ size \sep resampling \sep
 
 \section{Introduction}\label{introduction}
 
-\subsection{The practitioner question}\label{the-practitioner-question}
-
 Card sorting is one of the standard methods of information architecture
-{[}citation needed, eg some UX tutorials and books{]}. Participants
-group a set of cards, each naming a piece of content or a function, into
-categories that make sense to them (an open sort) or into categories the
-researcher provides (a closed sort). The aggregated sorts are then used
-to design or check a site's navigation, a product's menu structure, or
-the labels used for both. Every card sort has to recruit some number of
-participants, and recruitment is usually the main cost, so ``how many
-participants do I need?'' is one of the first questions a team asks.
+(\citeproc{ref-baxter_card_2015}{Baxter et al., 2015};
+\citeproc{ref-hudson_card_2014}{Hudson, 2014};
+\citeproc{ref-righi_card_2013}{Righi et al., 2013};
+\citeproc{ref-spencer_card_2009}{Spencer, 2009};
+\citeproc{ref-tankala_card_2024}{Tankala \& Sherwin, 2024}).
+Participants group a set of cards, each naming a piece of content or a
+function, into categories that make sense to them (an open sort) or into
+categories the researcher provides (a closed sort). The aggregated sorts
+are then used to design or check a site's navigation, a product's menu
+structure, or the labels used for both. Every card sort has to recruit
+some number of participants, and recruitment is usually the main cost,
+so ``how many participants do I need?'' is one of the first questions a
+team asks.
 
 Consider a team about to run a closed sort of 40 cards into eight
 candidate navigation categories for a retail website. If they consult
@@ -774,8 +766,8 @@ others.
 
 \section{What to do instead}\label{sec-guidance}
 
-The critique removes the evidential basis for the familiar numbers, but
-it does not leave study designers without options.
+The critique removes the evidential basis for the frequently repeated
+rules of thumb, but it does not leave study designers without options.
 
 \textbf{Decide what the sort is for.} Getting most cards into a sensible
 category, getting every card into a sensible category, producing a
@@ -841,12 +833,12 @@ Gap to resolve (\(\delta\))
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
+0.05 & 283 & 1080 & 2160 \\
 0.10 & 71 & 268 & 536 \\
 0.15 & 31 & 118 & 236 \\
 0.20 & 17 & 65 & 130 \\
 0.25 & 11 & 41 & 82 \\
 0.30 & 8 & 28 & 55 \\
-0.40 & 4 & 15 & 29 \\
 \end{longtable}
 
 \textbf{Check existing data with disjoint split halves.} Anyone
@@ -861,25 +853,6 @@ and rises only as structure is actually recovered
 noisy, so two groups of n reach r = .90 at roughly twice the n that one
 group needs to match the population. It fixes only the overlap, not the
 lack of a decision-based criterion.
-
-\textbf{Plan with a model of how participants sort.} The general answer
-to ``how many participants?'' is a design analysis, the same logic as a
-power analysis: specify a plausible population, simulate studies of each
-candidate size from it, score each simulated study on the decision it
-would lead to, and find the smallest size at which those decisions are
-good enough with a stated probability
-(\citeproc{ref-gelman_beyond_2014}{Gelman \& Carlin, 2014};
-\citeproc{ref-morris_using_2019}{Morris et al., 2019};
-\citeproc{ref-siepe_simulation_2024}{Siepe et al., 2024}). Hussey \&
-Cummins (\citeproc{ref-hussey_understanding_2026}{2026}) give a
-book-length treatment of designing and using simulation studies in the
-behavioural sciences. For card sorting, the population model needs to
-represent the different sources of disagreement, because they respond
-differently to a larger sample: momentary noise in how a person reads a
-card averages away quickly, people who hold genuinely different mental
-models disagree on several cards at once and average away more slowly,
-and cards that are genuinely ambiguous stay split however many
-participants are recruited.
 
 \textbf{Treat a single dendrogram with caution.} For open sorts, report
 how stable the clustering is, for example by bootstrapping participants
@@ -1002,12 +975,6 @@ tourism case study. In F. F.-H. Nah \& K. L. Siau (Eds.), \emph{{HCI} in
 business, government and organizations ({HCII} 2026)} (Vol. 16730, pp.
 294--306). Springer. \url{https://doi.org/10.1007/978-3-032-30047-8_19}
 
-\bibitem[\citeproctext]{ref-gelman_beyond_2014}
-Gelman, A., \& Carlin, J. (2014). Beyond power calculations: {Assessing}
-{Type} {S} (sign) and {Type} {M} (magnitude) errors. \emph{Perspectives
-on Psychological Science}, \emph{9}(6), 641--651.
-\url{https://doi.org/10.1177/1745691614551642}
-
 \bibitem[\citeproctext]{ref-harloff_sample_2013}
 Harloff, J., Stringer, A., \& Perry, J. (2013). Sample size requirements
 for stable clustering of free partition sorting data. \emph{Bulletin of
@@ -1019,11 +986,6 @@ Hudson, W. (2014). Card sorting. In M. Soegaard \& R. F. Dam (Eds.),
 \emph{The encyclopedia of human-computer interaction} (2nd ed.).
 Interaction Design Foundation.
 \url{https://ixdf.org/encyclopedia/card_sorting.html}
-
-\bibitem[\citeproctext]{ref-hussey_understanding_2026}
-Hussey, I., \& Cummins, J. (2026). \emph{Understanding statistics
-through {Monte} {Carlo} simulations}.
-\url{https://doi.org/10.5281/zenodo.19420477}
 
 \bibitem[\citeproctext]{ref-katsanos_cross-study_2019}
 Katsanos, C., Tselios, N., Avouris, N., Demetriadis, S., Stamelos, I.,
@@ -1058,11 +1020,6 @@ applications and the web}. Pragmatic Bookshelf.
 Maze. (n.d.). \emph{Card sorting: {How} to uncover mental models \&
 inform {UX} decisions}.
 \url{https://maze.co/guides/ux-research/card-sorting/}
-
-\bibitem[\citeproctext]{ref-morris_using_2019}
-Morris, T. P., White, I. R., \& Crowther, M. J. (2019). Using simulation
-studies to evaluate statistical methods. \emph{Statistics in Medicine},
-\emph{38}(11), 2074--2102. \url{https://doi.org/10.1002/sim.8086}
 
 \bibitem[\citeproctext]{ref-nielsen_card_2004}
 Nielsen, J. (2004). \emph{Card sorting: {How} many users to test}.
@@ -1100,12 +1057,6 @@ MeasuringU. \url{https://measuringu.com/card-sorting/}
 Schmettow, M. (2012). Sample size in usability studies.
 \emph{Communications of the ACM}, \emph{55}(4), 64--70.
 \url{https://doi.org/10.1145/2133806.2133824}
-
-\bibitem[\citeproctext]{ref-siepe_simulation_2024}
-Siepe, B. S., Bartoš, F., Morris, T. P., Boulesteix, A.-L., Heck, D. W.,
-\& Pawel, S. (2024). Simulation studies for methodological research in
-psychology: {A} standardized template for planning, preregistration, and
-reporting. \emph{Psychological Methods}.
 
 \bibitem[\citeproctext]{ref-spencer_card_2009}
 Spencer, D. (2009). \emph{Card sorting: Designing usable categories}.
