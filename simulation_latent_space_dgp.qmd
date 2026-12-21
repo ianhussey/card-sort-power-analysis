@@ -1,0 +1,323 @@
+---
+title: "Card sort sample size under a latent-space data-generating process"
+subtitle: "A second attempt at a principled DGP, calibrated to raw closed-sort data"
+author: ""
+date: today
+format:
+  html:
+    toc: true
+    toc_float: true
+    code-fold: true
+    code-overflow: wrap
+    code-tools: true
+    warning: false
+    df-print: kable
+    theme:
+      light: cosmo
+      dark: darkly
+    include-in-header:
+      text: |
+        <style>
+          .kable-table table { width: 80%; margin: 0 auto; }
+        </style>
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+source("R/latent_dgp.R")
+if (!file.exists("results/latent_calibration.rds")) source("R/calibrate_latent_dgp.R")
+if (!file.exists("results/latent_open.rds"))        source("R/run_latent_dgp_sims.R")
+cal    <- readRDS("results/latent_calibration.rds")
+closed <- readRDS("results/latent_closed.rds")
+dirich <- readRDS("results/dirichlet_closed.rds")
+open   <- readRDS("results/latent_open.rds")
+theme_set(theme_linedraw(base_size = 11) + theme(legend.position = "bottom"))
+```
+
+# Summary
+
+The first simulation (`simulation_card_sort.qmd`) improved on the resampling literature by simulating from a known population, but its data-generating process (DGP) and its estimand both have problems that limit what it can tell a researcher.
+
+1. **The old DGP has no people in it.** Every response is an independent draw from a card-level Dirichlet distribution, so participants are exchangeable noise. In the raw closed-sort data (Dougalis & Katsanos, 2025), participants differ reliably in how closely they follow the consensus, and specific pairs of cards "travel together" within a person far more than independence allows. Both signatures are 1.5 to 2.7 times their permutation-null values, well beyond the null's 99th percentile, and the Dirichlet model cannot reproduce them at any α that also fits card agreement.
+2. **Under that DGP the co-assignment matrix carries no extra information in a closed sort.** With independent responses, $\Omega = PP^\top$ exactly, so the Mantel correlation is a lossy re-expression of how well card placement percentages are estimated.
+3. **The estimand is not a decision.** "Mantel r ≥ .90" was inherited from Tullis & Wood (2004). Its meaning shifts with the variance of $\Omega$, so the same threshold implies very different accuracy across conditions, and it does not correspond to anything a researcher decides.
+
+This document proposes a replacement:
+
+* **DGP:** a Thurstonian *latent-space* model. Categories are prototypes in a semantic space, cards are points in that space, and each participant perceives the cards with their own noise level and holds their own slightly shifted version of the categories. A closed sort assigns each card to the nearest of the participant's prototypes. An open sort lets each participant form their own number of groups from the same perceived space. The Dirichlet model is roughly the limiting case with no between-person component and no geometry.
+* **Calibration:** the four DGP parameters are fitted by simulated method of moments to the two raw closed-sort datasets, matching the distribution of card agreement *and* the two dependence signatures.
+* **Estimands:** decisions with an *indifference zone* (Bechhofer, 1954). For a closed sort, the question is whether each card ends up in a category whose population share is within ε = 10 points of the best one. For an open sort, the question is whether each pair of cards is correctly called "grouped together by most people" or not, ignoring pairs within ε of 50%. Mantel r is kept only for comparison with the literature.
+
+The headline results:
+
+* **There is no single N; it depends on the question.** At the calibrated values (closed sort, 40 cards, 8 categories), Mantel r reaches .90 at N ≈ 10. Placing 95% of cards within 10 points of their best category takes N ≈ 15. Placing *every* card that well, with 80% assurance, takes N ≈ 100, and that figure rises from 75 to 200 as the card set grows from 20 to 80 cards.
+* **Variation between people matters more than card ambiguity.** Moving σ_b from 0 to 0.4 roughly doubles to triples N\*. Moving card-set clarity τ across its range changes N\* much less.
+* **For closed sorts, the old DGP was not badly wrong on N.** At its best-fitting α, the Dirichlet model gives N\* close to the calibrated latent-space model. What it gets wrong is the dependence structure, which matters for co-assignment and open-sort analyses and for knowing *why* N\* varies.
+* **Mantel r ≥ .90 is too lenient a criterion.** At the N where it is reached, the chance that all cards are placed within the indifference zone is typically below 20%.
+
+# 1. What was wrong with the old DGP: evidence from raw data
+
+The two closed sorts with public raw data (Dougalis & Katsanos, 2025; Tourismos: N = 185, 38 cards, 8 categories; Skroutz: N = 191, 45 cards, 7 categories) let us test the old DGP's key assumption, that responses are independent across cards within a participant.
+
+Two statistics measure dependence, and each is compared with a permutation null that shuffles each card's column across participants. The shuffle keeps every card's placement distribution exactly and destroys only within-person structure.
+
+* **SD of excess co-assignment**: the spread of $\hat\Omega_{ij} - \sum_c \hat p_{ic}\hat p_{jc}$. Under independence this is pure sampling noise.
+* **SD of participant consensus**: the spread across participants of the proportion of cards each person places in the modal category. Under independence, everyone has the same expected consensus.
+
+```{r}
+emp_tab <- bind_rows(lapply(names(cal$empirical), function(nm) {
+  e <- cal$empirical[[nm]]
+  tibble(Dataset = nm,
+         Statistic = c("SD of excess co-assignment", "SD of participant consensus"),
+         Observed = e$obs[c("sd_excess", "sd_pm")],
+         `Null mean` = colMeans(e$null[, c("sd_excess", "sd_pm")]),
+         `Null 99th pct` = apply(e$null[, c("sd_excess", "sd_pm")], 2, quantile, .99))
+})) |> mutate(`Observed / null` = Observed / `Null mean`)
+kable(emp_tab, digits = 3, caption = "Within-person dependence in raw closed card sorts")
+```
+
+Both datasets reject independence decisively. Some participants follow the consensus closely and some do not, and when a person puts one ambiguous card in an unexpected category they tend to put its neighbours there too. The table below shows the best that the symmetric Dirichlet DGP can do. It can match the agreement distribution at α ≈ 0.05 to 0.08, but at those values it produces only about a third to a half of the observed spread in excess co-assignment and no more participant-consensus variation than the null. Raising α adds dependence only by destroying the agreement fit.
+
+```{r}
+stat_cols <- c("top10", "top25", "top50", "top75", "mar10", "mar50", "sd_excess", "sd_pm")
+stat_scale <- c(.05, .05, .05, .05, .05, .05, .004, .015)  # tolerance per statistic
+fit_dist <- function(sim, obs) sqrt(rowSums(sweep(sweep(as.matrix(sim[, stat_cols]), 2, obs[stat_cols]), 2, stat_scale, "/")^2))
+
+best <- bind_rows(lapply(names(cal$empirical), function(nm) {
+  o  <- cal$empirical[[nm]]$obs
+  lf <- as.data.frame(cal$latent_fit[[nm]]); lf$d <- fit_dist(lf, o)
+  df <- as.data.frame(cal$dirichlet_fit[[nm]]); df$d <- fit_dist(df, o)
+  # best Dirichlet fit judged on the agreement statistics only (its most favourable case)
+  df$d_agree <- sqrt(rowSums(sweep(sweep(as.matrix(df[, stat_cols[1:6]]), 2, o[stat_cols[1:6]]), 2, stat_scale[1:6], "/")^2))
+  bl <- lf[which.min(lf$d), ]; bd <- df[which.min(df$d_agree), ]
+  bind_rows(
+    tibble(Dataset = nm, Model = "Observed", Parameters = "", !!!as.list(o[stat_cols])),
+    tibble(Dataset = nm, Model = "Latent-space (best fit)",
+           Parameters = sprintf("τ=%.1f σw=%.1f σb=%.1f κ=%.1f", bl$tau, bl$sw, bl$sb, bl$kappa),
+           !!!as.list(unlist(bl[stat_cols]))),
+    tibble(Dataset = nm, Model = "Dirichlet (best agreement fit)",
+           Parameters = sprintf("α=%.2f", bd$alpha), !!!as.list(unlist(bd[stat_cols]))))
+}))
+best |>
+  rename(`Agreement p10` = top10, `p25` = top25, `p50` = top50, `p75` = top75,
+         `Margin p10` = mar10, `Margin p50` = mar50,
+         `SD excess co-assign.` = sd_excess, `SD participant consensus` = sd_pm) |>
+  kable(digits = 3, caption = "Observed statistics vs. best-fitting versions of each DGP. Agreement = share of participants choosing a card's modal category; margin = gap between a card's top two categories.")
+```
+
+# 2. The latent-space DGP
+
+## Model
+
+Let there be $C$ categories, $K$ cards and $N$ participants in a $D$-dimensional semantic space ($D = 3$ here).
+
+**Card set (fixed within a study).**
+
+* Category prototypes $\mu_g \sim N(0, I_D)$, rescaled so the median distance from a prototype to its nearest neighbour is 1. This makes the other parameters unit-free and comparable across $C$.
+* Each card has a home category $h_k$ (balanced across categories) and a location $x_k = \mu_{h_k} + \tau z_k$, with $z_k \sim N(0, I_D)$. **τ** is *card-set clarity*: how far cards drift from the category they were written for. Cards that drift towards a boundary are ambiguous, and they are ambiguous *between specific neighbouring categories*, not uniformly across all categories as in the Dirichlet model.
+
+**Participants.**
+
+* Each participant holds their own version of the categories, $\mu_{ng} = \mu_g + \sigma_b \nu_{ng}$. **σ_b** is *between-person mental-model variation*. Because a shifted boundary affects every card near it, it produces cards that travel together within a person.
+* Each participant perceives cards with noise, $x_{nk} = x_k + \sigma_{w,n} e_{nk}$, where $\sigma_{w,n} = \sigma_w \exp(\kappa \eta_n - \kappa^2/2)$. **σ_w** is within-person noise and **κ** is heterogeneity in carefulness.
+
+**Responses.**
+
+* *Closed sort:* $a_{nk} = \arg\min_g \lVert x_{nk} - \mu_{ng} \rVert$. With Gaussian perceptual noise this is a Thurstonian (multinomial probit) choice model.
+* *Open sort:* participant $n$ chooses a number of groups $G_n = C + \text{round}(N(0, 1.5^2))$, so there are lumpers and splitters, and partitions their perceived cards by k-means seeded at their own prototypes.
+
+The population quantities (the placement matrix $P$, the co-assignment matrix $\Omega$, and the consensus clustering) are what this card set would produce in an infinitely large sample of the target population. They are approximated with 10,000 (closed) or 2,000 (open) simulated participants per card set.
+
+## How the parameters were calibrated
+
+All four parameters were fitted by grid search on eight summary statistics per dataset: four quantiles of card agreement, two of the top-two margin, and the two dependence statistics. Each grid point was averaged over 16 freshly drawn card sets at the observed N, K and C.
+
+```{r}
+lapply(names(cal$latent_fit), function(nm) {
+  lf <- as.data.frame(cal$latent_fit[[nm]]); lf$d <- fit_dist(lf, cal$empirical[[nm]]$obs)
+  lf |> arrange(d) |> head(5) |> mutate(Dataset = nm, .before = 1) |>
+    select(Dataset, tau, sw, sb, kappa, distance = d)
+}) |> bind_rows() |> kable(digits = 2, caption = "Five best-fitting parameter sets per dataset (smaller distance = better fit)")
+```
+
+Both datasets point to the same region for the person-level parameters: σ_w ≈ 0.2 to 0.3, σ_b ≈ 0.1 to 0.3 and κ ≈ 0.4 to 0.8, with Skroutz showing more between-person variation than Tourismos. Card-set clarity τ is only weakly identified by these statistics (0.3 to 0.7 all fit well), because σ_w can partly substitute for it. The simulations below fix σ_w = 0.25 and κ = 0.6, and vary the two parameters a researcher can reason about before a study across the plausible range:
+
+| Factor | Values | Interpretation |
+|---|---|---|
+| τ (card-set clarity) | 0.3, **0.5**, 0.7 | Clear card set, calibrated, muddy card set |
+| σ_b (mental-model variation) | 0, **0.2**, 0.4 | Homogeneous users, calibrated, diverse users |
+| K (cards) | 20, 40, 80 | |
+| C (categories) | 5, 8 | |
+| N | 5 to 300 (13 levels) | |
+
+Bold values are closest to the calibrated estimates. The closed-sort design uses 200 card sets per cell, and the open-sort design uses 120 card sets per cell with K ∈ {20, 40}.
+
+# 3. Estimands: decisions with an indifference zone
+
+A card sort is run to make decisions, so the estimands score the decisions:
+
+**Closed sort.** The researcher puts each card in its sample plurality category $\hat c_k$. The *regret* for that card is $\max_c p_{kc} - p_{k\hat c_k}$, the population share given up by the choice. If two categories are within ε of each other in the population, either choice is fine. This is the indifference-zone formulation of selecting the most probable multinomial cell (Bechhofer, Elmaghraby & Morse, 1959). With ε = 0.10:
+
+* **ε-correct placement rate:** the share of cards with regret ≤ ε. N\* is the smallest N with a mean of at least 95%.
+* **All-cards assurance:** the probability that *every* card has regret ≤ ε. N\* is the smallest N with at least 80% assurance, analogous to power.
+* *Legacy:* the Mantel r between $\hat\Omega$ and $\Omega$, with N\* where the mean reaches .90.
+
+**Open sort.** The decision is about grouping, so the estimand is pairwise:
+
+* **Pair decisions:** for each card pair whose population co-assignment is more than ε away from 50%, does the sample agree about whether most people group the two cards together? Most pairs are trivially "apart", so the average over all pairs is uninformative (it is above 95% at N = 5). We report instead (a) accuracy among the pairs that most people group *together* (N\* at a mean of 95%) and (b) the assurance that *every* decisive pair is called correctly (N\* at 80%).
+* **ARI:** the adjusted Rand index between average-linkage clusterings (cut at C groups) of $\hat\Omega$ and $\Omega$, as practitioners would produce from a dendrogram.
+* *Legacy:* Mantel r.
+
+```{r}
+csum <- closed |>
+  group_by(K, C, tau, sb, N) |>
+  summarise(eps_correct = mean(eps_correct), all_eps = mean(all_eps),
+            exact_mode = mean(exact_mode), mantel = mean(mantel_r, na.rm = TRUE),
+            .groups = "drop")
+dsum <- dirich |>
+  group_by(K, C, alpha, N) |>
+  summarise(eps_correct = mean(eps_correct), all_eps = mean(all_eps),
+            mantel = mean(mantel_r, na.rm = TRUE), .groups = "drop")
+osum <- open |>
+  group_by(K, C, tau, sb, N) |>
+  summarise(pair_ok = mean(pair_ok, na.rm = TRUE), pair_together = mean(pair_together, na.rm = TRUE),
+            pair_all = mean(pair_all), ari = mean(ari),
+            ari_lo = quantile(ari, .1), mantel = mean(mantel_r, na.rm = TRUE),
+            .groups = "drop")
+nstar <- function(N, x, thr) { ok <- N[x >= thr]; if (length(ok)) min(ok) else NA }
+lab_tau <- function(x) factor(paste0("τ = ", x), levels = paste0("τ = ", sort(unique(x))))
+lab_sb  <- function(x) factor(paste0("σb = ", x), levels = paste0("σb = ", sort(unique(x))))
+```
+
+# 4. Results: closed sorts
+
+## Required N depends on the decision criterion
+
+```{r fig.width=11, fig.height=7}
+csum |>
+  filter(C == 8) |>
+  select(K, tau, sb, N, `ε-correct rate` = eps_correct, `All-cards assurance` = all_eps, `Mantel r` = mantel) |>
+  pivot_longer(-c(K, tau, sb, N), names_to = "metric") |>
+  mutate(metric = factor(metric, c("Mantel r", "ε-correct rate", "All-cards assurance"))) |>
+  ggplot(aes(N, value, colour = lab_tau(tau), linetype = factor(K))) +
+  geom_line() +
+  geom_hline(data = tibble(metric = factor(c("Mantel r", "ε-correct rate", "All-cards assurance"),
+                                           c("Mantel r", "ε-correct rate", "All-cards assurance")),
+                           y = c(.9, .95, .8)), aes(yintercept = y), linetype = "dashed", colour = "grey50") +
+  facet_grid(metric ~ lab_sb(sb), scales = "free_y") +
+  scale_x_log10(breaks = c(5, 10, 20, 50, 100, 300)) +
+  scale_colour_manual(values = c("#2166AC", "#1B9E77", "#D95F02"), name = NULL) +
+  labs(linetype = "Cards (K)", y = NULL, x = "Sample size (N, log scale)",
+       title = "Closed sort, C = 8: three criteria for 'enough participants'",
+       subtitle = "Dashed lines: Mantel r = .90, ε-correct rate = 95%, all-cards assurance = 80%")
+```
+
+```{r}
+nstar_closed <- csum |>
+  group_by(K, C, tau, sb) |>
+  summarise(`Mantel r ≥ .90` = nstar(N, mantel, .90),
+            `ε-correct ≥ 95%` = nstar(N, eps_correct, .95),
+            `All cards ε-correct, 80%` = nstar(N, all_eps, .80), .groups = "drop")
+nstar_closed |>
+  filter(K == 40) |>
+  arrange(C, tau, sb) |>
+  kable(caption = "Closed sort, K = 40: N* under each criterion (NA = not reached by N = 300)")
+```
+
+Three patterns stand out.
+
+* **Mantel r is reached early and says little.** It crosses .90 at N = 5 to 15 in every cell. At that N, typically 89% to 96% of cards are placed within the indifference zone, so in a 40-card sort two to four cards are still in a clearly worse category.
+* **The typical card is easy; the worst card is not.** The ε-correct rate reaches 95% at N = 5 to 30, but getting *every* card right with 80% assurance takes N = 20 to 200. This is the one criterion where card count matters a lot: more cards means more chances for one card to sit just outside the indifference zone.
+* **Diverse users cost more than muddy cards.** Between-person variation (σ_b) moves N\* more than card-set clarity (τ) does, because a participant with a shifted category boundary moves several cards at once.
+
+## Comparison with the old Dirichlet DGP
+
+```{r}
+dsum |>
+  group_by(K, C, alpha) |>
+  summarise(`Mantel r ≥ .90` = nstar(N, mantel, .90),
+            `ε-correct ≥ 95%` = nstar(N, eps_correct, .95),
+            `All cards ε-correct, 80%` = nstar(N, all_eps, .80), .groups = "drop") |>
+  kable(caption = "Same criteria under the old symmetric-Dirichlet DGP (α = 0.08 is its best agreement fit; α = 0.2 is a lower-agreement case)")
+```
+
+Compare these with the calibrated latent-space cell (τ = 0.5, σ_b = 0.2) in the table above. With matched card-level agreement (α = 0.08), the two DGPs give similar N\* for closed-sort placement decisions. This is expected, because placement decisions depend only on each card's own distribution, and both models are fitted to that distribution. The models diverge on what the Dirichlet model cannot represent: correlated disagreements, which drive the co-assignment matrix and open-sort clustering, and the explanation of *why* N\* varies between studies (σ_b versus τ).
+
+# 5. Results: open sorts
+
+```{r fig.width=11, fig.height=7}
+osum |>
+  select(K, C, tau, sb, N, `Together pairs` = pair_together, `All pairs ok` = pair_all, `ARI` = ari, `Mantel r` = mantel) |>
+  filter(C == 8) |>
+  pivot_longer(-c(K, C, tau, sb, N), names_to = "metric") |>
+  ggplot(aes(N, value, colour = lab_tau(tau), linetype = factor(K))) +
+  geom_line() +
+  facet_grid(metric ~ lab_sb(sb), scales = "free_y") +
+  scale_x_log10(breaks = c(5, 10, 20, 50, 100, 300)) +
+  scale_colour_manual(values = c("#2166AC", "#1B9E77", "#D95F02"), name = NULL) +
+  labs(linetype = "Cards (K)", y = NULL, x = "Sample size (N, log scale)",
+       title = "Open sort, C = 8: recovery of the population's grouping structure")
+```
+
+```{r}
+osum |>
+  group_by(K, C, tau, sb) |>
+  summarise(`Mantel r ≥ .90` = nstar(N, mantel, .90),
+            `Together-pairs ≥ 95%` = nstar(N, pair_together, .95),
+            `All decisive pairs, 80%` = nstar(N, pair_all, .80),
+            `Mean ARI ≥ .90` = nstar(N, ari, .90),
+            `Mean ARI at N = 300` = round(ari[N == 300], 2), .groups = "drop") |>
+  arrange(K, C, tau, sb) |>
+  kable(caption = "Open sort: N* under each criterion (NA = not reached by N = 300)")
+```
+
+(The saw-tooth in the together-pair panel comes from the strict "more than 50%" rule: at even N, a pair split exactly in half counts as not grouped together.)
+
+Pair decisions behave much like closed-sort placements: pairs that most people group together are called correctly 95% of the time by N = 15 to 25, but getting every decisive pair right with 80% assurance takes N = 40 to 150, and more for larger card sets.
+
+Clustering output converges more slowly and less predictably. Mean ARI against the population clustering reaches .90 anywhere from N = 20 to beyond 300, and at N = 300 it is still only 0.89 to 0.97. When two merges in the population dendrogram are nearly tied, the cut at C groups flips between alternatives until N is very large. **A single dendrogram from an open sort can be unstable even at sample sizes well above current recommendations.** The practical implication is to report cluster stability (for example, with a bootstrap over participants) instead of treating one dendrogram as the answer.
+
+# 6. A design-free planning rule for closed sorts
+
+The simulation suggests why N\* varies so much: it is set by the hardest card that still matters. For one card whose two leading categories differ by δ > ε in the population, a normal approximation to the multinomial difference gives
+
+$$P(\text{correct pick}) \approx \Phi\!\left(\frac{\sqrt{N}\,\delta}{\sqrt{p_1 + p_2 - \delta^2}}\right) \quad\Rightarrow\quad N \approx z_{1-\beta}^2\,\frac{p_1+p_2-\delta^2}{\delta^2} \le z_{1-\beta}^2\,\frac{1-\delta^2}{\delta^2}.$$
+
+```{r}
+tibble(`Gap to resolve (δ)` = c(.10, .15, .20, .25, .30, .40)) |>
+  mutate(`N for 80% (one card)` = ceiling(qnorm(.80)^2 * (1 - `Gap to resolve (δ)`^2) / `Gap to resolve (δ)`^2),
+         `N for 95% (one card)` = ceiling(qnorm(.95)^2 * (1 - `Gap to resolve (δ)`^2) / `Gap to resolve (δ)`^2),
+         `N for 95% (each of 5 cards, Bonferroni)` =
+           ceiling(qnorm(1 - .05 / 5)^2 * (1 - `Gap to resolve (δ)`^2) / `Gap to resolve (δ)`^2)) |>
+  kable(caption = "Conservative N needed to pick the better of two categories separated by δ")
+```
+
+This turns the sample size question into one a researcher can answer: *what is the smallest difference in agreement between two candidate categories that would change where I put a card?* A 20-point gap needs about 60 participants per card at 95% confidence, and resolving 10-point gaps needs about 270. The 15 to 30 figures in the practitioner literature are only enough to resolve gaps of about 30 points or more.
+
+# 7. Limitations and next steps
+
+* **Calibration rests on two closed sorts from one research group and one country.** The open-sort component (lumping/splitting and k-means grouping) is a plausible model but is not yet calibrated. The Pechlevanoudis et al. (2023) open-sort data have been standardised to common categories, so they cannot inform participant-level grouping behaviour.
+* **D = 3 and balanced home categories are fixed choices.** A higher-dimensional space gives each category more neighbours and spreads confusions more widely.
+* **ε is a researcher choice, not a statistical one.** It should be pre-specified from the IA decision at hand. The results scale smoothly with it (see the planning rule above).
+* **N only buys precision.** A convenience sample of colleagues or panel members estimates the wrong population, however large it is.
+* **Possible next steps:** fit the model directly by likelihood (it is a multinomial probit with random effects) so a pilot sort can provide card-set-specific estimates of τ and σ_b, then plan N by simulating from the pilot posterior.
+
+# References
+
+* Bechhofer, R. E. (1954). A single-sample multiple decision procedure for ranking means of normal populations with known variances. *Annals of Mathematical Statistics, 25*(1), 16–39.
+* Bechhofer, R. E., Elmaghraby, S., & Morse, N. (1959). A single-sample multiple-decision procedure for selecting the multinomial event which has the highest probability. *Annals of Mathematical Statistics, 30*(1), 102–119.
+* Dougalis, T., & Katsanos, C. (2025). How many participants do you need for closed card sorting? *Proceedings of CHIGreece 2025*. https://doi.org/10.1145/3749012.3749050
+* Pechlevanoudis, C., Zilidis, G., & Katsanos, C. (2023). How many participants do you need for an open card sort? *INTERACT 2023*. https://doi.org/10.1007/978-3-031-42293-5_7
+* Tullis, T., & Wood, L. (2004). How many users are enough for a card-sorting study? *UPA 2004*.
+* Thurstone, L. L. (1927). A law of comparative judgment. *Psychological Review, 34*(4), 273–286.
+
+```{r}
+sessionInfo()
+```
