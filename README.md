@@ -19,7 +19,7 @@ data/
   outputs/results/        cached simulation results (.rds)
 methods/                  ADEMP reference, simulation template, Siepe et al. (2026)
 preregistration/          ADEMP preregistration template
-reports/                  literature review and reference list
+reports/                  literature review, reference list, manuscript outline (manuscript.qmd)
 ```
 
 ## Reproducing
