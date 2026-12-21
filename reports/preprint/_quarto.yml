@@ -4,3 +4,4 @@ project:
   type: default
   render:
     - manuscript.qmd
+    - supplementary_materials.qmd

@@ -919,10 +919,13 @@ conditions sampled at random from wide ranges of every parameter (K
 15--80, C 4--10, \(\tau\) 0.2--0.7, \(\sigma_w\) 0.1--0.4, \(\sigma_b\)
 0--0.4, \(\kappa\) 0--1, \(\pi_c\) 0--0.3, \(\psi\) 0--0.4, s 0.2--1.0),
 with 80 card sets per condition, sample sizes up to 500, and each
-condition scored at \(\varepsilon\) = 0.05, 0.10 and 0.15. In both
-parts, the population quantities for each card set were computed from
-10,000 (closed) or 2,000 (open) simulated participants. All code, cached
-results and reports are openly available (see Open Materials).
+condition scored at \(\varepsilon\) = 0.05, 0.10 and 0.15. To summarise
+which factors drive the required sample size across the sweep, I fitted
+a linear regression of log N* on all the sampled factors (Supplementary
+Text S2). In both parts, the population quantities for each card set
+were computed from 10,000 (closed) or 2,000 (open) simulated
+participants. All code, cached results and reports are openly available
+(see Open Materials).
 
 \section{Results}\label{sec-results}
 
@@ -1063,17 +1066,13 @@ the right edge.}
 
 \end{figure}%
 
-To see which factors drive the required sample size, I fitted an
-ordinary least squares linear regression of log N* (all-cards criterion,
-capped at 500) on all factors jointly: log K, C, \(\tau\), \(\sigma_w\),
-\(\sigma_b\), \(\kappa\) and \(\pi_c\) as linear terms, the subgroup
-share \(\psi\) and its distance s with their interaction, and
-\(\varepsilon\) as a three-level categorical factor. This model, with
-main effects and a single interaction, explained 93\% of the variance
-across conditions, so the required sample size is predictable from a
-handful of quantities. Table~\ref{tbl-drivers} shows the multiplicative
-change in N* when each factor moves from the bottom to the top of its
-range with the others held fixed.
+To see which factors drive the required sample size, I regressed log N*
+(all-cards criterion) on all factors jointly with a linear regression
+(specification in Supplementary Text S2). The model explained 93\% of
+the variance across conditions, so the required sample size is
+predictable from a handful of quantities. Table~\ref{tbl-drivers} shows
+the multiplicative change in N* when each factor moves from the bottom
+to the top of its range with the others held fixed.
 
 The two largest influences were choices the researcher controls. Going
 from 15 to 80 cards multiplied N* by about 3.0, and halving the
@@ -1357,6 +1356,9 @@ redistributed under CC BY 4.0.
 \item
   Supplementary Text S1. Formal specification of the latent-space model
   and the calibration procedure.
+\item
+  Supplementary Text S2. Specification of the linear regression used to
+  summarise the broad sweep (\texttt{supplementary\_materials.qmd}).
 \item
   Supplementary Table S2. Practitioner sources: purposes described and
   sample sizes recommended (from

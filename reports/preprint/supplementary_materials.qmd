@@ -1,0 +1,30 @@
+---
+title: "Supplementary materials"
+subtitle: "Resampling analyses cannot tell us how many participants a card sort needs: A simulation-based alternative"
+author: Ian Hussey
+format:
+  pdf:
+    pdf-engine: xelatex
+---
+
+<!--
+Supplementary Figure S1, Table S1, Text S1 and Table S2 are listed in the manuscript but not written yet.
+Their sources are code/simulation_resampling_critique.qmd §5, code/simulation_latent_space_dgp.qmd §1–2,
+and reports/literature_review_sample_size.md §2b.
+-->
+
+# Supplementary Text S2. Linear regression summarising the broad sweep
+
+The broad sweep (manuscript, Simulation design) sampled 320 closed-sort conditions. For each condition and each indifference zone, N* is the sample size, interpolated between the simulated sample sizes, at which the probability that every card is placed in an acceptable category reaches 80%. To summarise how N* depends on the design factors, I fitted an ordinary least squares linear regression across the 960 condition-by-$\varepsilon$ combinations:
+
+$$
+\log N^* = \beta_0 + \beta_1 \log K + \beta_2 C + \beta_3 \tau + \beta_4 \sigma_w + \beta_5 \sigma_b + \beta_6 \kappa + \beta_7 \pi_c + \beta_8 \psi + \beta_9 s + \beta_{10}\, \psi s + \gamma_{\varepsilon} + e,
+$$
+
+where $K$ is the number of cards, $C$ the number of categories, $\tau$ card-set clarity, $\sigma_w$ within-person noise, $\sigma_b$ between-person variation, $\kappa$ heterogeneity in carefulness, $\pi_c$ the share of contested cards, $\psi$ the share of participants in a minority subgroup, $s$ how far the subgroup's model is displaced, and $\gamma_{\varepsilon}$ a fixed effect for the indifference zone, which is treated as a three-level categorical factor (0.05, 0.10, 0.15; reference 0.05). The model contains main effects only, apart from the $\psi \times s$ interaction, because a subgroup's effect depends on how different its model is. The cards term enters on the log scale.
+
+Conditions that did not reach the criterion by N = 500, the largest sample size simulated, were set to N* = 500. The cap affected 19% of conditions at $\varepsilon$ = 0.05 and none at 0.10 or 0.15, so effects at the hard end of the space are understated.
+
+Each multiplier in the manuscript's table of effects is $\exp(\beta_j \Delta_j)$, where $\Delta_j$ is the width of factor $j$'s sampled range: $\log 80 - \log 15$ for cards, 6 for categories, 0.5 for $\tau$, 0.3 for $\sigma_w$, 0.4 for $\sigma_b$, 1 for $\kappa$ and 0.3 for $\pi_c$. The subgroup multiplier is $\exp\{0.4(\beta_8 + \beta_{10})\}$, which is the effect of raising $\psi$ from 0 to 0.4 at $s = 1$. The $\varepsilon$ multipliers are the exponentiated differences between the categorical effects, relative to $\varepsilon$ = 0.10. The model's $R^2$ was .93.
+
+Code: `code/simulation_latent_space_dgp.qmd`, section "Which factors drive N\*?" (the `lm()` call); results: `data/outputs/results/sweep_closed.rds`.
