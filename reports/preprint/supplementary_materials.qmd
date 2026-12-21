@@ -1,0 +1,191 @@
+---
+title: "Supplementary materials"
+subtitle: "Resampling analyses cannot tell us how many participants a card sort needs: A simulation-based alternative"
+author: Ian Hussey
+format:
+  pdf:
+    pdf-engine: xelatex
+    toc: false
+bibliography: bibliography.bib
+header-includes:
+  - \usepackage{caption}
+  - \captionsetup{labelformat=empty}
+csl: apa.csl
+---
+
+Contents:
+
+- Supplementary Figure S1. The resampling procedure's recommendation against dataset size
+- Supplementary Table S1. Dependence in raw closed-sort data and model fits
+- Supplementary Text S1. The latent-space model, its calibration and the simulation details
+- Supplementary Text S2. Linear regression summarising the broad sweep
+- Supplementary Table S2. What practitioner sources say card sorts are for, and how many participants they recommend
+
+Code for everything below is in `code/` of the project repository (https://github.com/ianhussey/card-sort-power-analysis): `simulation_resampling_critique.qmd` and `R/run_resampling_critique.R` (Figure S1), `simulation_latent_space_dgp.qmd`, `R/latent_dgp.R`, `R/calibrate_latent_dgp.R`, `R/run_latent_dgp_sims.R` and `R/run_sweep_sims.R` (Table S1, Texts S1 and S2). Cached results are in `data/outputs/results/`.
+
+# Supplementary Figure S1. The resampling procedure's recommendation against dataset size
+
+![Figure S1. Sample size recommended by the published resampling procedure (the n at which the mean Mantel correlation between a subset and its own full dataset reaches .90), against the size M of the dataset it was applied to. Points and solid lines: the procedure applied to the first M participants of one simulated dataset. Dashed lines: the true answer, the n at which one sample correlates .90 with the population co-assignment matrix, which does not depend on M. Grey diagonal: n = M. For random sorting there is no true answer.](figures/figS1_recommended_n_vs_M.png)
+
+Populations were simulated from the latent-space model (Text S1) with K = 40 cards and C = 8 categories:
+
+- *Calibrated agreement:* $\tau$ = 0.5, $\sigma_w$ = 0.25, $\sigma_b$ = 0.2, $\kappa$ = 0.6.
+- *Low agreement:* the same, with $\sigma_w$ = 1.
+- *Very low agreement:* the same, with $\sigma_w$ = 2.
+- *No shared structure:* every card placed in a category at random.
+
+For each population, one dataset of 1,000 participants was drawn and analysed as if collection had stopped at M = 30, 60, 120, 250, 500 or 1,000, using the first M participants each time. For each (M, n), the mean correlation was taken over 50 random subsets, as in the published studies, and the results were averaged over 40 independently drawn card sets. The population matrix was approximated with 20,000 simulated participants.
+
+| Population | M = 30 | M = 60 | M = 120 | M = 250 | M = 500 | M = 1,000 | True n |
+|---|---|---|---|---|---|---|---|
+| Calibrated agreement | 4 | 5 | 5 | 5 | 5 | 5 | 5 |
+| Low agreement | 14 | 20 | 26 | 30 | 31 | 33 | 36 |
+| Very low agreement | 20 | 35 | 55 | 80 | 100 | 114 | 134 |
+| No shared structure | 24 | 49 | 97 | 202 | 405 | 810 | — |
+
+: Values plotted in Figure S1: recommended n at r = .90, by population and dataset size. {#tbl-s1-values}
+
+# Supplementary Table S1. Dependence in raw closed-sort data and model fits
+
+The two closed sorts are Tourismos (travel site; N = 185, K = 38, C = 8) and Skroutz (e-commerce site; N = 191, K = 45, C = 7), from Dougalis and Katsanos [-@dougalis_how_2025; -@dougalis_determining_2026]. Two statistics measure dependence within participants:
+
+- *SD of excess co-assignment:* the standard deviation, across card pairs, of $\hat\Omega_{ij} - \sum_c \hat p_{ic}\hat p_{jc}$, the co-assignment beyond what independent placements with the observed placement shares would produce.
+- *SD of participant consensus:* the standard deviation, across participants, of the share of cards each person places in that card's most popular category.
+
+The permutation null shuffles each card's column of placements across participants (500 permutations). This keeps every card's placement distribution exactly and destroys only structure within people.
+
+| Dataset | Statistic | Observed | Null mean | Null 99th pct | Observed / null |
+|--------|--------------------|------|------|------|------|
+| Tourismos | SD of excess co-assignment | 0.017 | 0.010 | 0.011 | 1.74 |
+| Tourismos | SD of participant consensus | 0.086 | 0.059 | 0.065 | 1.45 |
+| Skroutz | SD of excess co-assignment | 0.030 | 0.011 | 0.012 | 2.69 |
+| Skroutz | SD of participant consensus | 0.116 | 0.058 | 0.065 | 2.00 |
+
+: Table S1a. Dependence within participants in the two raw closed sorts. {#tbl-s1a}
+
+| Data | Model | Parameters | Agr. p10 | Agr. p25 | Agr. p50 | Agr. p75 | Margin p10 | Margin p50 | SD excess | SD cons. |
+|-----------|-----------|-----------------|------|------|------|------|------|------|------|------|
+| Tourismos | Observed |  | 0.492 | 0.693 | 0.849 | 0.918 | 0.157 | 0.778 | 0.017 | 0.086 |
+| Tourismos | Latent | 0.6, 0.2, 0.1, 0.4 | 0.539 | 0.686 | 0.871 | 0.968 | 0.184 | 0.769 | 0.016 | 0.073 |
+| Tourismos | Dirichlet | $\alpha$ = 0.05 | 0.561 | 0.693 | 0.881 | 0.973 | 0.197 | 0.783 | 0.007 | 0.055 |
+| Skroutz | Observed |  | 0.464 | 0.670 | 0.801 | 0.880 | 0.161 | 0.707 | 0.030 | 0.116 |
+| Skroutz | Latent | 0.3, 0.3, 0.3, 0.8 | 0.529 | 0.641 | 0.785 | 0.912 | 0.200 | 0.655 | 0.032 | 0.117 |
+| Skroutz | Dirichlet | $\alpha$ = 0.08 | 0.528 | 0.629 | 0.798 | 0.935 | 0.155 | 0.641 | 0.009 | 0.056 |
+
+: Table S1b. Observed summary statistics and the best fit of each model. Latent-space parameters are given as $\tau$, $\sigma_w$, $\sigma_b$, $\kappa$. Agreement (Agr.) is the share of participants choosing a card's most popular category; margin is the gap between a card's top two categories; SD excess and SD consensus are the two dependence statistics in Table S1a. The Dirichlet fit shown is the best on the six agreement and margin statistics alone, its most favourable case. {#tbl-s1b}
+
+The independent-response model matches agreement and margins but produces a third to a half of the observed excess co-assignment and no more variation in participant consensus than the permutation null. The latent-space model matches all eight statistics.
+
+| Dataset | $\tau$ | $\sigma_w$ | $\sigma_b$ | $\kappa$ | Distance |
+|---|---|---|---|---|---|
+| Tourismos | 0.6 | 0.2 | 0.1 | 0.4 | 1.77 |
+| Tourismos | 0.3 | 0.3 | 0.1 | 0.4 | 2.04 |
+| Tourismos | 0.4 | 0.3 | 0.1 | 0.4 | 2.14 |
+| Tourismos | 0.3 | 0.2 | 0.2 | 0.4 | 2.39 |
+| Tourismos | 0.7 | 0.3 | 0.0 | 0.4 | 2.47 |
+| Skroutz | 0.3 | 0.3 | 0.3 | 0.8 | 2.11 |
+| Skroutz | 0.6 | 0.2 | 0.2 | 0.8 | 2.33 |
+| Skroutz | 0.3 | 0.3 | 0.2 | 0.8 | 2.58 |
+| Skroutz | 0.5 | 0.3 | 0.2 | 0.8 | 2.60 |
+| Skroutz | 0.5 | 0.2 | 0.2 | 0.8 | 2.61 |
+
+: Table S1c. The five best-fitting latent-space parameter sets per dataset (smaller distance is a better fit; see Text S1). {#tbl-s1c}
+
+# Supplementary Text S1. The latent-space model, its calibration and the simulation details
+
+## Card set
+
+Let there be $C$ categories and $K$ cards in a $D$-dimensional space, with $D = 3$. Category prototypes are drawn as $\mu_g \sim N(0, I_D)$ and rescaled so that the median distance from a prototype to its nearest neighbour is 1, which makes the other parameters unit-free and comparable across $C$. Each card has a home category $h_k$, assigned so that home categories are balanced, and a location
+$$
+x_k = \mu_{h_k} + \tau z_k, \qquad z_k \sim N(0, I_D),
+$$
+so that $\tau$ (card-set clarity) controls how far cards drift from the category they were written for. Cards that drift towards a boundary are ambiguous between specific neighbouring categories.
+
+*Contested cards.* A share $\pi_c$ of cards (rounded to a whole number) is instead placed midway between its home prototype and that prototype's nearest neighbour, plus $N(0, 0.1^2 I_D)$ noise, so the population is genuinely split on these cards.
+
+*Minority subgroup.* For each card set a subgroup shift $\Delta_g \sim N(0, s^2 I_D)$ is drawn for every prototype. Each participant belongs to the subgroup with probability $\psi$.
+
+## Participants and responses
+
+Participant $n$ holds their own version of the prototypes,
+$$
+\mu_{ng} = \mu_g + \sigma_b \nu_{ng} + G_n \Delta_g, \qquad \nu_{ng} \sim N(0, I_D),
+$$
+where $G_n = 1$ for subgroup members and 0 otherwise, and perceives each card with noise,
+$$
+x_{nk} = x_k + \sigma_{w,n} e_{nk}, \qquad e_{nk} \sim N(0, I_D), \qquad \sigma_{w,n} = \sigma_w \exp(\kappa \eta_n - \kappa^2/2), \quad \eta_n \sim N(0, 1).
+$$
+The lognormal factor has mean 1, so $\kappa$ spreads carefulness across participants without changing the average noise.
+
+*Closed sort:* $a_{nk} = \arg\min_g \lVert x_{nk} - \mu_{ng} \rVert$. With Gaussian perceptual noise this is a Thurstonian, or multinomial probit, choice model with random effects for participants [@thurstone_law_1927].
+
+*Open sort:* participant $n$ chooses a number of groups $G'_n = C + \text{round}(u_n)$ with $u_n \sim N(0, 1.5^2)$, truncated to between 2 and $\lfloor K/2 \rfloor$, so that there are lumpers and splitters. They then partition their perceived card locations by k-means (Lloyd's algorithm, at most 10 iterations), seeded at $G'_n$ of their own prototypes, or at all their prototypes plus randomly chosen perceived cards if $G'_n > C$.
+
+The independent-response comparison model draws each card's placement probabilities from a symmetric Dirichlet distribution with concentration $\alpha$, and each response independently from those probabilities.
+
+## Calibration
+
+The four main parameters were fitted to each raw dataset by simulated method of moments over the grid $\tau \in \{0.2, 0.3, \ldots, 0.7\}$, $\sigma_w \in \{0.1, 0.2, 0.3, 0.4\}$, $\sigma_b \in \{0, 0.1, \ldots, 0.4\}$ and $\kappa \in \{0, 0.4, 0.8\}$ (360 points). At each point, 16 card sets were drawn at the dataset's observed N, K and C, and the eight summary statistics were averaged: the 10th, 25th, 50th and 75th percentiles of card agreement, the 10th and 50th percentiles of the top-two margin, the SD of excess co-assignment and the SD of participant consensus. Fit was measured by the Euclidean distance between simulated and observed statistics, with each statistic divided by a tolerance (0.05 for the six agreement and margin statistics, 0.004 for excess co-assignment and 0.015 for participant consensus). The Dirichlet model was fitted the same way over $\alpha \in \{0.02, \ldots, 0.3\}$ (11 values, 48 simulated datasets each).
+
+## Population quantities and estimands
+
+For each simulated card set, the population placement matrix $P$ and co-assignment matrix $\Omega$ were approximated from a large simulated sample: 10,000 participants in the focused closed-sort grid, 5,000 in the broad sweep, and 2,000 in the open-sort grid. A study sample of the largest N was then drawn, and smaller sample sizes were scored on nested prefixes of it.
+
+*Closed sorts.* The researcher's choice for card $k$ is its sample plurality category $\hat c_k$, with ties broken at random. Its regret is $r_k = \max_c p_{kc} - p_{k \hat c_k}$. A card is $\varepsilon$-correct if $r_k \le \varepsilon$. The $\varepsilon$-correct placement rate is the mean of this indicator over cards, and all-cards assurance is the probability, across simulated card sets, that every card is $\varepsilon$-correct.
+
+*Open sorts.* A card pair is decisive if its population co-assignment differs from 0.5 by more than $\varepsilon$. A pair is called "together" if more than half the sample grouped the two cards together. Together-pair accuracy is the share of decisive pairs that the population groups together and the sample also calls together. Decisive-pair assurance is the probability that every decisive pair is called correctly. The ARI compares average-linkage hierarchical clusterings of $1 - \hat\Omega$ and $1 - \Omega$, each cut at $C$ groups.
+
+*Legacy criterion.* The Mantel correlation is the Pearson correlation between the upper triangles of $\hat\Omega$ and $\Omega$.
+
+## Design
+
+The focused grids crossed $\tau \in \{0.3, 0.5, 0.7\}$ and $\sigma_b \in \{0, 0.2, 0.4\}$ with $K \in \{20, 40, 80\}$ and $C \in \{5, 8\}$, with $\sigma_w$ = 0.25 and $\kappa$ = 0.6. They used N = 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200 and 300, with 200 card sets per cell for closed sorts and 120 per cell for open sorts (K = 20 and 40 only). The broad sweep sampled 320 conditions with K uniform on the integers 15–80, C uniform on 4–10, and $\tau \sim U(0.2, 0.7)$, $\sigma_w \sim U(0.1, 0.4)$, $\sigma_b \sim U(0, 0.4)$, $\kappa \sim U(0, 1)$, $\pi_c \sim U(0, 0.3)$, $\psi \sim U(0, 0.4)$ and $s \sim U(0.2, 1.0)$. Each condition used 80 card sets and N = 5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 400 and 500, and was scored at $\varepsilon$ = 0.05, 0.10 and 0.15 on the same draws. In the sweep, N* was interpolated linearly on log N between the two simulated sample sizes that bracket the criterion.
+
+# Supplementary Text S2. Linear regression summarising the broad sweep
+
+The broad sweep (manuscript, Simulation design) sampled 320 closed-sort conditions. For each condition and each indifference zone, N* is the sample size, interpolated between the simulated sample sizes, at which the probability that every card is placed in an acceptable category reaches 80%. To summarise how N* depends on the design factors, I fitted an ordinary least squares linear regression across the 960 condition-by-$\varepsilon$ combinations:
+
+$$
+\log N^* = \beta_0 + \beta_1 \log K + \beta_2 C + \beta_3 \tau + \beta_4 \sigma_w + \beta_5 \sigma_b + \beta_6 \kappa + \beta_7 \pi_c + \beta_8 \psi + \beta_9 s + \beta_{10}\, \psi s + \gamma_{\varepsilon} + e,
+$$
+
+where $K$ is the number of cards, $C$ the number of categories, $\tau$ card-set clarity, $\sigma_w$ within-person noise, $\sigma_b$ between-person variation, $\kappa$ heterogeneity in carefulness, $\pi_c$ the share of contested cards, $\psi$ the share of participants in a minority subgroup, $s$ how far the subgroup's model is displaced, and $\gamma_{\varepsilon}$ a fixed effect for the indifference zone, which is treated as a three-level categorical factor (0.05, 0.10, 0.15; reference 0.05). The model contains main effects only, apart from the $\psi \times s$ interaction, because a subgroup's effect depends on how different its model is. The cards term enters on the log scale.
+
+Conditions that did not reach the criterion by N = 500, the largest sample size simulated, were set to N* = 500. The cap affected 19% of conditions at $\varepsilon$ = 0.05 and none at 0.10 or 0.15, so effects at the hard end of the space are understated.
+
+Each multiplier in the manuscript's table of effects is $\exp(\beta_j \Delta_j)$, where $\Delta_j$ is the width of factor $j$'s sampled range: $\log 80 - \log 15$ for cards, 6 for categories, 0.5 for $\tau$, 0.3 for $\sigma_w$, 0.4 for $\sigma_b$, 1 for $\kappa$ and 0.3 for $\pi_c$. The subgroup multiplier is $\exp\{0.4(\beta_8 + \beta_{10})\}$, which is the effect of raising $\psi$ from 0 to 0.4 at $s = 1$. The $\varepsilon$ multipliers are the exponentiated differences between the categorical effects, relative to $\varepsilon$ = 0.10. The model's $R^2$ was .93.
+
+Code: `code/simulation_latent_space_dgp.qmd`, section "Which factors drive N\*?" (the `lm()` call); results: `data/outputs/results/sweep_closed.rds`.
+
+
+# Supplementary Table S2. What practitioner sources say card sorts are for, and how many participants they recommend
+
+Checked in December 2026 against the live pages, or against the publisher's page for books. Purposes follow the manuscript: (A) discover structure; (B) place cards in given categories; (C) diagnose problem cards or labels; (D) compare candidate schemes; (E) compare user segments; (F) harvest terminology.
+
+| Source | Purposes described | N recommended | Basis given |
+|---|---|---|---|
+| Nielsen (2004), NN/g | A | 15; 30 for large projects | Tullis & Wood (2004) curve |
+| Tankala & Sherwin (2024), NN/g | A; B ("sometimes used for validation"); C (cards "hard to place", unclear labels) | ≥15 qualitative; ≥30–50 quantitative | Tullis & Wood (2004); Lantz et al. (2019) |
+| Optimal Workshop help centre (2026) | A; quantitative confidence in groupings; E ("compare audience segments") | 15–30 exploratory; 30–50+ quantitative; "enough participants in each segment" | None cited |
+| Maze, card sorting guide (n.d.) | A; B (assess an IA, where users expect content); F (labelling ideas) | 15–30 qualitative; 30+ quantitative | Maze blog; no study named |
+| Lyssna, card sorting guide (2023) | A; B ("validating existing structures"); C/F (label clarity); stakeholder consensus | 15–30; minimum 15 | "Jakob Nielsen recommends a minimum of 15" |
+| User Interviews, UX Research Field Guide (2025) | A; B (validate categories, place new content); F (terms people use) | ≥15, up to 30 for high-stakes work | NN/g; Tullis & Wood (2004) |
+| UserTesting Knowledge Base (2026) | A; B (evaluate IA); F (terminology, labels) | 30–50; "30/30 rule": ~30 participants per group and 30 cards | Internal sample-size article |
+| Anderson (2023), dscout People Nerds | A; C (cards left in "unknown" piles); E (novice vs. experienced shoppers); F (missing or misunderstood terms) | 10–15 open; ~30–50 closed or hybrid | None cited |
+| Interaction Design Foundation topic page (2026) | A; B and D ("validate existing IAs or test proposed structures"); prioritising content; internal politics | "3 to 5 participants" per session | None cited |
+| Hudson (2014), *Encyclopedia of HCI*, ch. 22 | A; B and D (compare with an existing or proposed "reference sort"); F (vocabulary, terminology checks at scale) | 15–30 | Nielsen (2004); Tullis & Wood (2004) |
+| UXPA *Usability Body of Knowledge* | A; C (problems "due to problems with grouping or group labels"); E ("how different groups … view the same subject matter"); ranking items | 20–30 (Tullis & Wood; Weller, 1998); 15 (Nielsen); ≥10 (Kaufman); as few as 5 (Paul) | Concludes "no clear evidence exists" |
+| Spencer & Warfel (2004), *Boxes and Arrows* | A; B (adding content to an existing structure); C (content not understood, cards that fit several places); E (how user groups' needs differ); F (what to call groups); workshops | 7–10 individual; 5 groups of 3 | Expert opinion |
+| Spencer (2009), *Card Sorting* | A; B (closed sort shows "where they think content goes") | No number: "Statistical significance is really not important" | — |
+| Mathis (2011), *Designed for Use*, ch. 8 | A | 15 | "Jakob Nielsen recommends fifteen" |
+| Babich (2020), Shopify Partners blog | A; B (closed sorts evaluate an existing product); hybrid fills gaps | 15; 5 groups of 3 for group sorts | NN/g |
+| Sauro (2012), MeasuringU | A | Precision-based: ±27% at n = 10, about ±7% at about 193 | Binomial margin of error |
+
+: Table S2. Practitioner sources on the purposes of card sorting and the sample sizes they recommend. Sources not in the manuscript's reference list: Anderson, N. (2023), *How to conduct an effective card sort*, dscout People Nerds, https://dscout.com/people-nerds/card-sorting; Babich, N. (2020), *Card sorting: Learn more about your users and create better products*, Shopify Partners, https://www.shopify.com/partners/blog/card-sorting; Interaction Design Foundation (2026), *What is card sorting?*, https://ixdf.org/literature/topics/card-sorting. {#tbl-s2}
+
+Every purpose appears in at least some sources, but the recommended N almost never depends on the purpose, and every number traces back to Tullis and Wood (2004), Nielsen (2004) or no source. The exceptions are Sauro's (2012) precision argument and Spencer's (2009) refusal to give a number.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
