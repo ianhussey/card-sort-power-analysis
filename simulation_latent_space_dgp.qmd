@@ -143,6 +143,23 @@ Let there be $C$ categories, $K$ cards and $N$ participants in a $D$-dimensional
 
 The population quantities (the placement matrix $P$, the co-assignment matrix $\Omega$, and the consensus clustering) are what this card set would produce in an infinitely large sample of the target population. They are approximated with 10,000 (closed) or 2,000 (open) simulated participants per card set.
 
+## Sources of variance
+
+The model separates disagreement by *where it comes from*. That matters because each source leaves a different signature in the data and responds differently to a larger sample.
+
+| Source | Parameter | Level | What it represents | Signature in data | Does more N help? |
+|---|---|---|---|---|---|
+| Card-set clarity | τ | Card (fixed) | How far cards drift from the category they were written for. Some cards end up near a boundary. | Spread of agreement across cards | Yes. It sets how many cards have small margins. |
+| Contested cards | π_c | Card (fixed) | Cards that genuinely sit between two categories, e.g. "Travel insurance" between Finance and Travel | Agreement near 50/50 on a card, unrelated to how the same person sorts other cards | Rarely needed. The indifference zone accepts either category. |
+| Within-person noise | σ_w | Response (occasion) | Momentary noise in how a person reads a card. It is independent across cards and people. | Binomial-like scatter around each card's placement shares | Yes. This is ordinary sampling error. |
+| Carefulness heterogeneity | κ | Person | Some participants are more careful than others. | Participants differ in how often they match the consensus | Yes |
+| Between-person variation | σ_b | Person (idiosyncratic) | Each person's category boundaries are shifted in their *own* random direction. | Borderline cards travel together within a person (excess co-assignment), with no clusters of participants | Yes, but more slowly. Disagreement is correlated within people. |
+| Minority subgroup | ψ, s | Group (shared) | A share ψ of participants holds the *same* alternative model, e.g. experts vs novices. s is how different it is. | Participants cluster into types (latent classes). The minority agree with each other and disagree with the majority on the same cards. | Only partly. A larger N estimates the majority view more precisely, but the minority still disagrees. That calls for segmenting the analysis. |
+
+The two **card-level** sources (τ and π_c) describe the card set: everyone shares the same categories, but some cards are hard to place. The three **person-level** sources differ in how disagreement is organised. Within-person noise is unstructured. σ_b is structured *within* a person but idiosyncratic across people. A subgroup is structured *across* people. In variance-decomposition terms, τ and π_c contribute card variance, σ_w contributes residual variance, σ_b and κ contribute person and person-by-card variance, and a subgroup turns part of the person variance into a between-class component.
+
+The original Dirichlet DGP has only the first and third rows. Its α plays the role of τ, and every response is an independent draw, so all person-level sources are absent.
+
 ## How the parameters were calibrated
 
 All four parameters were fitted by grid search on eight summary statistics per dataset: four quantiles of card agreement, two of the top-two margin, and the two dependence statistics. Each grid point was averaged over 16 freshly drawn card sets at the observed N, K and C.
