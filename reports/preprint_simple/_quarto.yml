@@ -1,0 +1,7 @@
+# Makes this folder a Quarto project so that the elsevier extension in
+# _extensions/ is found, and limits rendering to the manuscript.
+project:
+  type: default
+  render:
+    - manuscript.qmd
+    - supplementary_materials.qmd

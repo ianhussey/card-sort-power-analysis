@@ -1,0 +1,39 @@
+---
+title: "Supplementary materials"
+subtitle: "Resampling analyses cannot tell us how many participants a card sort needs"
+author: Ian Hussey
+format:
+  pdf:
+    pdf-engine: xelatex
+    toc: false
+header-includes:
+  - \usepackage{caption}
+  - \captionsetup{labelformat=empty}
+---
+
+# Supplementary Table S1. What practitioner sources say card sorts are for, and how many participants they recommend
+
+Checked in December 2026 against the live pages, or against the publisher's page for books. Purposes follow the manuscript's Table 1: (A) discover structure; (B) place cards in given categories; (C) diagnose problem cards or labels; (D) compare candidate schemes; (E) compare user segments; (F) harvest terminology.
+
+| Source | Purposes described | N recommended | Basis given |
+|---|---|---|---|
+| Nielsen (2004), NN/g | A | 15; 30 for large projects | Tullis & Wood (2004) curve |
+| Tankala & Sherwin (2024), NN/g | A; B ("sometimes used for validation"); C (cards "hard to place", unclear labels) | ≥15 qualitative; ≥30–50 quantitative | Tullis & Wood (2004); Lantz et al. (2019) |
+| Optimal Workshop help centre (2026) | A; quantitative confidence in groupings; E ("compare audience segments") | 15–30 exploratory; 30–50+ quantitative; "enough participants in each segment" | None cited |
+| Maze, card sorting guide (n.d.) | A; B (assess an IA, where users expect content); F (labelling ideas) | 15–30 qualitative; 30+ quantitative | Maze blog; no study named |
+| Lyssna, card sorting guide (2023) | A; B ("validating existing structures"); C/F (label clarity); stakeholder consensus | 15–30; minimum 15 | "Jakob Nielsen recommends a minimum of 15" |
+| User Interviews, UX Research Field Guide (2025) | A; B (validate categories, place new content); F (terms people use) | ≥15, up to 30 for high-stakes work | NN/g; Tullis & Wood (2004) |
+| UserTesting Knowledge Base (2026) | A; B (evaluate IA); F (terminology, labels) | 30–50; "30/30 rule": ~30 participants per group and 30 cards | Internal sample-size article |
+| Anderson (2023), dscout People Nerds | A; C (cards left in "unknown" piles); E (novice vs. experienced shoppers); F (missing or misunderstood terms) | 10–15 open; ~30–50 closed or hybrid | None cited |
+| Interaction Design Foundation topic page (2026) | A; B and D ("validate existing IAs or test proposed structures"); prioritising content; internal politics | "3 to 5 participants" per session | None cited |
+| Hudson (2014), *Encyclopedia of HCI*, ch. 22 | A; B and D (compare with an existing or proposed "reference sort"); F (vocabulary, terminology checks at scale) | 15–30 | Nielsen (2004); Tullis & Wood (2004) |
+| UXPA *Usability Body of Knowledge* | A; C (problems "due to problems with grouping or group labels"); E ("how different groups … view the same subject matter"); ranking items | 20–30 (Tullis & Wood; Weller, 1998); 15 (Nielsen); ≥10 (Kaufman); as few as 5 (Paul) | Concludes "no clear evidence exists" |
+| Spencer & Warfel (2004), *Boxes and Arrows* | A; B (adding content to an existing structure); C (content not understood, cards that fit several places); E (how user groups' needs differ); F (what to call groups); workshops | 7–10 individual; 5 groups of 3 | Expert opinion |
+| Spencer (2009), *Card Sorting* | A; B (closed sort shows "where they think content goes") | No number: "Statistical significance is really not important" | — |
+| Mathis (2011), *Designed for Use*, ch. 8 | A | 15 | "Jakob Nielsen recommends fifteen" |
+| Babich (2020), Shopify Partners blog | A; B (closed sorts evaluate an existing product); hybrid fills gaps | 15; 5 groups of 3 for group sorts | NN/g |
+| Sauro (2012), MeasuringU | A | Precision-based: ±27% at n = 10, about ±7% at about 193 | Binomial margin of error |
+
+: Table S1. Practitioner sources on the purposes of card sorting and the sample sizes they recommend. Sources not in the manuscript's reference list: Anderson, N. (2023), *How to conduct an effective card sort*, dscout People Nerds, https://dscout.com/people-nerds/card-sorting; Babich, N. (2020), *Card sorting: Learn more about your users and create better products*, Shopify Partners, https://www.shopify.com/partners/blog/card-sorting; Interaction Design Foundation (2026), *What is card sorting?*, https://ixdf.org/literature/topics/card-sorting. {#tbl-s1}
+
+Every purpose appears in at least some sources, but the recommended N almost never depends on the purpose, and every number traces back to Tullis and Wood (2004), Nielsen (2004) or no source. The exceptions are Sauro's (2012) precision argument and Spencer's (2009) refusal to give a number.
