@@ -1,5 +1,4 @@
 % Options for packages loaded elsewhere
-% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
@@ -8,22 +7,21 @@
   nonatbib,
   authoryear,
   preprint]{elsarticle}
-\usepackage{xcolor}
+
 \usepackage{amsmath,amssymb}
-\setcounter{secnumdepth}{5}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math} % this also loads fontspec
+  \usepackage{unicode-math}
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\ifPDFTeX\else
-  % xetex/luatex font selection
+\ifPDFTeX\else  
+    % xetex/luatex font selection
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -41,6 +39,9 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
 % Make \paragraph and \subparagraph free-standing
 \makeatletter
 \ifx\paragraph\undefined\else
@@ -66,7 +67,8 @@
 \makeatother
 
 
-\usepackage{longtable,booktabs,array}
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -91,8 +93,6 @@
 % Set default figure placement to htbp
 \def\fps@figure{htbp}
 \makeatother
-
-
 % definitions for citeproc citations
 \NewDocumentCommand\citeproctext{}{}
 \NewDocumentCommand\citeproc{mm}{%
@@ -126,18 +126,6 @@
 \newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
 \newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
 \newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
-
-
-
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-
-
-
- 
-
 
 \usepackage{threeparttable}
 \usepackage{unicode-math}
@@ -189,9 +177,11 @@
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
 \journal{psyarxiv}
+
 \usepackage{bookmark}
+
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same}
+\urlstyle{same} % disable monospaced font for URLs
 \hypersetup{
   pdftitle={Resampling analyses cannot tell us how many participants a card sort needs: A simulation-based alternative},
   pdfauthor={Ian Hussey},
@@ -709,7 +699,10 @@ participants only confirm that the population is split. I report the
 simulations following the ADEMP structure for simulation studies (aims,
 data-generating mechanisms, estimands, methods, performance measures,
 \citeproc{ref-morris_using_2019}{Morris et al., 2019};
-\citeproc{ref-siepe_simulation_2024}{Siepe et al., 2024}).
+\citeproc{ref-siepe_simulation_2024}{Siepe et al., 2024}). Hussey \&
+Cummins (\citeproc{ref-hussey_understanding_2026}{2026}) give a
+book-length treatment of designing and using simulation studies in the
+behavioural sciences.
 
 \subsection{Why a simple model is not
 enough}\label{why-a-simple-model-is-not-enough}
@@ -1070,13 +1063,17 @@ the right edge.}
 
 \end{figure}%
 
-To see which factors drive the required sample size, I regressed log N*
-(all-cards criterion) on all factors jointly. The additive model
-explained 93\% of the variance across conditions, so the required sample
-size is predictable from a handful of quantities.
-Table~\ref{tbl-drivers} shows the multiplicative change in N* when each
-factor moves from the bottom to the top of its range with the others
-held fixed.
+To see which factors drive the required sample size, I fitted an
+ordinary least squares linear regression of log N* (all-cards criterion,
+capped at 500) on all factors jointly: log K, C, \(\tau\), \(\sigma_w\),
+\(\sigma_b\), \(\kappa\) and \(\pi_c\) as linear terms, the subgroup
+share \(\psi\) and its distance s with their interaction, and
+\(\varepsilon\) as a three-level categorical factor. This model, with
+main effects and a single interaction, explained 93\% of the variance
+across conditions, so the required sample size is predictable from a
+handful of quantities. Table~\ref{tbl-drivers} shows the multiplicative
+change in N* when each factor moves from the bottom to the top of its
+range with the others held fixed.
 
 The two largest influences were choices the researcher controls. Going
 from 15 to 80 cards multiplied N* by about 3.0, and halving the
@@ -1097,8 +1094,8 @@ means most participants are somewhat better than average.
 \begin{longtable}[]{@{}ll@{}}
 \caption{Multiplicative effect of each factor on the sample size needed
 to place every card acceptably with 80\% assurance (\(\varepsilon\) =
-0.10 unless stated), from a regression of log N* on all factors across
-320 conditions (R² = .93).}\label{tbl-drivers}\tabularnewline
+0.10 unless stated), from a linear regression of log N* on all factors
+across 320 conditions (R² = .93).}\label{tbl-drivers}\tabularnewline
 \toprule\noalign{}
 Factor (range) & N* multiplier \\
 \midrule\noalign{}
@@ -1315,11 +1312,12 @@ the closed-sort model is a multinomial probit with random effects, it
 can be fitted directly by likelihood, so that a small pilot sort could
 provide estimates of card-set clarity and between-person variation for a
 specific study. Sample size could then be planned by simulating from
-those estimates. Third, the strong fit of a simple additive model to the
-sweep results (R² = .93) suggests that a calculator taking the number of
-cards, the number of categories, \(\varepsilon\) and an expected level
-of user diversity could return a planning range without any simulation
-by the user.
+those estimates. Third, the strong fit of a linear regression of log N*
+on the design factors, with almost no interactions, to the sweep results
+(R² = .93) suggests that a calculator taking the number of cards, the
+number of categories, \(\varepsilon\) and an expected level of user
+diversity could return a planning range without any simulation by the
+user.
 
 \section{Conclusion}\label{conclusion}
 
@@ -1430,6 +1428,11 @@ Hudson, W. (2014). Card sorting. In M. Soegaard \& R. F. Dam (Eds.),
 \emph{The encyclopedia of human-computer interaction} (2nd ed.).
 Interaction Design Foundation.
 \url{https://ixdf.org/encyclopedia/card_sorting.html}
+
+\bibitem[\citeproctext]{ref-hussey_understanding_2026}
+Hussey, I., \& Cummins, J. (2026). \emph{Understanding statistics
+through {Monte} {Carlo} simulations}.
+\url{https://doi.org/10.5281/zenodo.19420477}
 
 \bibitem[\citeproctext]{ref-katsanos_cross-study_2019}
 Katsanos, C., Tselios, N., Avouris, N., Demetriadis, S., Stamelos, I.,
