@@ -110,7 +110,7 @@ Sources in this repo:
 ## 2.5 The answer drifts with the dataset when agreement is low
 
 - Demo across four populations (calibrated, low, very low agreement, no structure), analysed as if data collection stopped at different M.
-- Figure 2 (resampling critique, §5 figure): recommended N vs dataset size. Flat at high agreement; tracks M as agreement falls.
+- Supplementary Figure S1 (resampling critique, §5 figure; supplement only, not in the main text): recommended N vs dataset size. Flat at high agreement; tracks M as agreement falls. Main text states the result in one or two sentences and points to S1.
 - The method is most reassuring exactly when it is least valid: low agreement is when you need more participants, and also when overlap inflation dominates.
 - A researcher holding one dataset cannot tell which of these worlds they are in.
 
@@ -237,8 +237,8 @@ Sources in this repo:
 # Figures and tables (planned)
 
 - Fig 1. Schematic of the resampling procedure (reference contains the subset).
-- Fig 2. Random sorting passes the test at every M (resampling critique §3).
-- Fig 3. Recommended N tracks dataset size as agreement falls (resampling critique §5).
+- Fig 2. Random sorting passes the test at every M (resampling critique §3). Main text.
+- Supplementary Fig S1 (supplement only). Recommended N tracks dataset size as agreement falls (resampling critique §5).
 - Fig 4. Latent-space DGP illustration.
 - Fig 5. N* by decision criterion, calibrated conditions.
 - Fig 6. Multiplicative effects on N* from the broad sweep.

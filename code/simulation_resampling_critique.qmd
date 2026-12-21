@@ -178,6 +178,8 @@ Random sorting shows that the procedure *can* return an answer with no structure
 
 Because the population is known, we can compare the procedure's recommendation with the true answer: the n at which one sample of n correlates .90 with the population matrix.
 
+*In the manuscript, the figure in §3 (random sorting) is a main-text figure; the figure below is supplementary material only (Supplementary Figure S1).*
+
 ```{r}
 #| fig-width: 8
 #| fig-height: 5.5
