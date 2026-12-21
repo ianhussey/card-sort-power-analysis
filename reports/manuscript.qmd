@@ -26,7 +26,6 @@ Sources in this repo:
                                                        r = sqrt(n/M), published-study benchmarks, drift with M)
   - code/simulation_latent_space_dgp.qmd              (latent-space DGP, calibration, estimands,
                                                        sources of variance, broad sweep, planning rule)
-  - code/simulation_card_sort.qmd                     (original Dirichlet DGP; comparison only)
 -->
 
 # Abstract (sketch)

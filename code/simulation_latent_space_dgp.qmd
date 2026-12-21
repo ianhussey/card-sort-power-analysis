@@ -45,7 +45,7 @@ theme_set(theme_linedraw(base_size = 11) + theme(legend.position = "bottom"))
 
 # Summary
 
-The first simulation (`simulation_card_sort.qmd`) improved on the resampling literature by simulating from a known population, but its data-generating process (DGP) and its estimand both have problems that limit what it can tell a researcher.
+This project's first simulation (since removed) improved on the resampling literature by simulating from a known population. Each card's placement was drawn independently from a symmetric Dirichlet distribution, and recovery was scored as Mantel r ≥ .90 against the population co-assignment matrix. Both that data-generating process (DGP) and that estimand have problems that limit what they can tell a researcher.
 
 1. **The old DGP has no people in it.** Every response is an independent draw from a card-level Dirichlet distribution, so participants are exchangeable noise. In the raw closed-sort data (Dougalis & Katsanos, 2025), participants differ reliably in how closely they follow the consensus, and specific pairs of cards "travel together" within a person far more than independence allows. Both signatures are 1.5 to 2.7 times their permutation-null values, well beyond the null's 99th percentile, and the Dirichlet model cannot reproduce them at any α that also fits card agreement.
 2. **Under that DGP the co-assignment matrix carries no extra information in a closed sort.** With independent responses, $\Omega = PP^\top$ exactly, so the Mantel correlation is a lossy re-expression of how well card placement percentages are estimated.
