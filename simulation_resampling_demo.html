@@ -9,7 +9,7 @@
 <meta name="author" content="">
 <meta name="dcterms.date" content="2026-12-21">
 
-<title>Why the published card sort sample-size analyses can’t answer the question</title>
+<title>The analysis used to set card sort sample sizes does not measure card sort structure</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -115,8 +115,15 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#the-point-in-one-sentence" id="toc-the-point-in-one-sentence" class="nav-link active" data-scroll-target="#the-point-in-one-sentence">The point in one sentence</a></li>
+  <li><a href="#the-standard-analysis-does-not-measure-true-card-sort-structure" id="toc-the-standard-analysis-does-not-measure-true-card-sort-structure" class="nav-link active" data-scroll-target="#the-standard-analysis-does-not-measure-true-card-sort-structure">The standard analysis does not measure true card sort structure</a>
+  <ul class="collapse">
+  <li><a href="#the-point-in-one-sentence" id="toc-the-point-in-one-sentence" class="nav-link" data-scroll-target="#the-point-in-one-sentence">The point in one sentence</a></li>
   <li><a href="#the-procedure" id="toc-the-procedure" class="nav-link" data-scroll-target="#the-procedure">The procedure</a></li>
+  <li><a href="#negative-control-the-answer-is-exactly-r²-of-the-dataset" id="toc-negative-control-the-answer-is-exactly-r²-of-the-dataset" class="nav-link" data-scroll-target="#negative-control-the-answer-is-exactly-r²-of-the-dataset">Negative control: the answer is exactly r² of the dataset</a>
+  <ul class="collapse">
+  <li><a href="#what-random-sorting-would-have-produced-in-the-published-studies" id="toc-what-random-sorting-would-have-produced-in-the-published-studies" class="nav-link" data-scroll-target="#what-random-sorting-would-have-produced-in-the-published-studies">What random sorting would have produced in the published studies</a></li>
+  </ul></li>
+  </ul></li>
   <li><a href="#the-demonstration" id="toc-the-demonstration" class="nav-link" data-scroll-target="#the-demonstration">The demonstration</a>
   <ul class="collapse">
   <li><a href="#figure-1-pure-noise-passes-the-test" id="toc-figure-1-pure-noise-passes-the-test" class="nav-link" data-scroll-target="#figure-1-pure-noise-passes-the-test">Figure 1: pure noise passes the test</a></li>
@@ -132,7 +139,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Why the published card sort sample-size analyses can’t answer the question</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<div class="quarto-title-block"><div><h1 class="title">The analysis used to set card sort sample sizes does not measure card sort structure</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
 <p class="subtitle lead">The Tullis &amp; Wood resampling procedure, run where the truth is known</p>
 </div>
 
@@ -190,12 +197,27 @@ window.Quarto = {
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>ratio_null <span class="ot">&lt;-</span> <span class="fu">median</span>(ns_null<span class="sc">$</span>nstar <span class="sc">/</span> ns_null<span class="sc">$</span>M)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<section id="the-point-in-one-sentence" class="level1">
-<h1>The point in one sentence</h1>
+<section id="the-standard-analysis-does-not-measure-true-card-sort-structure" class="level1">
+<h1>The standard analysis does not measure true card sort structure</h1>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Key result
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The resampling analysis used in research to date to choose card sort sample sizes (Tullis &amp; Wood, 2004, and every study since) measures how well part of a dataset agrees with the whole dataset. That is not the same as how well the data recover the true card sort structure. <strong>When participants sort completely at random, so there is no structure to recover and no amount of data could reveal one, the analysis still recommends a sample size: exactly 81% of whatever was collected (at r = .90), or 90% (at r = .95).</strong> Its output is set by arithmetic and dataset size. Whether it also lands near the true answer depends on how much structure is present, which is the thing it cannot tell you.</p>
+</div>
+</div>
+<section id="the-point-in-one-sentence" class="level2">
+<h2 class="anchored" data-anchor-id="the-point-in-one-sentence">The point in one sentence</h2>
 <p><strong>The resampling procedure behind every published card sort sample-size recommendation will recommend a sample size even when participants sort completely at random, and that recommendation is whatever fraction of the dataset you happened to collect.</strong> If there is no shared structure at all, it says you need about 81% of your participants, so a 100-person study “needs” about 81 people and a 1,000-person study “needs” about 810. It cannot tell structure from noise. Any number it produces is evidence about the size of the dataset as much as about card sorting.</p>
 </section>
-<section id="the-procedure" class="level1">
-<h1>The procedure</h1>
+<section id="the-procedure" class="level2">
+<h2 class="anchored" data-anchor-id="the-procedure">The procedure</h2>
 <p>Tullis &amp; Wood (2004) and every later study in <code>docs/literature_review_sample_size.md</code> follow the same steps:</p>
 <ol type="1">
 <li>Collect one dataset of M participants.</li>
@@ -204,6 +226,154 @@ window.Quarto = {
 <li>Read off the n at which the mean correlation crosses .90 or .95, and recommend it.</li>
 </ol>
 <p>The reference in step 3 is not the population. It is the same participants plus a few more. A subset of n is literally part of the full-sample matrix, so as n approaches M the correlation approaches 1 <strong>by arithmetic</strong>, whatever the population looks like. If the sorts are pure noise, the full-sample matrix is the average of the n subset sorts and the M − n others, and the expected correlation is about <span class="math inline">\(\sqrt{n/M}\)</span>. That crosses .90 at <span class="math inline">\(n \approx 0.81M\)</span> and .95 at <span class="math inline">\(n \approx 0.90M\)</span>.</p>
+</section>
+<section id="negative-control-the-answer-is-exactly-r²-of-the-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="negative-control-the-answer-is-exactly-r²-of-the-dataset">Negative control: the answer is exactly r² of the dataset</h2>
+<p>Random sorting is the negative control: there is no population structure, so a valid method should never report that it has been recovered. Under this null the result is exact, not approximate. Let each participant contribute independent noise with variance <span class="math inline">\(\sigma^2\)</span> to each cell of the co-assignment matrix. The subset matrix averages n participants and the full matrix averages M, and they share only the n overlapping participants:</p>
+<p><span class="math display">\[
+\operatorname{Var}(\hat\Omega^{(n)}) = \frac{\sigma^2}{n}, \qquad
+\operatorname{Var}(\hat\Omega^{(M)}) = \frac{\sigma^2}{M}, \qquad
+\operatorname{Cov}(\hat\Omega^{(n)}, \hat\Omega^{(M)}) = \frac{n}{M}\cdot\frac{\sigma^2}{n} = \frac{\sigma^2}{M},
+\]</span></p>
+<p><span class="math display">\[
+r = \frac{\sigma^2/M}{\sqrt{(\sigma^2/n)(\sigma^2/M)}} = \sqrt{\frac{n}{M}}
+\quad\Longrightarrow\quad
+n^*_{\text{null}} = r_{\text{thr}}^2 \, M .
+\]</span></p>
+<p>This does not depend on the number of cards, the number of categories, or how many participants were collected. The simulation agrees: the share of the dataset needed is the same at every M.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ns_null <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(M, nstar) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .95"</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                            curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>              <span class="fu">select</span>(M, <span class="at">nstar95 =</span> nstar), <span class="at">by =</span> <span class="st">"M"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Dataset size M</span><span class="st">`</span> <span class="ot">=</span> M,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">n at r = .90</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar), <span class="st">`</span><span class="at">n / M (.90)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, nstar <span class="sc">/</span> M),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">n at r = .95</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar95), <span class="st">`</span><span class="at">n / M (.95)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, nstar95 <span class="sc">/</span> M)) <span class="sc">|&gt;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Random sorting: the sample size the procedure recommends is a fixed share of the dataset (theory: .81 and .90)."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Random sorting: the sample size the procedure recommends is a fixed share of the dataset (theory: .81 and .90).</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Dataset size M</th>
+<th style="text-align: right;">n at r = .90</th>
+<th style="text-align: left;">n / M (.90)</th>
+<th style="text-align: right;">n at r = .95</th>
+<th style="text-align: left;">n / M (.95)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: left;">0.81</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: left;">0.81</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: left;">0.81</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">202</td>
+<td style="text-align: left;">0.81</td>
+<td style="text-align: right;">226</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: left;">0.81</td>
+<td style="text-align: right;">451</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">810</td>
+<td style="text-align: left;">0.81</td>
+<td style="text-align: right;">903</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section id="what-random-sorting-would-have-produced-in-the-published-studies" class="level3">
+<h3 class="anchored" data-anchor-id="what-random-sorting-would-have-produced-in-the-published-studies">What random sorting would have produced in the published studies</h3>
+<p><span class="math inline">\(r^2 M\)</span> is what each published analysis would have returned if its participants had sorted at random. A published recommendation below this benchmark shows that the dataset contained <em>some</em> structure. It says nothing about <em>how much</em>, or about how many participants are needed to recover it.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th>Dataset size M</th>
+<th>Published recommendation</th>
+<th>Random-sorting benchmark at r = .90 (0.81 M)</th>
+<th>at r = .95 (0.90 M)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tullis &amp; Wood (2004)</td>
+<td>168</td>
+<td>20–30 (r ≈ .93–.95); Nielsen (2004): 15 (r = .90)</td>
+<td>136</td>
+<td>151</td>
+</tr>
+<tr class="even">
+<td>Pechlevanoudis et al.&nbsp;(2023)</td>
+<td>203 and 210</td>
+<td>15–20</td>
+<td>164 and 170</td>
+<td>183 and 189</td>
+</tr>
+<tr class="odd">
+<td>Dougalis &amp; Katsanos (2025)</td>
+<td>191</td>
+<td>8–12</td>
+<td>155</td>
+<td>172</td>
+</tr>
+<tr class="even">
+<td>Dougalis &amp; Katsanos (2026)</td>
+<td>185</td>
+<td>8–12</td>
+<td>150</td>
+<td>167</td>
+</tr>
+<tr class="odd">
+<td>Kuric et al.&nbsp;(2026), within-condition</td>
+<td>40 per group</td>
+<td>5–25 (r ≥ .90); 8–31 (r ≥ .95)</td>
+<td>32</td>
+<td>36</td>
+</tr>
+</tbody>
+</table>
+<p>The benchmark assumes subsampling without replacement, as in Tullis &amp; Wood; studies that resample differently would have a somewhat different null value. Lantz et al.&nbsp;(2019) is omitted because its dataset sizes were not available to check. Kuric et al.’s hardest condition (card subsets of a banking site: 25 at r ≥ .90 and 31 at r ≥ .95, from 40 participants) sits close to the value that random sorting would produce.</p>
+</section>
+</section>
 </section>
 <section id="the-demonstration" class="level1">
 <h1>The demonstration</h1>
@@ -225,28 +395,28 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>null_c <span class="ot">&lt;-</span> curves <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>null_pts <span class="ot">&lt;-</span> ns_null <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">r =</span> .<span class="dv">90</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> null_pts, <span class="fu">aes</span>(nstar, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">12</span>, <span class="at">y =</span> <span class="fl">0.07</span>, <span class="at">label =</span> <span class="st">"Two independent samples of n: r ≈ 0 at every n"</span>,</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Size of the dataset you collected (M)"</span>,</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Participants sorting at random: the procedure still finds a sample size"</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Coloured: subsample vs. its own full dataset (the published method). Dots: the 'recommended' n at r = .90.</span><span class="sc">\n</span><span class="st">Black: two independent samples of n, which never agree because there is nothing to agree on."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>null_c <span class="ot">&lt;-</span> curves <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>null_pts <span class="ot">&lt;-</span> ns_null <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">r =</span> .<span class="dv">90</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> null_pts, <span class="fu">aes</span>(nstar, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">12</span>, <span class="at">y =</span> <span class="fl">0.07</span>, <span class="at">label =</span> <span class="st">"Two independent samples of n: r ≈ 0 at every n"</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Size of the dataset you collected (M)"</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Participants sorting at random: the procedure still finds a sample size"</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Coloured: subsample vs. its own full dataset (the published method). Dots: the 'recommended' n at r = .90.</span><span class="sc">\n</span><span class="st">Black: two independent samples of n, which never agree because there is nothing to agree on."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="simulation_resampling_demo_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="768"></p>
+<p><img src="simulation_resampling_demo_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="768"></p>
 </figure>
 </div>
 </div>
@@ -258,32 +428,32 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>truth_lines <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>, <span class="fu">is.finite</span>(nstar))</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>resamp_pts <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(resamp_pts, <span class="fu">aes</span>(M, nstar)) <span class="sc">+</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey70"</span>) <span class="sc">+</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">data =</span> truth_lines, <span class="fu">aes</span>(<span class="at">yintercept =</span> nstar, <span class="at">linetype =</span> curve, <span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">size =</span> <span class="fl">2.2</span>) <span class="sc">+</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>threshold) <span class="sc">+</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> pars<span class="sc">$</span>M_vals) <span class="sc">+</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span>, <span class="st">"#7570b3"</span>, <span class="st">"#e7298a"</span>)) <span class="sc">+</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"dashed"</span>),</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Size of the dataset you collected (M, log scale)"</span>,</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Sample size the procedure recommends (log scale)"</span>,</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Population"</span>, <span class="at">linetype =</span> <span class="st">"Benchmark (structured populations)"</span>,</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"What the resampling procedure recommends, by how many people you happened to collect"</span>,</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Points: the published procedure. Horizontal lines: the true answer for the same population, which does not depend on M.</span><span class="sc">\n</span><span class="st">Grey diagonal: n = M. For random sorting there is no true answer; the procedure gives one anyway."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>truth_lines <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>, <span class="fu">is.finite</span>(nstar))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>resamp_pts <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(resamp_pts, <span class="fu">aes</span>(M, nstar)) <span class="sc">+</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey70"</span>) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">data =</span> truth_lines, <span class="fu">aes</span>(<span class="at">yintercept =</span> nstar, <span class="at">linetype =</span> curve, <span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">size =</span> <span class="fl">2.2</span>) <span class="sc">+</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>threshold) <span class="sc">+</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> pars<span class="sc">$</span>M_vals) <span class="sc">+</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span>, <span class="st">"#7570b3"</span>, <span class="st">"#e7298a"</span>)) <span class="sc">+</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"dashed"</span>),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Size of the dataset you collected (M, log scale)"</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Sample size the procedure recommends (log scale)"</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Population"</span>, <span class="at">linetype =</span> <span class="st">"Benchmark (structured populations)"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"What the resampling procedure recommends, by how many people you happened to collect"</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Points: the published procedure. Horizontal lines: the true answer for the same population, which does not depend on M.</span><span class="sc">\n</span><span class="st">Grey diagonal: n = M. For random sorting there is no true answer; the procedure gives one anyway."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="simulation_resampling_demo_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="864"></p>
+<p><img src="simulation_resampling_demo_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="864"></p>
 </figure>
 </div>
 </div>
@@ -291,16 +461,16 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>nstar <span class="sc">|&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(scenario, M, nstar) <span class="sc">|&gt;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nstar =</span> <span class="fu">round</span>(nstar)) <span class="sc">|&gt;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> M, <span class="at">values_from =</span> nstar, <span class="at">names_prefix =</span> <span class="st">"M = "</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">True N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"Independent replication (two fresh samples of n)"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">Replication N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ifelse</span>(<span class="fu">is.finite</span>(nstar), <span class="fu">round</span>(nstar), <span class="cn">NA</span>)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"N at which Mantel r reaches .90. 'M = ...' columns: the resampling procedure applied to the first M participants of one dataset. NA: never reached."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>nstar <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(scenario, M, nstar) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nstar =</span> <span class="fu">round</span>(nstar)) <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> M, <span class="at">values_from =</span> nstar, <span class="at">names_prefix =</span> <span class="st">"M = "</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">True N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"Independent replication (two fresh samples of n)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">Replication N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ifelse</span>(<span class="fu">is.finite</span>(nstar), <span class="fu">round</span>(nstar), <span class="cn">NA</span>)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"N at which Mantel r reaches .90. 'M = ...' columns: the resampling procedure applied to the first M participants of one dataset. NA: never reached."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -384,26 +554,26 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">linetype =</span> curve), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>scenario) <span class="sc">+</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"solid"</span>),</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>, <span class="at">colour =</span> <span class="st">"Dataset size M"</span>,</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">linetype =</span> <span class="cn">NULL</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">linetype =</span> curve), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>scenario) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"solid"</span>),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>, <span class="at">colour =</span> <span class="st">"Dataset size M"</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">linetype =</span> <span class="cn">NULL</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="simulation_resampling_demo_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="960"></p>
+<p><img src="simulation_resampling_demo_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -415,12 +585,12 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>cal_r <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Calibrated agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cal_rs <span class="ot">&lt;-</span> cal_r <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>vlow  <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                         curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>vlow_true <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                             curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(nstar)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cal_r <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Calibrated agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>cal_rs <span class="ot">&lt;-</span> cal_r <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>vlow  <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                         curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>vlow_true <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                             curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(nstar)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <ol type="1">
@@ -1053,209 +1223,260 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
   }
 });
 </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Why the published card sort sample-size analyses can't answer the question"</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "The Tullis &amp; Wood resampling procedure, run where the truth is known"</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> ""</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">    toc_float: true</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: true</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">    code-overflow: wrap</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">    warning: false</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">    df-print: kable</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co">    theme:</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co">      light: cosmo</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co">      dark: darkly</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="co">    include-in-header:</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co">      text: |</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="co">        &lt;style&gt;</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co">          .kable-table table { width: 80%; margin: 0 auto; }</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="co">        &lt;/style&gt;</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup, include=FALSE}</span></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="in">knitr::opts_chunk$set(message = FALSE, warning = FALSE)</span></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/latent_dgp.R"</span>)</span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"results/resampling_demo.rds"</span>)) <span class="fu">source</span>(<span class="st">"R/run_resampling_demo.R"</span>)</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>res  <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"results/resampling_demo.rds"</span>)</span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>demo <span class="ot">&lt;-</span> res<span class="sc">$</span>demo</span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>pars <span class="ot">&lt;-</span> res<span class="sc">$</span>params</span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_linedraw</span>(<span class="at">base_size =</span> <span class="dv">11</span>) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>))</span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>scen_levels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Calibrated agreement"</span>, <span class="st">"Low agreement"</span>, <span class="st">"Very low agreement"</span>, <span class="st">"No shared structure"</span>)</span>
-<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>demo <span class="ot">&lt;-</span> demo <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">scenario =</span> <span class="fu">factor</span>(scenario, <span class="at">levels =</span> scen_levels))</span>
-<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Mean curve over card sets</span></span>
-<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> demo <span class="sc">|&gt;</span></span>
-<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(scenario, curve, M, n) <span class="sc">|&gt;</span></span>
-<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">r =</span> <span class="fu">mean</span>(r), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a><span class="co"># The N the procedure "recommends" for each scenario and dataset size</span></span>
-<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>nstar <span class="ot">&lt;-</span> curves <span class="sc">|&gt;</span></span>
-<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(scenario, curve, M) <span class="sc">|&gt;</span></span>
-<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="st">`</span><span class="at">r &gt;= .90</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">interp_nstar</span>(n, r, .<span class="dv">90</span>),</span>
-<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">r &gt;= .95</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">interp_nstar</span>(n, r, .<span class="dv">95</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(<span class="st">`</span><span class="at">r &gt;= .90</span><span class="st">`</span>, <span class="st">`</span><span class="at">r &gt;= .95</span><span class="st">`</span>), <span class="at">names_to =</span> <span class="st">"threshold"</span>, <span class="at">values_to =</span> <span class="st">"nstar"</span>)</span>
-<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a>ns_null <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>,</span>
-<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>                           threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>)</span>
-<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>ratio_null <span class="ot">&lt;-</span> <span class="fu">median</span>(ns_null<span class="sc">$</span>nstar <span class="sc">/</span> ns_null<span class="sc">$</span>M)</span>
-<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a><span class="fu"># The point in one sentence</span></span>
-<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a>**The resampling procedure behind every published card sort sample-size recommendation will recommend a sample size even when participants sort completely at random, and that recommendation is whatever fraction of the dataset you happened to collect.** If there is no shared structure at all, it says you need about <span class="in">`r round(100 * ratio_null)`</span>% of your participants, so a 100-person study "needs" about <span class="in">`r round(ratio_null * 100)`</span> people and a 1,000-person study "needs" about <span class="in">`r round(ratio_null * 1000)`</span>. It cannot tell structure from noise. Any number it produces is evidence about the size of the dataset as much as about card sorting.</span>
-<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a><span class="fu"># The procedure</span></span>
-<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>Tullis &amp; Wood (2004) and every later study in <span class="in">`docs/literature_review_sample_size.md`</span> follow the same steps:</span>
-<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Collect one dataset of M participants.</span>
-<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>For each candidate n &lt; M, draw random subsets of n participants and compute each subset's co-assignment matrix.</span>
-<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Correlate each subset matrix with the matrix from **all M participants** (Mantel r).</span>
-<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Read off the n at which the mean correlation crosses .90 or .95, and recommend it.</span>
-<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a>The reference in step 3 is not the population. It is the same participants plus a few more. A subset of n is literally part of the full-sample matrix, so as n approaches M the correlation approaches 1 **by arithmetic**, whatever the population looks like. If the sorts are pure noise, the full-sample matrix is the average of the n subset sorts and the M − n others, and the expected correlation is about $\sqrt{n/M}$. That crosses .90 at $n \approx 0.81M$ and .95 at $n \approx 0.90M$.</span>
-<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a><span class="fu"># The demonstration</span></span>
-<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a>We simulate one large dataset of <span class="in">`r max(pars$M_vals)`</span> participants and analyse it as if the researcher had stopped collecting at M = <span class="in">`r paste(pars$M_vals, collapse = ", ")`</span>. Each smaller dataset is the first M people of the same sample, so the population, the card set and the people are identical; only the stopping point changes. We do this in four populations, using the latent-space DGP from <span class="in">`simulation_latent_space_dgp.qmd`</span> (K = <span class="in">`r pars$K`</span> cards, C = <span class="in">`r pars$C`</span> categories):</span>
-<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Calibrated agreement:** parameters fitted to the raw closed-sort data (τ = 0.5, σ_w = 0.25, σ_b = 0.2, κ = 0.6).</span>
-<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Low agreement:** the same card sets, but participants perceive the cards much less consistently (σ_w = 1 instead of 0.25).</span>
-<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Very low agreement:** noisier again (σ_w = 2).</span>
-<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**No shared structure:** every participant puts every card in a random category.</span>
-<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a>Because the population is known, we can compare the resampling curve with two honest benchmarks:</span>
-<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**True recovery:** the correlation between a sample of n and the population matrix. This is what the literature means to estimate.</span>
-<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Independent replication:** the correlation between two *separate* samples of n each. This needs no knowledge of the population, so a researcher could compute it from real data (by splitting a dataset into disjoint halves), and it can't be inflated by overlap.</span>
-<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a>Each result averages <span class="in">`r pars$n_sets`</span> card sets, with <span class="in">`r pars$n_draws`</span> random subsets per (M, n), as in the literature.</span>
-<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 1: pure noise passes the test</span></span>
-<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
-<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
-<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a>null_c <span class="ot">&lt;-</span> curves <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>)</span>
-<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a>null_pts <span class="ot">&lt;-</span> ns_null <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">r =</span> .<span class="dv">90</span>)</span>
-<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
-<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
-<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> null_pts, <span class="fu">aes</span>(nstar, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
-<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">12</span>, <span class="at">y =</span> <span class="fl">0.07</span>, <span class="at">label =</span> <span class="st">"Two independent samples of n: r ≈ 0 at every n"</span>,</span>
-<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
-<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>,</span>
-<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Size of the dataset you collected (M)"</span>,</span>
-<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Participants sorting at random: the procedure still finds a sample size"</span>,</span>
-<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Coloured: subsample vs. its own full dataset (the published method). Dots: the 'recommended' n at r = .90.</span><span class="sc">\n</span><span class="st">Black: two independent samples of n, which never agree because there is nothing to agree on."</span>)</span>
-<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a>Every coloured curve crosses .90, and where it crosses depends only on M. The black line is what an honest check gives: two independent groups of any size agree at r ≈ 0, because there is no structure to recover.</span>
-<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 2: the recommended N tracks the dataset, not the population</span></span>
-<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 9</span></span>
-<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
-<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a>truth_lines <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span></span>
-<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>, <span class="fu">is.finite</span>(nstar))</span>
-<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a>resamp_pts <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
-<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(resamp_pts, <span class="fu">aes</span>(M, nstar)) <span class="sc">+</span></span>
-<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey70"</span>) <span class="sc">+</span></span>
-<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">data =</span> truth_lines, <span class="fu">aes</span>(<span class="at">yintercept =</span> nstar, <span class="at">linetype =</span> curve, <span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">size =</span> <span class="fl">2.2</span>) <span class="sc">+</span></span>
-<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>threshold) <span class="sc">+</span></span>
-<span id="cb7-138"><a href="#cb7-138" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> pars<span class="sc">$</span>M_vals) <span class="sc">+</span></span>
-<span id="cb7-139"><a href="#cb7-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
-<span id="cb7-140"><a href="#cb7-140" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span>, <span class="st">"#7570b3"</span>, <span class="st">"#e7298a"</span>)) <span class="sc">+</span></span>
-<span id="cb7-141"><a href="#cb7-141" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"dashed"</span>),</span>
-<span id="cb7-142"><a href="#cb7-142" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
-<span id="cb7-143"><a href="#cb7-143" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb7-144"><a href="#cb7-144" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
-<span id="cb7-145"><a href="#cb7-145" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Size of the dataset you collected (M, log scale)"</span>,</span>
-<span id="cb7-146"><a href="#cb7-146" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Sample size the procedure recommends (log scale)"</span>,</span>
-<span id="cb7-147"><a href="#cb7-147" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Population"</span>, <span class="at">linetype =</span> <span class="st">"Benchmark (structured populations)"</span>,</span>
-<span id="cb7-148"><a href="#cb7-148" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"What the resampling procedure recommends, by how many people you happened to collect"</span>,</span>
-<span id="cb7-149"><a href="#cb7-149" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Points: the published procedure. Horizontal lines: the true answer for the same population, which does not depend on M.</span><span class="sc">\n</span><span class="st">Grey diagonal: n = M. For random sorting there is no true answer; the procedure gives one anyway."</span>)</span>
-<span id="cb7-150"><a href="#cb7-150" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-151"><a href="#cb7-151" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-154"><a href="#cb7-154" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-155"><a href="#cb7-155" aria-hidden="true" tabindex="-1"></a>nstar <span class="sc">|&gt;</span></span>
-<span id="cb7-156"><a href="#cb7-156" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-157"><a href="#cb7-157" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(scenario, M, nstar) <span class="sc">|&gt;</span></span>
-<span id="cb7-158"><a href="#cb7-158" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nstar =</span> <span class="fu">round</span>(nstar)) <span class="sc">|&gt;</span></span>
-<span id="cb7-159"><a href="#cb7-159" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> M, <span class="at">values_from =</span> nstar, <span class="at">names_prefix =</span> <span class="st">"M = "</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-160"><a href="#cb7-160" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-161"><a href="#cb7-161" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">True N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-162"><a href="#cb7-162" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"Independent replication (two fresh samples of n)"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-163"><a href="#cb7-163" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">Replication N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ifelse</span>(<span class="fu">is.finite</span>(nstar), <span class="fu">round</span>(nstar), <span class="cn">NA</span>)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-164"><a href="#cb7-164" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"N at which Mantel r reaches .90. 'M = ...' columns: the resampling procedure applied to the first M participants of one dataset. NA: never reached."</span>)</span>
-<span id="cb7-165"><a href="#cb7-165" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-166"><a href="#cb7-166" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-167"><a href="#cb7-167" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 3: the full curves</span></span>
-<span id="cb7-168"><a href="#cb7-168" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-171"><a href="#cb7-171" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-172"><a href="#cb7-172" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
-<span id="cb7-173"><a href="#cb7-173" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 7</span></span>
-<span id="cb7-174"><a href="#cb7-174" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb7-175"><a href="#cb7-175" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
-<span id="cb7-176"><a href="#cb7-176" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb7-177"><a href="#cb7-177" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
-<span id="cb7-178"><a href="#cb7-178" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
-<span id="cb7-179"><a href="#cb7-179" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">linetype =</span> curve), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb7-180"><a href="#cb7-180" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>scenario) <span class="sc">+</span></span>
-<span id="cb7-181"><a href="#cb7-181" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
-<span id="cb7-182"><a href="#cb7-182" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb7-183"><a href="#cb7-183" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"solid"</span>),</span>
-<span id="cb7-184"><a href="#cb7-184" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
-<span id="cb7-185"><a href="#cb7-185" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb7-186"><a href="#cb7-186" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
-<span id="cb7-187"><a href="#cb7-187" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>, <span class="at">colour =</span> <span class="st">"Dataset size M"</span>,</span>
-<span id="cb7-188"><a href="#cb7-188" aria-hidden="true" tabindex="-1"></a>       <span class="at">linetype =</span> <span class="cn">NULL</span>)</span>
-<span id="cb7-189"><a href="#cb7-189" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-190"><a href="#cb7-190" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-191"><a href="#cb7-191" aria-hidden="true" tabindex="-1"></a><span class="fu"># What this shows</span></span>
-<span id="cb7-192"><a href="#cb7-192" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-195"><a href="#cb7-195" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-196"><a href="#cb7-196" aria-hidden="true" tabindex="-1"></a>cal_r <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Calibrated agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>)</span>
-<span id="cb7-197"><a href="#cb7-197" aria-hidden="true" tabindex="-1"></a>cal_rs <span class="ot">&lt;-</span> cal_r <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
-<span id="cb7-198"><a href="#cb7-198" aria-hidden="true" tabindex="-1"></a>vlow  <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
-<span id="cb7-199"><a href="#cb7-199" aria-hidden="true" tabindex="-1"></a>                         curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
-<span id="cb7-200"><a href="#cb7-200" aria-hidden="true" tabindex="-1"></a>vlow_true <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
-<span id="cb7-201"><a href="#cb7-201" aria-hidden="true" tabindex="-1"></a>                             curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(nstar)</span>
-<span id="cb7-202"><a href="#cb7-202" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-203"><a href="#cb7-203" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-204"><a href="#cb7-204" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The procedure always produces an answer.** Every resampling curve reaches r = 1 at n = M, so it must cross any threshold below 1 before then. A recommendation from it is guaranteed to exist and so, by itself, is not evidence that anything was recovered. With no shared structure it recommends about <span class="in">`r round(100 * ratio_null)`</span>% of whatever was collected.</span>
-<span id="cb7-205"><a href="#cb7-205" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The answer is a mixture of signal and dataset size, and the data can't separate them.** When agreement is high (the calibrated scenario) the overlap barely matters: the procedure recommends <span class="in">`r round(min(cal_rs$nstar))`</span>–<span class="in">`r round(max(cal_rs$nstar))`</span> across M, close to the true <span class="in">`r round(filter(cal_r, curve == "True recovery (vs. population)")$nstar)`</span>. As agreement falls, the recommendation drifts with M. In the very-low-agreement scenario it ranges from <span class="in">`r round(min(vlow$nstar))`</span> to <span class="in">`r round(max(vlow$nstar))`</span> depending only on when data collection stopped, against a true value of <span class="in">`r ifelse(length(vlow_true) &amp;&amp; is.finite(vlow_true), round(vlow_true), "more than the largest n simulated")`</span>. A researcher holding one real dataset can't tell which of these worlds they are in, because the resampling curve looks equally reassuring in all of them.</span>
-<span id="cb7-206"><a href="#cb7-206" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**The method is most reassuring exactly when it is least valid.** Low agreement is when you need more participants, and it is also when overlap inflation dominates the curve, so the procedure under-recommends.</span>
-<span id="cb7-207"><a href="#cb7-207" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**An honest check is easy.** Correlating two *disjoint* groups of participants (the independent-replication benchmark) never rewards overlap: it stays at 0 for random sorting and rises only as the structure is actually recovered. It is conservative, because both sides are noisy: two groups of n reach r = .90 at roughly twice the n that one group needs to match the population (see the table). Any reanalysis of existing card sort data should use disjoint splits rather than subsets of the reference.</span>
-<span id="cb7-208"><a href="#cb7-208" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-209"><a href="#cb7-209" aria-hidden="true" tabindex="-1"></a>The published recommendations are not necessarily wrong: real card sorts often have high agreement, and then the procedure lands near the right answer. The problem is that the procedure can't *show* that. Its output would look just as convincing if the sorts were noise, so it supports no claim about how many participants card sorting needs in general. That has to come from a model of the population, which is what <span class="in">`simulation_latent_space_dgp.qmd`</span> provides.</span>
-<span id="cb7-210"><a href="#cb7-210" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-211"><a href="#cb7-211" aria-hidden="true" tabindex="-1"></a><span class="in">`simulation_resampling_confounds.qmd`</span> quantifies the same two biases (overlap inflation and an attenuated, noisy reference) across independently drawn datasets under the original Dirichlet DGP.</span>
-<span id="cb7-212"><a href="#cb7-212" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-213"><a href="#cb7-213" aria-hidden="true" tabindex="-1"></a><span class="fu"># Reproducing</span></span>
-<span id="cb7-214"><a href="#cb7-214" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-215"><a href="#cb7-215" aria-hidden="true" tabindex="-1"></a><span class="in">`R/run_resampling_demo.R`</span> writes <span class="in">`results/resampling_demo.rds`</span> (about 15 minutes on one core); this document renders from that file and reruns the script only if the file is missing.</span>
+<div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "The analysis used to set card sort sample sizes does not measure card sort structure"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "The Tullis &amp; Wood resampling procedure, run where the truth is known"</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> ""</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">    toc_float: true</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: true</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">    code-overflow: wrap</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">    warning: false</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">    df-print: kable</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">    theme:</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">      light: cosmo</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">      dark: darkly</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co">    include-in-header:</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co">      text: |</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="co">        &lt;style&gt;</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co">          .kable-table table { width: 80%; margin: 0 auto; }</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co">        &lt;/style&gt;</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup, include=FALSE}</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="in">knitr::opts_chunk$set(message = FALSE, warning = FALSE)</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/latent_dgp.R"</span>)</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"results/resampling_demo.rds"</span>)) <span class="fu">source</span>(<span class="st">"R/run_resampling_demo.R"</span>)</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>res  <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"results/resampling_demo.rds"</span>)</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>demo <span class="ot">&lt;-</span> res<span class="sc">$</span>demo</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>pars <span class="ot">&lt;-</span> res<span class="sc">$</span>params</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_linedraw</span>(<span class="at">base_size =</span> <span class="dv">11</span>) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>))</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>scen_levels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Calibrated agreement"</span>, <span class="st">"Low agreement"</span>, <span class="st">"Very low agreement"</span>, <span class="st">"No shared structure"</span>)</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>demo <span class="ot">&lt;-</span> demo <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">scenario =</span> <span class="fu">factor</span>(scenario, <span class="at">levels =</span> scen_levels))</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Mean curve over card sets</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> demo <span class="sc">|&gt;</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(scenario, curve, M, n) <span class="sc">|&gt;</span></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">r =</span> <span class="fu">mean</span>(r), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a><span class="co"># The N the procedure "recommends" for each scenario and dataset size</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>nstar <span class="ot">&lt;-</span> curves <span class="sc">|&gt;</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(scenario, curve, M) <span class="sc">|&gt;</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="st">`</span><span class="at">r &gt;= .90</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">interp_nstar</span>(n, r, .<span class="dv">90</span>),</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">r &gt;= .95</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">interp_nstar</span>(n, r, .<span class="dv">95</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(<span class="st">`</span><span class="at">r &gt;= .90</span><span class="st">`</span>, <span class="st">`</span><span class="at">r &gt;= .95</span><span class="st">`</span>), <span class="at">names_to =</span> <span class="st">"threshold"</span>, <span class="at">values_to =</span> <span class="st">"nstar"</span>)</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>ns_null <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>,</span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>                           threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>)</span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>ratio_null <span class="ot">&lt;-</span> <span class="fu">median</span>(ns_null<span class="sc">$</span>nstar <span class="sc">/</span> ns_null<span class="sc">$</span>M)</span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a><span class="fu"># The standard analysis does not measure true card sort structure</span></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a><span class="fu">## Key result</span></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a>The resampling analysis used in research to date to choose card sort sample sizes (Tullis &amp; Wood, 2004, and every study since) measures how well part of a dataset agrees with the whole dataset. That is not the same as how well the data recover the true card sort structure. **When participants sort completely at random, so there is no structure to recover and no amount of data could reveal one, the analysis still recommends a sample size: exactly 81% of whatever was collected (at r = .90), or 90% (at r = .95).** Its output is set by arithmetic and dataset size. Whether it also lands near the true answer depends on how much structure is present, which is the thing it cannot tell you.</span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a><span class="fu">## The point in one sentence</span></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>**The resampling procedure behind every published card sort sample-size recommendation will recommend a sample size even when participants sort completely at random, and that recommendation is whatever fraction of the dataset you happened to collect.** If there is no shared structure at all, it says you need about <span class="in">`r round(100 * ratio_null)`</span>% of your participants, so a 100-person study "needs" about <span class="in">`r round(ratio_null * 100)`</span> people and a 1,000-person study "needs" about <span class="in">`r round(ratio_null * 1000)`</span>. It cannot tell structure from noise. Any number it produces is evidence about the size of the dataset as much as about card sorting.</span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a><span class="fu">## The procedure</span></span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a>Tullis &amp; Wood (2004) and every later study in <span class="in">`docs/literature_review_sample_size.md`</span> follow the same steps:</span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Collect one dataset of M participants.</span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>For each candidate n &lt; M, draw random subsets of n participants and compute each subset's co-assignment matrix.</span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Correlate each subset matrix with the matrix from **all M participants** (Mantel r).</span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Read off the n at which the mean correlation crosses .90 or .95, and recommend it.</span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a>The reference in step 3 is not the population. It is the same participants plus a few more. A subset of n is literally part of the full-sample matrix, so as n approaches M the correlation approaches 1 **by arithmetic**, whatever the population looks like. If the sorts are pure noise, the full-sample matrix is the average of the n subset sorts and the M − n others, and the expected correlation is about $\sqrt{n/M}$. That crosses .90 at $n \approx 0.81M$ and .95 at $n \approx 0.90M$.</span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a><span class="fu">## Negative control: the answer is exactly r² of the dataset</span></span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a>Random sorting is the negative control: there is no population structure, so a valid method should never report that it has been recovered. Under this null the result is exact, not approximate. Let each participant contribute independent noise with variance $\sigma^2$ to each cell of the co-assignment matrix. The subset matrix averages n participants and the full matrix averages M, and they share only the n overlapping participants:</span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(\hat\Omega^{(n)}) = \frac{\sigma^2}{n}, \qquad</span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(\hat\Omega^{(M)}) = \frac{\sigma^2}{M}, \qquad</span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a>\operatorname{Cov}(\hat\Omega^{(n)}, \hat\Omega^{(M)}) = \frac{n}{M}\cdot\frac{\sigma^2}{n} = \frac{\sigma^2}{M},</span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a>r = \frac{\sigma^2/M}{\sqrt{(\sigma^2/n)(\sigma^2/M)}} = \sqrt{\frac{n}{M}}</span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a>\quad\Longrightarrow\quad</span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a>n^*_{\text{null}} = r_{\text{thr}}^2 \, M .</span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a>This does not depend on the number of cards, the number of categories, or how many participants were collected. The simulation agrees: the share of the dataset needed is the same at every M.</span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a>ns_null <span class="sc">|&gt;</span></span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(M, nstar) <span class="sc">|&gt;</span></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .95"</span>,</span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a>                            curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a>              <span class="fu">select</span>(M, <span class="at">nstar95 =</span> nstar), <span class="at">by =</span> <span class="st">"M"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Dataset size M</span><span class="st">`</span> <span class="ot">=</span> M,</span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">n at r = .90</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar), <span class="st">`</span><span class="at">n / M (.90)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, nstar <span class="sc">/</span> M),</span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">n at r = .95</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar95), <span class="st">`</span><span class="at">n / M (.95)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, nstar95 <span class="sc">/</span> M)) <span class="sc">|&gt;</span></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Random sorting: the sample size the procedure recommends is a fixed share of the dataset (theory: .81 and .90)."</span>)</span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### What random sorting would have produced in the published studies</span></span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a>$r^2 M$ is what each published analysis would have returned if its participants had sorted at random. A published recommendation below this benchmark shows that the dataset contained *some* structure. It says nothing about *how much*, or about how many participants are needed to recover it.</span>
+<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a>| Study | Dataset size M | Published recommendation | Random-sorting benchmark at r = .90 (0.81 M) | at r = .95 (0.90 M) |</span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|---|</span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a>| Tullis &amp; Wood (2004) | 168 | 20–30 (r ≈ .93–.95); Nielsen (2004): 15 (r = .90) | 136 | 151 |</span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a>| Pechlevanoudis et al. (2023) | 203 and 210 | 15–20 | 164 and 170 | 183 and 189 |</span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a>| Dougalis &amp; Katsanos (2025) | 191 | 8–12 | 155 | 172 |</span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a>| Dougalis &amp; Katsanos (2026) | 185 | 8–12 | 150 | 167 |</span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a>| Kuric et al. (2026), within-condition | 40 per group | 5–25 (r ≥ .90); 8–31 (r ≥ .95) | 32 | 36 |</span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a>The benchmark assumes subsampling without replacement, as in Tullis &amp; Wood; studies that resample differently would have a somewhat different null value. Lantz et al. (2019) is omitted because its dataset sizes were not available to check. Kuric et al.'s hardest condition (card subsets of a banking site: 25 at r ≥ .90 and 31 at r ≥ .95, from 40 participants) sits close to the value that random sorting would produce.</span>
+<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-131"><a href="#cb8-131" aria-hidden="true" tabindex="-1"></a><span class="fu"># The demonstration</span></span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a>We simulate one large dataset of <span class="in">`r max(pars$M_vals)`</span> participants and analyse it as if the researcher had stopped collecting at M = <span class="in">`r paste(pars$M_vals, collapse = ", ")`</span>. Each smaller dataset is the first M people of the same sample, so the population, the card set and the people are identical; only the stopping point changes. We do this in four populations, using the latent-space DGP from <span class="in">`simulation_latent_space_dgp.qmd`</span> (K = <span class="in">`r pars$K`</span> cards, C = <span class="in">`r pars$C`</span> categories):</span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Calibrated agreement:** parameters fitted to the raw closed-sort data (τ = 0.5, σ_w = 0.25, σ_b = 0.2, κ = 0.6).</span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Low agreement:** the same card sets, but participants perceive the cards much less consistently (σ_w = 1 instead of 0.25).</span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Very low agreement:** noisier again (σ_w = 2).</span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**No shared structure:** every participant puts every card in a random category.</span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-140"><a href="#cb8-140" aria-hidden="true" tabindex="-1"></a>Because the population is known, we can compare the resampling curve with two honest benchmarks:</span>
+<span id="cb8-141"><a href="#cb8-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**True recovery:** the correlation between a sample of n and the population matrix. This is what the literature means to estimate.</span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Independent replication:** the correlation between two *separate* samples of n each. This needs no knowledge of the population, so a researcher could compute it from real data (by splitting a dataset into disjoint halves), and it can't be inflated by overlap.</span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a>Each result averages <span class="in">`r pars$n_sets`</span> card sets, with <span class="in">`r pars$n_draws`</span> random subsets per (M, n), as in the literature.</span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 1: pure noise passes the test</span></span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
+<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a>null_c <span class="ot">&lt;-</span> curves <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"No shared structure"</span>)</span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a>null_pts <span class="ot">&lt;-</span> ns_null <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">r =</span> .<span class="dv">90</span>)</span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_c, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> null_pts, <span class="fu">aes</span>(nstar, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">12</span>, <span class="at">y =</span> <span class="fl">0.07</span>, <span class="at">label =</span> <span class="st">"Two independent samples of n: r ≈ 0 at every n"</span>,</span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a>           <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>,</span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Size of the dataset you collected (M)"</span>,</span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Participants sorting at random: the procedure still finds a sample size"</span>,</span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Coloured: subsample vs. its own full dataset (the published method). Dots: the 'recommended' n at r = .90.</span><span class="sc">\n</span><span class="st">Black: two independent samples of n, which never agree because there is nothing to agree on."</span>)</span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a>Every coloured curve crosses .90, and where it crosses depends only on M. The black line is what an honest check gives: two independent groups of any size agree at r ≈ 0, because there is no structure to recover.</span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 2: the recommended N tracks the dataset, not the population</span></span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 9</span></span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a>truth_lines <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span></span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>, <span class="fu">is.finite</span>(nstar))</span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a>resamp_pts <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
+<span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(resamp_pts, <span class="fu">aes</span>(M, nstar)) <span class="sc">+</span></span>
+<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey70"</span>) <span class="sc">+</span></span>
+<span id="cb8-187"><a href="#cb8-187" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">data =</span> truth_lines, <span class="fu">aes</span>(<span class="at">yintercept =</span> nstar, <span class="at">linetype =</span> curve, <span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> scenario), <span class="at">size =</span> <span class="fl">2.2</span>) <span class="sc">+</span></span>
+<span id="cb8-190"><a href="#cb8-190" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>threshold) <span class="sc">+</span></span>
+<span id="cb8-191"><a href="#cb8-191" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> pars<span class="sc">$</span>M_vals) <span class="sc">+</span></span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span>, <span class="st">"#7570b3"</span>, <span class="st">"#e7298a"</span>)) <span class="sc">+</span></span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"dashed"</span>),</span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Size of the dataset you collected (M, log scale)"</span>,</span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Sample size the procedure recommends (log scale)"</span>,</span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Population"</span>, <span class="at">linetype =</span> <span class="st">"Benchmark (structured populations)"</span>,</span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"What the resampling procedure recommends, by how many people you happened to collect"</span>,</span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Points: the published procedure. Horizontal lines: the true answer for the same population, which does not depend on M.</span><span class="sc">\n</span><span class="st">Grey diagonal: n = M. For random sorting there is no true answer; the procedure gives one anyway."</span>)</span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a>nstar <span class="sc">|&gt;</span></span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(scenario, M, nstar) <span class="sc">|&gt;</span></span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nstar =</span> <span class="fu">round</span>(nstar)) <span class="sc">|&gt;</span></span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> M, <span class="at">values_from =</span> nstar, <span class="at">names_prefix =</span> <span class="st">"M = "</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">True N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(nstar)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>, curve <span class="sc">==</span> <span class="st">"Independent replication (two fresh samples of n)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(scenario, <span class="st">`</span><span class="at">Replication N*</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ifelse</span>(<span class="fu">is.finite</span>(nstar), <span class="fu">round</span>(nstar), <span class="cn">NA</span>)), <span class="at">by =</span> <span class="st">"scenario"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"N at which Mantel r reaches .90. 'M = ...' columns: the resampling procedure applied to the first M participants of one dataset. NA: never reached."</span>)</span>
+<span id="cb8-218"><a href="#cb8-218" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-219"><a href="#cb8-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-220"><a href="#cb8-220" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 3: the full curves</span></span>
+<span id="cb8-221"><a href="#cb8-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-224"><a href="#cb8-224" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-225"><a href="#cb8-225" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
+<span id="cb8-226"><a href="#cb8-226" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 7</span></span>
+<span id="cb8-227"><a href="#cb8-227" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb8-228"><a href="#cb8-228" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> .<span class="dv">90</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb8-229"><a href="#cb8-229" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb8-230"><a href="#cb8-230" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">colour =</span> <span class="fu">factor</span>(M)), <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb8-231"><a href="#cb8-231" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> <span class="fu">filter</span>(curves, curve <span class="sc">!=</span> <span class="st">"Resampling (vs. own full sample)"</span>),</span>
+<span id="cb8-232"><a href="#cb8-232" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(n, r, <span class="at">linetype =</span> curve), <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb8-233"><a href="#cb8-233" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>scenario) <span class="sc">+</span></span>
+<span id="cb8-234"><a href="#cb8-234" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>)) <span class="sc">+</span></span>
+<span id="cb8-235"><a href="#cb8-235" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb8-236"><a href="#cb8-236" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"dotted"</span>, <span class="st">"solid"</span>),</span>
+<span id="cb8-237"><a href="#cb8-237" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Two independent samples of n"</span>, <span class="st">"One sample of n vs. population"</span>)) <span class="sc">+</span></span>
+<span id="cb8-238"><a href="#cb8-238" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">1</span>), <span class="at">linetype =</span> <span class="fu">guide_legend</span>(<span class="at">nrow =</span> <span class="dv">1</span>, <span class="at">order =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb8-239"><a href="#cb8-239" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.box =</span> <span class="st">"vertical"</span>) <span class="sc">+</span></span>
+<span id="cb8-240"><a href="#cb8-240" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Subsample size n (log scale)"</span>, <span class="at">y =</span> <span class="st">"Mantel r"</span>, <span class="at">colour =</span> <span class="st">"Dataset size M"</span>,</span>
+<span id="cb8-241"><a href="#cb8-241" aria-hidden="true" tabindex="-1"></a>       <span class="at">linetype =</span> <span class="cn">NULL</span>)</span>
+<span id="cb8-242"><a href="#cb8-242" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-243"><a href="#cb8-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-244"><a href="#cb8-244" aria-hidden="true" tabindex="-1"></a><span class="fu"># What this shows</span></span>
+<span id="cb8-245"><a href="#cb8-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-248"><a href="#cb8-248" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-249"><a href="#cb8-249" aria-hidden="true" tabindex="-1"></a>cal_r <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Calibrated agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>)</span>
+<span id="cb8-250"><a href="#cb8-250" aria-hidden="true" tabindex="-1"></a>cal_rs <span class="ot">&lt;-</span> cal_r <span class="sc">|&gt;</span> <span class="fu">filter</span>(curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
+<span id="cb8-251"><a href="#cb8-251" aria-hidden="true" tabindex="-1"></a>vlow  <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
+<span id="cb8-252"><a href="#cb8-252" aria-hidden="true" tabindex="-1"></a>                         curve <span class="sc">==</span> <span class="st">"Resampling (vs. own full sample)"</span>)</span>
+<span id="cb8-253"><a href="#cb8-253" aria-hidden="true" tabindex="-1"></a>vlow_true <span class="ot">&lt;-</span> nstar <span class="sc">|&gt;</span> <span class="fu">filter</span>(scenario <span class="sc">==</span> <span class="st">"Very low agreement"</span>, threshold <span class="sc">==</span> <span class="st">"r &gt;= .90"</span>,</span>
+<span id="cb8-254"><a href="#cb8-254" aria-hidden="true" tabindex="-1"></a>                             curve <span class="sc">==</span> <span class="st">"True recovery (vs. population)"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(nstar)</span>
+<span id="cb8-255"><a href="#cb8-255" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-256"><a href="#cb8-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-257"><a href="#cb8-257" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The procedure always produces an answer.** Every resampling curve reaches r = 1 at n = M, so it must cross any threshold below 1 before then. A recommendation from it is guaranteed to exist and so, by itself, is not evidence that anything was recovered. With no shared structure it recommends about <span class="in">`r round(100 * ratio_null)`</span>% of whatever was collected.</span>
+<span id="cb8-258"><a href="#cb8-258" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The answer is a mixture of signal and dataset size, and the data can't separate them.** When agreement is high (the calibrated scenario) the overlap barely matters: the procedure recommends <span class="in">`r round(min(cal_rs$nstar))`</span>–<span class="in">`r round(max(cal_rs$nstar))`</span> across M, close to the true <span class="in">`r round(filter(cal_r, curve == "True recovery (vs. population)")$nstar)`</span>. As agreement falls, the recommendation drifts with M. In the very-low-agreement scenario it ranges from <span class="in">`r round(min(vlow$nstar))`</span> to <span class="in">`r round(max(vlow$nstar))`</span> depending only on when data collection stopped, against a true value of <span class="in">`r ifelse(length(vlow_true) &amp;&amp; is.finite(vlow_true), round(vlow_true), "more than the largest n simulated")`</span>. A researcher holding one real dataset can't tell which of these worlds they are in, because the resampling curve looks equally reassuring in all of them.</span>
+<span id="cb8-259"><a href="#cb8-259" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**The method is most reassuring exactly when it is least valid.** Low agreement is when you need more participants, and it is also when overlap inflation dominates the curve, so the procedure under-recommends.</span>
+<span id="cb8-260"><a href="#cb8-260" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**An honest check is easy.** Correlating two *disjoint* groups of participants (the independent-replication benchmark) never rewards overlap: it stays at 0 for random sorting and rises only as the structure is actually recovered. It is conservative, because both sides are noisy: two groups of n reach r = .90 at roughly twice the n that one group needs to match the population (see the table). Any reanalysis of existing card sort data should use disjoint splits rather than subsets of the reference.</span>
+<span id="cb8-261"><a href="#cb8-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-262"><a href="#cb8-262" aria-hidden="true" tabindex="-1"></a>The published recommendations are not necessarily wrong: real card sorts often have high agreement, and then the procedure lands near the right answer. The problem is that the procedure can't *show* that. Its output would look just as convincing if the sorts were noise, so it supports no claim about how many participants card sorting needs in general. That has to come from a model of the population, which is what <span class="in">`simulation_latent_space_dgp.qmd`</span> provides.</span>
+<span id="cb8-263"><a href="#cb8-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-264"><a href="#cb8-264" aria-hidden="true" tabindex="-1"></a><span class="in">`simulation_resampling_confounds.qmd`</span> quantifies the same two biases (overlap inflation and an attenuated, noisy reference) across independently drawn datasets under the original Dirichlet DGP.</span>
+<span id="cb8-265"><a href="#cb8-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-266"><a href="#cb8-266" aria-hidden="true" tabindex="-1"></a><span class="fu"># Reproducing</span></span>
+<span id="cb8-267"><a href="#cb8-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-268"><a href="#cb8-268" aria-hidden="true" tabindex="-1"></a><span class="in">`R/run_resampling_demo.R`</span> writes <span class="in">`results/resampling_demo.rds`</span> (about 15 minutes on one core); this document renders from that file and reruns the script only if the file is missing.</span>
 </code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

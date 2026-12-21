@@ -1,5 +1,5 @@
 ---
-title: "Why the published card sort sample-size analyses can't answer the question"
+title: "The analysis used to set card sort sample sizes does not measure card sort structure"
 subtitle: "The Tullis & Wood resampling procedure, run where the truth is known"
 author: ""
 date: today
@@ -58,11 +58,18 @@ ns_null <- nstar |> filter(scenario == "No shared structure", curve == "Resampli
 ratio_null <- median(ns_null$nstar / ns_null$M)
 ```
 
-# The point in one sentence
+# The standard analysis does not measure true card sort structure
+
+::: {.callout-important}
+## Key result
+The resampling analysis used in research to date to choose card sort sample sizes (Tullis & Wood, 2004, and every study since) measures how well part of a dataset agrees with the whole dataset. That is not the same as how well the data recover the true card sort structure. **When participants sort completely at random, so there is no structure to recover and no amount of data could reveal one, the analysis still recommends a sample size: exactly 81% of whatever was collected (at r = .90), or 90% (at r = .95).** Its output is set by arithmetic and dataset size. Whether it also lands near the true answer depends on how much structure is present, which is the thing it cannot tell you.
+:::
+
+## The point in one sentence
 
 **The resampling procedure behind every published card sort sample-size recommendation will recommend a sample size even when participants sort completely at random, and that recommendation is whatever fraction of the dataset you happened to collect.** If there is no shared structure at all, it says you need about `r round(100 * ratio_null)`% of your participants, so a 100-person study "needs" about `r round(ratio_null * 100)` people and a 1,000-person study "needs" about `r round(ratio_null * 1000)`. It cannot tell structure from noise. Any number it produces is evidence about the size of the dataset as much as about card sorting.
 
-# The procedure
+## The procedure
 
 Tullis & Wood (2004) and every later study in `docs/literature_review_sample_size.md` follow the same steps:
 
@@ -72,6 +79,50 @@ Tullis & Wood (2004) and every later study in `docs/literature_review_sample_siz
 4. Read off the n at which the mean correlation crosses .90 or .95, and recommend it.
 
 The reference in step 3 is not the population. It is the same participants plus a few more. A subset of n is literally part of the full-sample matrix, so as n approaches M the correlation approaches 1 **by arithmetic**, whatever the population looks like. If the sorts are pure noise, the full-sample matrix is the average of the n subset sorts and the M − n others, and the expected correlation is about $\sqrt{n/M}$. That crosses .90 at $n \approx 0.81M$ and .95 at $n \approx 0.90M$.
+
+## Negative control: the answer is exactly r² of the dataset
+
+Random sorting is the negative control: there is no population structure, so a valid method should never report that it has been recovered. Under this null the result is exact, not approximate. Let each participant contribute independent noise with variance $\sigma^2$ to each cell of the co-assignment matrix. The subset matrix averages n participants and the full matrix averages M, and they share only the n overlapping participants:
+
+$$
+\operatorname{Var}(\hat\Omega^{(n)}) = \frac{\sigma^2}{n}, \qquad
+\operatorname{Var}(\hat\Omega^{(M)}) = \frac{\sigma^2}{M}, \qquad
+\operatorname{Cov}(\hat\Omega^{(n)}, \hat\Omega^{(M)}) = \frac{n}{M}\cdot\frac{\sigma^2}{n} = \frac{\sigma^2}{M},
+$$
+
+$$
+r = \frac{\sigma^2/M}{\sqrt{(\sigma^2/n)(\sigma^2/M)}} = \sqrt{\frac{n}{M}}
+\quad\Longrightarrow\quad
+n^*_{\text{null}} = r_{\text{thr}}^2 \, M .
+$$
+
+This does not depend on the number of cards, the number of categories, or how many participants were collected. The simulation agrees: the share of the dataset needed is the same at every M.
+
+```{r}
+ns_null |>
+  select(M, nstar) |>
+  left_join(nstar |> filter(scenario == "No shared structure", threshold == "r >= .95",
+                            curve == "Resampling (vs. own full sample)") |>
+              select(M, nstar95 = nstar), by = "M") |>
+  transmute(`Dataset size M` = M,
+            `n at r = .90` = round(nstar), `n / M (.90)` = sprintf("%.2f", nstar / M),
+            `n at r = .95` = round(nstar95), `n / M (.95)` = sprintf("%.2f", nstar95 / M)) |>
+  kable(caption = "Random sorting: the sample size the procedure recommends is a fixed share of the dataset (theory: .81 and .90).")
+```
+
+### What random sorting would have produced in the published studies
+
+$r^2 M$ is what each published analysis would have returned if its participants had sorted at random. A published recommendation below this benchmark shows that the dataset contained *some* structure. It says nothing about *how much*, or about how many participants are needed to recover it.
+
+| Study | Dataset size M | Published recommendation | Random-sorting benchmark at r = .90 (0.81 M) | at r = .95 (0.90 M) |
+|---|---|---|---|---|
+| Tullis & Wood (2004) | 168 | 20–30 (r ≈ .93–.95); Nielsen (2004): 15 (r = .90) | 136 | 151 |
+| Pechlevanoudis et al. (2023) | 203 and 210 | 15–20 | 164 and 170 | 183 and 189 |
+| Dougalis & Katsanos (2025) | 191 | 8–12 | 155 | 172 |
+| Dougalis & Katsanos (2026) | 185 | 8–12 | 150 | 167 |
+| Kuric et al. (2026), within-condition | 40 per group | 5–25 (r ≥ .90); 8–31 (r ≥ .95) | 32 | 36 |
+
+The benchmark assumes subsampling without replacement, as in Tullis & Wood; studies that resample differently would have a somewhat different null value. Lantz et al. (2019) is omitted because its dataset sizes were not available to check. Kuric et al.'s hardest condition (card subsets of a banking site: 25 at r ≥ .90 and 31 at r ≥ .95, from 40 participants) sits close to the value that random sorting would produce.
 
 # The demonstration
 
