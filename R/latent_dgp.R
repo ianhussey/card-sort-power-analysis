@@ -3,23 +3,38 @@
 # locations; each participant perceives cards with noise and holds a personally
 # shifted version of the category prototypes. Closed sort = nearest prototype.
 
-gen_cardset <- function(K, C, tau, D = 3L) {
+gen_cardset <- function(K, C, tau, D = 3L, p_contest = 0, sub_shift = 0) {
   mu <- matrix(rnorm(C * D), C, D)
   dm <- as.matrix(dist(mu)); diag(dm) <- Inf
   mu <- mu / median(apply(dm, 1, min))          # median nearest-neighbour distance = 1
+  dm <- as.matrix(dist(mu)); diag(dm) <- Inf
   home <- rep_len(sample(C), K)                  # balanced home categories
   X <- mu[home, , drop = FALSE] + tau * matrix(rnorm(K * D), K, D)
-  list(mu = mu, X = X, home = home, K = K, C = C, D = D)
+  # Contested cards: sit midway between their home category and its nearest
+  # neighbour, so the population is genuinely split between two categories.
+  n_contest <- round(p_contest * K)
+  if (n_contest > 0) {
+    ks <- sample(K, n_contest)
+    nb <- apply(dm[home[ks], , drop = FALSE], 1, which.min)
+    X[ks, ] <- (mu[home[ks], , drop = FALSE] + mu[nb, , drop = FALSE]) / 2 +
+      0.1 * matrix(rnorm(n_contest * D), n_contest, D)
+  }
+  # Systematic shift of every prototype for a minority subgroup of participants
+  # (a coherent alternative mental model); used by sim_closed() via psi.
+  Delta <- if (sub_shift > 0) sub_shift * matrix(rnorm(C * D), C, D) else NULL
+  list(mu = mu, X = X, home = home, K = K, C = C, D = D, Delta = Delta)
 }
 
 # Participant-level draws, returns N x K matrix of category choices (closed sort)
-sim_closed <- function(cs, N, sw, sb, kappa = 0) {
+sim_closed <- function(cs, N, sw, sb, kappa = 0, psi = 0) {
   K <- cs$K; C <- cs$C; D <- cs$D
   swn <- sw * exp(kappa * rnorm(N) - kappa^2 / 2)            # carefulness heterogeneity
+  grp <- if (psi > 0) rbinom(N, 1, psi) else 0              # 1 = minority subgroup
   dist <- array(0, c(N, K, C))
   for (d in seq_len(D)) {
     Xd  <- matrix(cs$X[, d], N, K, byrow = TRUE) + swn * matrix(rnorm(N * K), N, K)
     Mud <- matrix(cs$mu[, d], N, C, byrow = TRUE) + sb * matrix(rnorm(N * C), N, C)
+    if (!is.null(cs$Delta)) Mud <- Mud + grp * matrix(cs$Delta[, d], N, C, byrow = TRUE)
     for (g in seq_len(C)) dist[, , g] <- dist[, , g] + (Xd - Mud[, g])^2
   }
   A <- matrix(0L, N, K)
@@ -150,4 +165,33 @@ open_rep <- function(K, C, tau, sb, Ns, sw = 0.25, kappa = 0.6, sG = 1.5, eps = 
                mantel_r = suppressWarnings(cor(Oh[u], Om[u])))
   })
   do.call(rbind, out)
+}
+
+# ---- One replicate for the broad sweep (closed sort) ----
+# All DGP factors are arguments; several indifference zones are scored on the
+# same draws.
+sweep_rep <- function(K, C, tau, sw, sb, kappa, p_contest, psi, sub_shift, Ns,
+                      eps = c(0.05, 0.10, 0.15), Npop = 5000L) {
+  cs   <- gen_cardset(K, C, tau, p_contest = p_contest, sub_shift = sub_shift)
+  P    <- placement(sim_closed(cs, Npop, sw, sb, kappa, psi), C)
+  As   <- sim_closed(cs, max(Ns), sw, sb, kappa, psi)
+  pmax_k <- apply(P, 1, max)
+  out <- lapply(Ns, function(N) {
+    pick   <- max.col(placement(As[seq_len(N), , drop = FALSE], C), ties.method = "random")
+    regret <- pmax_k - P[cbind(seq_len(K), pick)]
+    data.frame(N = N, eps = eps,
+               eps_correct = sapply(eps, function(e) mean(regret <= e)),
+               all_eps     = sapply(eps, function(e) all(regret <= e)))
+  })
+  do.call(rbind, out)
+}
+
+# Smallest N at which curve y(N) reaches thr, interpolated on log N.
+# Returns Inf if never reached within the simulated range.
+interp_nstar <- function(N, y, thr) {
+  i <- which(y >= thr)[1]
+  if (is.na(i)) return(Inf)
+  if (i == 1) return(N[1])
+  f <- (thr - y[i - 1]) / (y[i] - y[i - 1])
+  exp(log(N[i - 1]) + f * (log(N[i]) - log(N[i - 1])))
 }

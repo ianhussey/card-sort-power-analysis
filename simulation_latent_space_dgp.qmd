@@ -38,6 +38,8 @@ cal    <- readRDS("results/latent_calibration.rds")
 closed <- readRDS("results/latent_closed.rds")
 dirich <- readRDS("results/dirichlet_closed.rds")
 open   <- readRDS("results/latent_open.rds")
+if (!file.exists("results/sweep_closed.rds")) source("R/run_sweep_sims.R")
+sweep  <- readRDS("results/sweep_closed.rds")
 theme_set(theme_linedraw(base_size = 11) + theme(legend.position = "bottom"))
 ```
 
@@ -60,6 +62,7 @@ The headline results:
 * **There is no single N; it depends on the question.** At the calibrated values (closed sort, 40 cards, 8 categories), Mantel r reaches .90 at N ≈ 10. Placing 95% of cards within 10 points of their best category takes N ≈ 15. Placing *every* card that well, with 80% assurance, takes N ≈ 100, and that figure rises from 75 to 200 as the card set grows from 20 to 80 cards.
 * **Variation between people matters more than card ambiguity.** Moving σ_b from 0 to 0.4 roughly doubles to triples N\*. Moving card-set clarity τ across its range changes N\* much less.
 * **For closed sorts, the old DGP was not badly wrong on N.** At its best-fitting α, the Dirichlet model gives N\* close to the calibrated latent-space model. What it gets wrong is the dependence structure, which matters for co-assignment and open-sort analyses and for knowing *why* N\* varies.
+* **The conclusions generalise.** A sweep over 320 random conditions, varying within- and between-person noise, contested cards, minority subgroups, K, C and ε, gives a median N\* of about 130 for getting every card right at ε = 0.10. Card count and ε move N\* most (each by about ×2.5 to ×3), followed by between-person variation (×1.8). See Section 7.
 * **Mantel r ≥ .90 is too lenient a criterion.** At the N where it is reached, the chance that all cards are placed within the indifference zone is typically below 20%.
 
 # 1. What was wrong with the old DGP: evidence from raw data
@@ -127,6 +130,11 @@ Let there be $C$ categories, $K$ cards and $N$ participants in a $D$-dimensional
 
 * Each participant holds their own version of the categories, $\mu_{ng} = \mu_g + \sigma_b \nu_{ng}$. **σ_b** is *between-person mental-model variation*. Because a shifted boundary affects every card near it, it produces cards that travel together within a person.
 * Each participant perceives cards with noise, $x_{nk} = x_k + \sigma_{w,n} e_{nk}$, where $\sigma_{w,n} = \sigma_w \exp(\kappa \eta_n - \kappa^2/2)$. **σ_w** is within-person noise and **κ** is heterogeneity in carefulness.
+
+**Two extensions used in the broad sweep (Section 7).**
+
+* *Contested cards:* a share $\pi_c$ of cards is placed midway between its home prototype and that prototype's nearest neighbour (plus small noise). The population is then genuinely split on these cards, as opposed to merely noisy.
+* *Minority subgroup:* a share $\psi$ of participants shares a systematic shift $\Delta_g \sim N(0, s^2 I_D)$ of every prototype, a coherent alternative mental model such as experts versus novices. $s$ sets how different the subgroup's model is.
 
 **Responses.**
 
@@ -301,9 +309,103 @@ tibble(`Gap to resolve (δ)` = c(.10, .15, .20, .25, .30, .40)) |>
 
 This turns the sample size question into one a researcher can answer: *what is the smallest difference in agreement between two candidate categories that would change where I put a card?* A 20-point gap needs about 60 participants per card at 95% confidence, and resolving 10-point gaps needs about 270. The 15 to 30 figures in the practitioner literature are only enough to resolve gaps of about 30 points or more.
 
-# 7. Limitations and next steps
+# 7. How general are these results? A broad sweep
+
+Sections 4 to 6 vary only τ and σ_b around the calibrated values. To check how far the conclusions generalise, 320 conditions were sampled uniformly at random from the ranges below, with `r sweep$reps` card sets per condition and N up to 500. Each condition was scored at three indifference zones. Because all factors vary at once, N\* can be modelled as a function of all of them jointly instead of reading one table per condition.
+
+| Factor | Range | Meaning |
+|---|---|---|
+| K | 15 to 80 | Cards |
+| C | 4 to 10 | Categories |
+| τ | 0.2 to 0.7 | Card-set clarity (spread of cards around their home category) |
+| σ_w | 0.1 to 0.4 | Within-person perceptual noise |
+| σ_b | 0 to 0.4 | Between-person variation in category prototypes |
+| κ | 0 to 1 | Heterogeneity in carefulness |
+| π_c | 0 to 0.3 | Share of genuinely contested cards |
+| ψ | 0 to 0.4 | Share of participants in a minority subgroup |
+| s | 0.2 to 1.0 | How different the subgroup's model is |
+| ε | 0.05, 0.10, 0.15 | Indifference zone (researcher choice) |
+
+```{r}
+sw_conds <- sweep$conds
+ns <- sweep$curves |>
+  arrange(cond, eps, N) |>
+  group_by(cond, eps) |>
+  summarise(n95 = interp_nstar(N, eps_correct, .95),
+            n_all80 = interp_nstar(N, all_eps, .80), .groups = "drop") |>
+  left_join(sw_conds, by = "cond") |>
+  mutate(ratio = sw / pmax(sb, 0.02))
+cens <- ns |> group_by(eps) |> summarise(`N* > 500 (95% ε-correct)` = mean(!is.finite(n95)),
+                                        `N* > 500 (all cards, 80%)` = mean(!is.finite(n_all80)))
+qs <- function(x) { x <- ifelse(is.finite(x), x, 501); q <- quantile(x, c(.1, .25, .5, .75, .9)); ifelse(q > 500, ">500", as.character(round(q))) }
+ns |>
+  group_by(ε = eps) |>
+  reframe(Criterion = c("95% of cards ε-correct", "All cards ε-correct, 80% assurance"),
+          rbind(qs(n95), qs(n_all80)) |> as.data.frame() |> setNames(c("p10", "p25", "Median", "p75", "p90"))) |>
+  kable(caption = "Distribution of N* across the 320 sampled conditions")
+kable(cens, digits = 2, caption = "Share of conditions where N* exceeds the simulated range")
+```
+
+```{r fig.width=11, fig.height=4.5}
+ns |>
+  select(eps, `95% of cards ε-correct` = n95, `All cards ε-correct, 80% assurance` = n_all80) |>
+  pivot_longer(-eps, names_to = "criterion", values_to = "nstar") |>
+  mutate(nstar = pmin(nstar, 600)) |>
+  ggplot(aes(nstar, colour = factor(eps))) +
+  stat_ecdf(linewidth = 0.8) +
+  facet_wrap(~ criterion) +
+  scale_x_log10(breaks = c(5, 10, 20, 50, 100, 200, 500)) +
+  scale_colour_manual(values = c("#D95F02", "#1B9E77", "#2166AC"), name = "ε") +
+  labs(x = "N* (log scale; values beyond 500 shown at the right edge)", y = "Share of conditions with N* at or below x",
+       title = "How much N* varies across the plausible space of DGPs")
+```
+
+## Which factors drive N\*?
+
+The model below regresses log N\* (all-cards criterion) on all factors together. Conditions whose N\* exceeds 500 are set to 500, so effects at the hard end of the space are understated. Each row shows the multiplicative change in N\* when that factor moves from the bottom to the top of its sampled range with everything else held fixed.
+
+```{r}
+fit_dat <- ns |> mutate(y = log(pmin(n_all80, 500)), eps = factor(eps))
+fit <- lm(y ~ log(K) + C + tau + sw + sb + kappa + p_contest + psi * sub_shift + eps, data = fit_dat)
+rng <- c(`log(K)` = log(80) - log(15), C = 6, tau = .5, sw = .3, sb = .4, kappa = 1, p_contest = .3)
+co <- coef(fit)
+eff <- tibble(Factor = c("Cards (K, 15 → 80)", "Categories (C, 4 → 10)", "Card-set clarity τ (0.2 → 0.7)",
+                         "Within-person noise σ_w (0.1 → 0.4)", "Between-person variation σ_b (0 → 0.4)",
+                         "Carefulness heterogeneity κ (0 → 1)", "Contested cards π_c (0 → 0.3)",
+                         "Subgroup share ψ (0 → 0.4), at s = 1", "Indifference zone ε (0.10 → 0.05)",
+                         "Indifference zone ε (0.10 → 0.15)"),
+              `N* multiplier` = exp(c(co[names(rng)] * rng,
+                                      0.4 * (co["psi"] + co["psi:sub_shift"] * 1),
+                                      -co["eps0.1"], co["eps0.15"] - co["eps0.1"])))
+kable(eff, digits = 2, caption = sprintf("Effect of each factor on N* (all cards ε-correct, 80%% assurance). Model R² = %.2f.", summary(fit)$r.squared))
+```
+
+```{r fig.width=7, fig.height=5}
+ns |>
+  filter(eps == 0.10) |>
+  mutate(nstar = pmin(n_all80, 600)) |>
+  ggplot(aes(sw, sb, colour = nstar, size = K)) +
+  geom_point(alpha = 0.8) +
+  scale_colour_viridis_c(trans = "log10", name = "N*", option = "plasma") +
+  scale_size_area(max_size = 4) +
+  labs(x = "Within-person noise σ_w", y = "Between-person variation σ_b",
+       title = "N* across the within/between plane (ε = 0.10, all cards, 80% assurance)",
+       subtitle = "Each point is one sampled condition; the other factors vary across points")
+```
+
+What the sweep shows:
+
+* **The qualitative conclusions hold across the whole space.** At ε = 0.10, 95% of cards are ε-correct by N ≈ 10 to 30 in 80% of conditions. Getting every card right with 80% assurance takes a median N of about 130, with a range from about 60 to 190 (10th to 90th percentile). Only 5 of the 320 conditions reach the all-cards criterion with the 15 to 30 participants usually recommended, and these are small card sets with little noise of either kind.
+* **The two biggest levers are the researcher's own choices, not properties of users.** Card count and ε each change N\* by a factor of 2.5 to 3 across their ranges. Halving ε from 0.10 to 0.05 multiplies N\* by about 2.6, and that is an underestimate because 19% of ε = 0.05 conditions need more than 500 participants.
+* **Among user and card-set properties, between-person variation matters most** (×1.8 across its range), ahead of within-person noise (×1.45). The within/between ratio therefore matters, but less than K or ε. In the plot above, low-N\* conditions cluster at low σ_b, especially where σ_w is also low.
+* **Contested cards and a minority subgroup each add about a third** (×1.4 and ×1.3). Contested cards cost less than expected because the indifference zone forgives near-ties: a card the population splits 45/45 can go in either category. A distinct subgroup matters more when it is large and its model is very different.
+* **Number of categories barely matters** (×1.1) once the other factors are held fixed, and heterogeneity in carefulness slightly *reduces* N\* (×0.9). With mean noise held fixed, a spread of carefulness means most participants are a bit better than average.
+* The additive model on log N\* explains `r round(100 * summary(fit)$r.squared)`% of the variance across conditions. Planning N\* from these factors is therefore feasible, which points to a simple calculator as a next step.
+
+# 8. Limitations and next steps
 
 * **Calibration rests on two closed sorts from one research group and one country.** The open-sort component (lumping/splitting and k-means grouping) is a plausible model but is not yet calibrated. The Pechlevanoudis et al. (2023) open-sort data have been standardised to common categories, so they cannot inform participant-level grouping behaviour.
+* **The broad sweep covers closed sorts only.** The open-sort results in Section 5 still vary only τ and σ_b.
 * **D = 3 and balanced home categories are fixed choices.** A higher-dimensional space gives each category more neighbours and spreads confusions more widely.
 * **ε is a researcher choice, not a statistical one.** It should be pre-specified from the IA decision at hand. The results scale smoothly with it (see the planning rule above).
 * **N only buys precision.** A convenience sample of colleagues or panel members estimates the wrong population, however large it is.
