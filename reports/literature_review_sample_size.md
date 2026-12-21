@@ -151,7 +151,7 @@ The resampling literature gives single-dataset point estimates. Cultural consens
 
 ## Corrections to `references.md`
 
-These were found while checking citations and are not applied here, to avoid editing files that another branch may change:
+These were found while checking citations. They have now been applied to `reports/references.md`, except the Wood & Wood item, which could not be checked:
 
 - **Kuric et al. "sole poster" quote.** In Kuric et al., the sentence calling the evidence "a sole poster presented at the Annual Meeting of the Usability Professionals Association" cites **Tullis & Wood (2005)**, "How can you do a card-sorting study with lots of cards?" (UPA 2005, Montreal). That poster is about *card counts*, not the 2004 sample-size study. Using the quote as a critique of Tullis & Wood (2004) misattributes it.
 - **Kuric et al. volume and pages.** The published version is *IJHCI*, **42**(16), 13422–13446 (2026), not 42(1).
