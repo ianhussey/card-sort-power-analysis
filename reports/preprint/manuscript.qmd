@@ -1,8 +1,8 @@
 ---
 title: |
-  The birthday paradox in summary statistics:\
-  How often do error-free studies\
-  report duplicated values?
+  Resampling analyses cannot tell us how many\
+  participants a card sort needs:\
+  A simulation-based alternative
 author:
   - name: Ian Hussey
     email: ian.hussey@unibe.ch
@@ -14,7 +14,13 @@ affiliations:
   - id: unibe
     name: University of Bern
 abstract: |
-  Identical summary statistics in supposedly independent samples are used as a sign of double-counted studies, undeclared reuse of data, or fabrication. Using them as evidence requires knowing how often they occur by chance, and intuitions about coincidences are poor, as the birthday paradox illustrates. Previous work estimated chance probabilities case by case, by simulation, and reported how often identical statistics occur in published trials, without a general account of why. We give one for approximately normal estimates such as means, standard deviations (SDs) and standardised mean differences. A reported statistic has an effective number of values D, the inverse of the probability that two samples report the same rounded value: about 3.5 s/u for a statistic with sampling SD s reported to a rounding unit u, which is typically a few dozen to a few hundred at two decimal places. A search over m comparable values has m(m - 1)/2 chances to match, so repeated single values are expected in almost any realistic search, whereas requiring several independent values to match multiplies their effective numbers of values and makes chance matches rare very quickly. We separate two questions that are usually run together. For screening (how often would a rule flag error-free data?), the answer is the probability of at least one chance match, which shows that single values are too small a unit and that a group's mean and SD suffice only on wide scales. For evidence (how improbable is what was observed?), the answer is a tail probability for an excess number of repeats, or for a partial match of x of J values within one pair of units, adjusted for the pairs searched; the expected number of chance matches is also the prevalence of real duplication that a flag must exceed to be more likely real than chance. Simple corrections extend the results to Likert-type data, whose means and SDs lie on lattices, and to correlated values. Targeted simulations confirmed the approximations and marked their limits: a Poisson reference overstates the evidence in an excess count of matching pairs, and dependence between values inflates partial-match probabilities by a bounded factor. Worked examples show that published case-specific simulations can be replaced by a line of arithmetic. Tools for detecting duplicated data should compare tuples and partial matches rather than single values, report expected chance matches and tail probabilities rather than binary flags, and state the search.
+  Practitioner guidance on how many participants a card sort needs (15, 15–30, 30–50) traces back to one unpublished resampling analysis of a single dataset, and every empirical study since has repeated its design: draw subsets of participants from one sample, correlate each subset's similarity matrix with the full-sample matrix, and recommend the subset size at which the correlation crosses .90 or .95. I show that this design cannot answer the question it is used for. When participants sort completely at random, so that there is nothing to recover, it still recommends a sample size: exactly 81% of whatever was collected at r = .90, and 90% at r = .95. At realistic agreement it can land near a sensible answer, but its output cannot distinguish that case from one where it is badly wrong. As an alternative, I outline a design analysis that simulates card sorts from a generative model of individual sorting, calibrated to raw data from two published closed sorts, and asks at what sample size the decisions a researcher makes from a card sort are correct with a stated probability. There is no single answer. Most cards in a closed sort were placed acceptably with 10–30 participants, but placing every card acceptably with 80% assurance needed a median of about 130 across 320 simulated conditions. The largest influences were the number of cards and the smallest difference in agreement the researcher cares about, followed by how much users differ in their mental models. Because calibration rests on two datasets, these numbers illustrate the approach rather than replace the old rules of thumb. I close with practical guidance for study designers.
+keywords:
+  - card sorting
+  - information architecture
+  - sample size
+  - simulation
+  - power analysis
 format:
   elsevier-pdf:
     keep-tex: true
@@ -55,953 +61,305 @@ knitr:
     dev: cairo_pdf # vector device
 ---
 
-```{r}
-#| include: false
-# Own chunk: R parses a whole chunk before running it, so the locale must be set
-# before any chunk containing non-ASCII string literals (σ, δ, ≥, –) is parsed.
-invisible(Sys.setlocale("LC_ALL", "en_US.UTF-8"))
-```
-
-```{r}
-#| include: false
-knitr::opts_chunk$set(message = FALSE, warning = FALSE)
-
-library(data.table)
-library(ggplot2)
-library(knitr)
-library(scales)
-
-# theme_minimal's light gridlines plus solid x and y axis lines and ticks
-theme_minimal_axes <- function(base_size = 9, ...) {
-  theme_minimal(base_size = base_size, ...) +
-    theme(axis.line  = element_line(colour = "black", linewidth = 0.3),
-          axis.ticks = element_line(colour = "black", linewidth = 0.3))
-}
-theme_set(theme_minimal_axes())
-
-# Results are produced by the scripts in the parent folder (see run_sims.sh):
-#   ../sim_main.R        -> ../results_main.rds        (forest-plot simulation, Appendix C)
-#   ../sim_idealised.R   -> ../results_idealised.rds   (S1, exact-sampling check)
-#   ../sim_correlated.R  -> ../results_correlated.rds  (S1, repeated measures check)
-#   ../sim_search.R      -> ../results_search.rds      (S2, from pairs to searches)
-#   ../sim_partial.R     -> ../results_partial.rds     (S3, partial matches)
-#   ../sim_discrete.R    -> ../results_discrete.rds    (S4, discrete data)
-#   ../sim_inputs.R      -> ../results_inputs.rds      (S6, estimated inputs)
-# ../approx_heuristics.R holds the analytic approximations.
-RDS_MAIN <- "../results_main.rds"
-RDS_EXT  <- "../results_extensions.rds"
-RDS_IDL  <- "../results_idealised.rds"
-RDS_COR  <- "../results_correlated.rds"
-RDS_NEW  <- paste0("../results_", c("search", "partial", "discrete", "inputs"), ".rds")
-for (f in c(RDS_MAIN, RDS_IDL, RDS_COR, RDS_NEW))
-  if (!file.exists(f)) stop("Simulation results not found: ", f, ". Run run_sims.sh first.")
-source("../approx_heuristics.R")
-
-fmt_p <- function(x) ifelse(x == 0, "0", ifelse(x < 0.001, formatC(x, format = "e", digits = 1),
-                                                 formatC(x, format = "f", digits = 3)))
-fmt_range <- function(x) {
-  lo <- fmt_p(min(x)); hi <- fmt_p(max(x))
-  ifelse(lo == hi, lo, paste0(lo, "–", hi))
-}
-pct <- function(x, digits = 0) paste0(formatC(100 * x, format = "f", digits = digits), "%")
-
-type_labels <- c(cont_sd1 = "Continuous, σ = 1", cont_sd10 = "Continuous, σ = 10",
-                 likert1 = "1 item (1–7)", likert5mean = "5 items (1–7), mean",
-                 likert10sum = "10 items (1–5), sum")
-type_labels_tex <- c(cont_sd1 = "Continuous, $\\sigma = 1$", cont_sd10 = "Continuous, $\\sigma = 10$",
-                     likert1 = "1 item (1–7)", likert5mean = "5 items (1–7), mean",
-                     likert10sum = "10 items (1–5), sum")
-outcome_labels <- c(d = "Same Cohen's d", mean = "Same mean in a group", sd = "Same SD in a group",
-                    group_m_sd = "Same M & SD in a group", four = "Both groups' M & SD",
-                    all5 = "Both groups' M & SD + Cohen's d")
-outcome_tex <- c(d = "Same Cohen's $d$", mean = "Same mean in a group", sd = "Same SD in a group",
-                 group_m_sd = "Same M and SD in a group", four = "Both groups' M and SD",
-                 all5 = "Both groups' M and SD + Cohen's $d$")
-n_est <- c(d = 1, mean = 1, sd = 1, group_m_sd = 2, four = 4, all5 = 5)
-outcome_cols <- c(d = "#0072B2", mean = "#56B4E9", sd = "#009E73", group_m_sd = "#E69F00",
-                  four = "#D55E00", all5 = "#CC79A7")
-nscen_labels <- c(fixed20 = "n = 20", fixed100 = "n = 100", varying = "n varies (median 40)")
-
-# main simulation
-res_all <- readRDS(RDS_MAIN)
-res_all[, `:=`(
-  type_f    = factor(type, names(type_labels), type_labels),
-  outcome_f = factor(outcome, names(outcome_labels), outcome_labels),
-  n_f       = factor(n_scen, names(nscen_labels), nscen_labels),
-  het_f     = factor(het, c("none", "realistic"), c("No heterogeneity", "Realistic heterogeneity")),
-  upper95   = qbeta(0.975, hits + 1, R - hits),       # Clopper-Pearson upper bound
-  lower95   = ifelse(hits == 0, 0, qbeta(0.025, hits, R - hits + 1))
-)]
-res <- res_all[dp == 2]   # primary analyses use 2 dp
-R_MAIN <- res_all$R[1]
-
-# analytic approximations for the continuous conditions of the main simulation
-set.seed(1)
-het_par <- list(none = c(0, 0), realistic = c(0.25, 0.2))
-approx_main <- CJ(type = c("cont_sd1", "cont_sd10"), n_scen = c("fixed20", "fixed100", "varying"),
-                  het = c("none", "realistic"), dp = 1:3)[, {
-  sg <- if (type == "cont_sd1") 1 else 10
-  approx_condition(sg, n_draw_fun(n_scen), het_par[[het]][1], het_par[[het]][2], dp = dp)[, -"dp"]
-}, by = .(type, n_scen, het, dp)]
-cmp <- merge(res_all, approx_main, by = c("type", "n_scen", "het", "dp", "k", "outcome"))
-cmp[, ratio := p_approx / p]
-cmp_ok   <- cmp[hits >= 100 & hits <= R - 100]
-cmp_zero <- cmp[hits == 0]
-
-# share of four-estimate matches that also match on Cohen's d (1 dp, >= 50 four-estimate matches)
-q_tab <- dcast(res_all[dp == 1 & outcome %in% c("four", "all5")], type + n_scen + het + k ~ outcome, value.var = "hits")
-q_med <- q_tab[four >= 50, .(q = sprintf("%.2f", median(all5 / four))), by = type][, setNames(q, type)]
-
-# exact-sampling check of the pairwise approximations (Appendix A)
-idl <- readRDS(RDS_IDL)
-idl[, u := 10^-dp]
-idl[, `:=`(a_d   = u / (2 * sqrt(pi) * se_d(n, delta)),
-           a_all = (u / (2 * sqrt(pi) * se_m(n, sigma)))^2 * p_sd_exact(n, n, sigma, u)^2 *
-                   q_d(sigma, u, delta))]
-idl_delta <- merge(idl[delta == 0, .(n, sigma, dp, p0 = p_d)], idl[delta == 0.8, .(n, sigma, dp, p8 = p_d)],
-                   by = c("n", "sigma", "dp"))
-pct_drop_delta <- pct(mean(1 - idl_delta$p8 / idl_delta$p0))
-
-# correlated estimates: exact-sampling check (Appendix A)
-cor_chk <- readRDS(RDS_COR)
-cor_chk[, `:=`(r_am = across_means_sim / across_means_apx, r_as = across_sds_sim / across_sds_apx,
-               r_wm = within_mean_sim / within_mean_apx, r_ws = within_sd_sim / within_sd_apx)]
-cor_r2 <- unlist(cor_chk[dp == 2, .(r_am, r_as, r_wm, r_ws)])
-corr_rng_2dp <- paste0(sprintf("%.2f", min(cor_r2)), "–", sprintf("%.2f", max(cor_r2)))
-corr_max_1dp <- pct(max(abs(1 - unlist(cor_chk[dp == 1, .(r_am, r_as, r_wm, r_ws)]))))
-
-# worked example: the 16 variables of the two animal trials in Bolland et al. (2021, Table 1)
-bol <- fread(text = "variable|sd|u_m|u_sd|b_m|b_sd|b_both
-Weight (Intact)|9.7|1|0.1|9.23|1.2|0.1
-Weight (HxGH)|10.8|1|0.1|8.16|1.15|0.1
-Final weight (Intact)|18.3|0.1|0.1|0.52|0.66|<0.01
-Tibial cortical CSA % (Intact)|1.77|0.01|0.01|0.52|0.66|0.01
-Tibial cortical CSA % (HxGH)|1.89|0.01|0.01|0.49|0.62|0.01
-Periosteal MS/BS (Intact)|9.7|0.1|0.1|0.92|1.28|0.01
-Periosteal MS/BS (HxGH)|3.8|0.01|0.1|0.25|3.25|0.01
-Periosteal MAR (Intact)|0.28|0.01|0.01|3.16|4.46|0.14
-Periosteal MAR (Hx)|0.25|0.01|0.01|3.54|4.84|0.18
-Periosteal MAR (HxGH)|0.68|0.01|0.01|1.3|1.75|0.03
-Periosteal BFR (Intact)|34.3|1|0.1|2.59|0.36|0.01
-Periosteal BFR (HxGH)|64.5|1|0.1|1.33|0.21|<0.01
-Endocortical MS/BS (HxGH)|11.61|0.1|0.01|0.75|0.11|<0.01
-Endocortical MAR (Intact)|0.21|0.01|0.01|4.22|5.83|0.24
-Endocortical MAR (HxGH)|0.34|0.01|0.01|2.66|3.53|0.1
-Endocortical BFR (HxGH)|32.9|0.01|0.1|0.02|0.36|<0.01", sep = "|", colClasses = list(character = "b_both"))
-bol[, a_m := p_pair(0, 2 * se_m(10, sd)^2, u_m)]
-bol[, a_sd := mapply(p_sd_exact, 10, 10, sd, u_sd)]
-bol[, b_both_txt := sub("<", "$<$", b_both)]
-bol_r <- c(100 * bol$a_m / bol$b_m, 100 * bol$a_sd / bol$b_sd)
-bol_med <- sprintf("%.2f", median(bol_r))
-bol_n_within <- sum(abs(bol_r - 1) <= 0.10)
-
-
-# ---- new simulations ----
-library(patchwork)
-srch <- readRDS(RDS_NEW[1]); cnt <- srch$counts; tup <- srch$tuples
-par_res <- readRDS(RDS_NEW[2]); dis <- readRDS(RDS_NEW[3]); inp <- readRDS(RDS_NEW[4])
-
-sci <- function(x, d = 0) {
-  e <- floor(log10(x)); mant <- round(x / 10^e, d)
-  if (mant >= 10) { mant <- mant / 10; e <- e + 1 }
-  if (d == 0 && mant == 1) sprintf("$10^{%d}$", e) else sprintf("$%.*f \\times 10^{%d}$", d, mant, e)
-}
-fmt_lam <- function(x) sapply(x, function(v) if (is.na(v)) "--" else if (v >= 1000 || v < 0.01) sci(v, 1) else
-  formatC(signif(v, 2), format = "fg", big.mark = ","))
-fmt_int <- function(x) formatC(signif(x, 2), format = "d", big.mark = ",")
-cs_infl <- function(x, rho) 1 / sqrt((1 - rho)^(x - 1) * (1 + (x - 1) * rho))
-options(knitr.kable.NA = "--")
-k50_of <- function(D) 0.5 + sqrt(0.25 + 2 * log(2) * D)
-D1 <- function(s) D_normal(se_m(50, s), 0.01); D2 <- function(s) D1(s) / p_sd_exact(50, 50, s, 0.01)
-ns <- c(20, 50, 100, 200); u2 <- 0.01
-Drow <- function(f) c(sapply(ns, function(n) f(n, 1)), sapply(ns, function(n) f(n, 10)))
-D_tab_num <- rbind(Drow(function(n, s) D_normal(se_m(n, s), u2)),
-                   Drow(function(n, s) 1 / p_sd_exact(n, n, s, u2)),
-                   Drow(function(n, s) D_normal(se_d(n, 0), u2)))
-
-# S2: counts and tuples
-cnt[, vmr_pred := 1 + (0.31 * (m - 2) - 1) / D]
-cnt_t <- cnt[lambda >= 0.5 & lambda <= 200]
-any_chk <- unique(cnt[lambda >= 0.01 & lambda <= 5, .(m, D, lambda, p_any)])[, ratio := p_any / (1 - exp(-lambda))]
-tup_ok <- tup[p_sim > 0.01 & p_sim < 0.99][, ratio := p_approx / p_sim]
-size_max <- function(col, a) max(cnt_t[alpha == a][[col]] / a)
-
-# S3: partial matches
-par_res[, ratio := p_sim / p_approx]
-par_ok <- par_res[hits >= 50 & p_approx < 0.2][, bound := cs_infl(x, rho)]
-
-# S4: discrete data (conditions that are not saturated and have at least 100 joint collisions)
-dis[, `:=`(r_m0 = p_m / norm_m, r_m1 = p_m / corr_m, r_s0 = p_sd / norm_sd, r_s1 = p_sd / corr_sd,
-           r_j0 = p_joint / norm_joint, r_j1 = p_joint / corr_joint)]
-dis_ok <- dis[p_m < 0.5 & p_sd < 0.5 & pairs_joint >= 100]
-rng <- function(x, d = 2) sprintf("%.*f to %.*f", d, min(x), d, max(x))
-
-# ---- worked examples ----
-# 1. Zhao et al.: full-row match, groups of 95 and 87, 11 studies (55 pairs); outcome SD and
-#    precision are not known to us, so a range is used
-p_row <- function(s, u) prod(sapply(c(95, 87), function(n) (1 / D_normal(se_m(n, s), u)) * p_sd_exact(n, n, s, u)))
-zh <- CJ(sigma = c(5, 10, 20), u = c(0.1, 0.01))[, p := mapply(p_row, sigma, u)][, lambda := 55 * p]
-zh_mid <- zh[sigma == 10 & u == 0.01]; zh_worst <- zh[which.max(p)]
-
-# 2. Bolland et al.: 39 variable-by-group cells shared by two trials; probabilities for the
-#    16 cells of their Table 1, the other 23 assumed to resemble them on average
-pm39 <- c(bol$a_m, rep(mean(bol$a_m), 23)); ps39 <- c(bol$a_sd, rep(mean(bol$a_sd), 23))
-bol_exp   <- sum(pm39) + sum(ps39)
-bol_tail  <- pb_tail(c(pm39, ps39), 22)
-bol_tail2 <- pb_tail(pmin(1, 2 * c(pm39, ps39)), 22)       # every SD halved
-bol_joint <- pb_tail(pm39 * ps39, 6)
-bol_infl  <- cs_infl(22, 0.5)
-
-# 3. hypothetical forest plot: 30 effect sizes at 2 dp whose SD is 0.30
-set.seed(3)
-ex3_D <- D_normal(0.30, 0.01); ex3_lam <- choose(30, 2) / ex3_D
-ex3_null <- count_null(30, ex3_D, 2e5)
-ex3_mean <- mean(ex3_null$repeats)
-ex3_p4 <- mean(ex3_null$repeats >= 4); ex3_p10 <- mean(ex3_null$repeats >= 10)
-ex3_pois10 <- ppois(9, ex3_lam, lower.tail = FALSE)
-
-# 4. illustrative baseline table: 20 variables, two arms
-ex4_D <- c(rep(3.5, 8), rep(35, 8), rep(350, 4)); ex4_lam <- sum(1 / ex4_D)
-```
+<!--
+Draft, December 2026. Target: International Journal of Human-Computer Interaction (alternatives: IJHCS,
+Behaviour & Information Technology). The bullet-point outline this draft was written from is in outline.qmd.
+Figures are PNGs copied from the rendered reports in ../../code/; they could be regenerated here from
+../../data/outputs/results/*.rds as vector figures before submission.
+-->
 
 # Introduction
 
-## Detecting erroneous and fabricated data
+## The practitioner question
 
-Interest in methods that detect errors and fabrication in published research has grown in recent years. Examples include tests of whether reported means are possible given the sample size and scale [GRIM, @brown_grim_2017], and analyses of whether baseline variables in randomised trials are too similar or too different to be explained by randomisation [@carlisle_data_2017]. These methods share a logic. They define what the data should look like if they were generated honestly and reported accurately, and they flag deviations that are improbable under that null model.
+Card sorting is one of the standard methods of information architecture. Participants group a set of cards, each naming a piece of content or a function, into categories that make sense to them (an open sort) or into categories the researcher provides (a closed sort). The aggregated sorts are then used to design or check a site's navigation, a product's menu structure, or the labels used for both. Every card sort has to recruit some number of participants, and recruitment is usually the main cost, so "how many participants do I need?" is one of the first questions a team asks.
 
-One simple heuristic is *duplication*: identical values appearing where independent data should produce different ones. Identical summary statistics have been used as evidence of problems in several settings: means and SDs repeated across supposedly independent trials or cohorts from the same research group [@bolland_identical_2021], summary statistics that are implausibly similar across conditions [@simonsohn_just_2013], and repeated rows in meta-analyses. Duplicated statistics can arise from:
+Consider a team about to run a closed sort of 40 cards into eight candidate navigation categories for a retail website. If they consult the usual sources, they will be told that 15 participants are enough [@nielsen_card_2004; @mathis_designed_2011], or 15–30 [@hudson_card_2014; @lyssna_card_2023; @maze_card_nd], or 30–50 for a "quantitative" study [@tankala_card_2024; @optimal_workshop_how_2026; @usertesting_best_2026]. None of these sources asks what the sort is for, how many cards it has, or how much the team's users are likely to agree. This paper asks where these numbers come from, whether the analysis behind them can support them, and what a defensible answer would look like.
 
-- the same study counted twice, for example in a meta-analysis;
-- the same data published more than once without the reuse being declared (e.g., in different languages or journals);
-- copy-paste errors during reporting or data extraction; or
-- fabricated data.
+To my knowledge, no power analysis or design analysis for card sorting exists. A search of the HCI, classification, psychology methods and sensory science literatures found only studies that resample a single existing dataset. The nearest principled approaches are in neighbouring fields: precision-based margins of error for single card placements [@sauro_10_2012], sample-size tables from cultural consensus theory [@weller_cultural_2007], and multi-dataset stability studies of consumer sorting [@vidal_stability_2014].
 
-A recent example concerns a meta-analysis of acceptance and commitment therapy for depressive disorders [@zhao_effect_2023]. In a PubPeer thread (<https://pubpeer.com/publications/E358345411CABE616F995B99D10B99>), a commenter noted that two rows of the meta-analysis's data table reported identical means, SDs and sample sizes in both the treatment and control conditions. In reply, the authors confirmed that the two entries came from the same research team's study, published once in Chinese and once in English. The duplication had not been recognised because the Chinese- and English-language databases were searched separately.
+## What card sorts are for
 
-## Duplications may not be as rare as we think
+"How many participants?" has no answer until one says what the sort is for, because different purposes require the data to support different conclusions. Reading the practitioner guidance closely, I found six distinct inferential purposes (@tbl-purposes). All six appear in widely used sources. Discovering structure and placing cards into given categories are described almost everywhere. Diagnosing problem cards and labels appears in Nielsen Norman Group's guidance [@tankala_card_2024], the UXPA *Usability Body of Knowledge* [@uxpa_card_nd] and @spencer_card_2004. Comparing candidate schemes appears in the Interaction Design Foundation's guidance and Hudson's "reference sort" [@hudson_card_2014]. Comparing user segments appears in the UXPA *Body of Knowledge* and in Optimal Workshop's guidance ("compare audience segments"). Harvesting terminology appears in @hudson_card_2014, @maze_card_nd, @user_interviews_card_2025 and @usertesting_best_2026. There are also non-inferential uses, such as building stakeholder consensus or running a workshop, which need no particular sample size [@spencer_card_2004].
 
-Inferences of this kind rest on an implicit assumption: that a duplication is improbable unless something has gone wrong. People are poor at judging the probability of coincidences [@diaconis_methods_1989]. The best-known illustration is the *birthday problem*, often called the *birthday paradox* because its answer is so counterintuitive: in a group of just 23 people, there is a better than 50% chance that two share a birthday, even though there are 365 possible birthdays. The intuition fails because the relevant quantity is not the number of people but the number of *pairs*. With 23 people there are 253 pairs, each of which could match.
+| Purpose | Typical format | What N has to buy | Does the resampling analysis address it? |
+|---|---|---|---|
+| A. Discover structure (which cards go together; how many groups) | Open | Recovery of the population's grouping and number of groups | Loosely: a whole-matrix correlation, not recovery of a partition or of the number of groups |
+| B. Place cards in given categories | Closed or hybrid | Each card's most popular category, within a tolerance | No: it never looks at individual placements |
+| C. Diagnose problem cards or labels | Either | Precision of each card's agreement relative to a cut-off | No |
+| D. Compare candidate schemes | Closed, two arms | Power to detect a difference in fit between schemes | No |
+| E. Compare user segments | Either | Power to detect group differences; N per group | No |
+| F. Harvest terminology | Open | Probability of observing a label used by a share p of users, 1 − (1 − p)^N | No |
 
-Searches for duplicated statistics have the same structure. A table that reports the same statistic for $m$ groups contains $\binom{m}{2}$ pairs that could match, and a meta-analysis's forest plot of $k$ studies contains $\binom{k}{2}$ pairs of studies: 45 for $k = 10$ and 1,225 for $k = 50$. Moreover, the statistics that might match are not spread uniformly over their possible range, and non-uniformity makes matches *more* likely [@munford_note_1977]. Estimates from samples of similar populations cluster around the population value. With $n = 100$ per group, for example, the standard error of Cohen's $d$ is about 0.14, so nearly all estimates fall within about $\pm 0.3$ of the true effect. At two decimal places that is only a few dozen commonly used values: fewer "days" than the birthday paradox has. Chance duplications of a single statistic may therefore be common, and their evidential value low.
+: Purposes of card sorting, what a larger sample has to buy for each, and whether the standard resampling analysis addresses it. {#tbl-purposes}
 
-## Prior work
+Despite this variety, the recommended sample size almost never depends on purpose. The only distinction most sources draw is between "qualitative" (15–30) and "quantitative" (30–50) sorts. Two sources attach a number to a specific purpose: @optimal_workshop_how_2026 asks for "enough participants in each segment" when comparing segments, without giving a number, and @usertesting_best_2026 suggests about 30 per group. @spencer_card_2009 explicitly declines to give a number at all. As @sec-critique shows, the analysis behind the common numbers correlates whole similarity matrices, so at best it bears on purpose A. Applying the same numbers to placement, diagnosis, scheme comparison, segment comparison or terminology borrows them from an analysis that never looked at those questions.
 
-The most direct examination of this question is by @bolland_identical_2021. Authors of trials and cohort studies whose summary statistics had been questioned argued that identical means and SDs were to be expected, because their samples came from homogeneous populations. Bolland and colleagues estimated the chance probability of identical summary statistics in three ways: by simulating data from the reported summary statistics of the studies in question, by repeatedly re-randomising raw data from their own laboratory, and by counting identical statistics between the arms of published trials in the dataset of @carlisle_data_2017. Both an identical mean and an identical SD for a variable in two independent groups was uncommon (less than about 3%) unless values were rounded to one significant figure, rounding mattered more than the size of the SD, and many joint matches were very improbable. Their counts in published trials are informative in their own right. Among 22,020 baseline variables from 3,599 trials, 13.4% of means and 14.9% of SDs were identical in the two arms, and 5.1% matched on both, with rates falling steeply as the number of significant figures rose. Single identical values are evidently common in ordinary, presumably error-free trials.
+## Where the numbers come from
 
-This work established that duplications can be evaluated against a chance model. It leaves three things open. First, its chance probabilities are specific to the variables, sample sizes and rounding of the cases examined, and each new case requires its own simulation. Second, its observed rates are pooled proportions: they show that identical values are common, but not why the rates take the values they do, or how they would change with sample size, the scale of the outcome, reporting precision or the number of values compared. Third, it offers no general way to turn an observation into evidence. The proportion of identical statistics, the summary it used for this purpose, did not consistently distinguish datasets with integrity concerns from control datasets. What is missing is a general account of the base rate of chance duplication.
+The common numbers have a short and traceable history. @tullis_how_2004 presented an analysis of a single open card sort by 168 Fidelity Investments employees at the 2004 Usability Professionals' Association conference. The work was never published as a peer-reviewed paper and no copy is publicly available. Its results are known mainly through @nielsen_card_2004, who reported correlations of about .75 with 5 participants, .90 with 15, .95 with 30 and .98 with 60, read "15 users" off the curve at r = .90, and recommended 30 for large, well-funded projects. Nielsen's own article concedes the limits of this: the advice rests on a single study ("it's always better to have data from multiple companies"), and his team had had good results with as few as 12 users. The threshold of r = .90 that later work adopted comes from this reading of one curve, not from any analysis of what level of agreement a design decision needs.
 
-## Screening and evidence are different questions
+The canonical "15" has a second, independent origin in the same year. @spencer_card_2004, in a widely cited *Boxes and Arrows* guide, recommended 7–10 participants for individual sorts, or five groups of three (15 people) for group sorts, on the basis of expert opinion alone. Their guide is cited more often than Tullis and Wood. The familiar number therefore rests on one dataset and on opinion.
 
-Two questions are usually run together when duplicated values are discussed. The first is a *screening* question: how often would a rule, such as "flag any repeated value" or "flag any repeated row", fire on error-free data? This is a question about the false-positive rate of a rule, and it should guide what tools and checklists look for. The second is an *evidence* question: given what was actually observed, such as nine repeated effect sizes in a forest plot, or 22 identical statistics in two trials' tables, how improbable is it under chance? The two need different quantities. The probability that error-free data contain at least one duplicate answers the first. It cannot answer the second, because it saturates near 1 for single values in any realistic search and says nothing about an excess or a cluster. Treating it as the answer to both leads to over-reading (a single repeated value taken as suspicious) and to under-reading (many repeated values dismissed because "single matches are common").
+Since then, textbooks and the practitioner research literature have repeated these numbers rather than tested them [@courage_card_2005; @hudson_card_2014; @baxter_card_2015]. @wood_card_2008, a short invited editorial in the *Journal of Usability Studies*, reviews current practice without new data. @righi_card_2013, the "card sort analysis best practices" paper from a UXPA workshop, sets no minimum sample size, says that larger online samples give "a measure of statistical validity not provided by small 'n' research", and cites only @tullis_how_2004 on sample size. Of 16 practitioner sources I checked (Supplementary Table S2), every number traces back to Tullis and Wood, to Nielsen, or to no source at all. The newer "30–50 for quantitative studies" band cites Tullis and Wood and @lantz_card_2019 at most, and neither derives it. The only two exceptions are @sauro_10_2012, who reasons from a binomial margin of error for a single card placement, and @spencer_card_2009, who declines to give a number. The UXPA *Usability Body of Knowledge* summarises the state of the evidence candidly: "no clear evidence exists on an appropriate number of participants to use."
 
-A third question, the probability that a flagged case is actually problematic, cannot be answered from base rates at all. It needs the prevalence of real duplication, which is an empirical matter. Base rates do, however, determine how large that prevalence must be for a flag to be credible, and we show how.
+A small empirical literature does exist. Since 2019, at least five studies have revisited the question with new data (@tbl-replications). All of them use the Tullis and Wood design: treat one large convenience sample as the population, draw subsets of size n, and correlate each subset's result with the full-sample result. Their recommendations range from 8–12 participants for closed sorts to about 80–90 for strict agreement between card subsets and full card sets, and each recommendation is bound to the dataset it came from.
 
-## The present study {#sec-intro-present}
+| Study | Venue | Sort type | Data | Agreement metric | Recommendation |
+|---|---|---|---|---|---|
+| @lantz_card_2019 | *Journal of Classification* | Card sorting vs. pairwise ratings | Two earlier studies with the same stimuli | Recovery of the similarity matrix | 10–15 |
+| @pechlevanoudis_how_2023 | INTERACT 2023 | Open | Two e-commerce sites, N = 203 and 210 | Correlation with full sample | 15–20 |
+| @dougalis_how_2025 | CHIGreece 2025 | Closed | E-commerce site, N = 191, 45 cards, 7 categories | Correlation with full sample | 8–12 |
+| @dougalis_determining_2026 | HCII 2026 | Closed | Travel site, N = 185, 38 cards, 8 categories | Mantel r; element-centric similarity | 8–12 |
+| @kuric_card_2026 | *IJHCI* | Open; full card sets vs. 60% subsets | E-commerce and banking card sets, 40 per group | Correlation with full set; bootstrap | 25 (r $\geq$ .90) to 35 (r $\geq$ .95) for subsets; ~80–90 for strict agreement with full-set sorting |
 
-We give a general account of the base rate of chance duplication for summary statistics that are approximately normally distributed across samples: means, SDs and standardised mean differences such as Cohen's $d$, which in medicine is more often called the standardised mean difference (SMD). The base rate is the null hypothesis against which an observed duplication should be judged: the rate at which duplications occur among independent, accurately reported samples (@sec-framework). We address five questions.
+: Empirical sample-size studies of card sorting since 2019. All use the resampling design. {#tbl-replications}
 
-1. *One pair.* What determines the probability that two error-free samples report the same rounded value (@sec-approx)?
-2. *Searching.* How does the number of comparable values searched change the probability that error-free data contain a duplicate (@sec-search)?
-3. *Tuple size.* How many independent values must match jointly for a screening rule to have an acceptably low false-positive rate, and what does a larger tuple cost in missed cases (@sec-search)?
-4. *Evaluating an observation.* How improbable is an observed excess of repeats, a partial match within one pair of units, or a full match (@sec-evaluate)?
-5. *Limits.* When do the approximations fail, and in which direction (@sec-limits)?
+Two further studies speak to how much this kind of answer depends on the domain. @katsanos_cross-study_2019 ran six open sorts across two domains and found cross-study Mantel correlations from .61 to .89 in one domain and .75 to .93 in the other. @harloff_sample_2013 compared how cluster solutions converge as N grows across six free-sorting datasets from different fields and found that convergence depended on the number of clusters, the clustering method and the domain, so that no single number emerged.
 
-The results are analytic. Simulation is used only to validate them and to mark their limits, and each simulation addresses one link in the argument.
+Neighbouring fields have more principled tools. In anthropology, cultural consensus theory models each informant's answers as a function of their competence against a shared answer key, and @weller_cultural_2007 turns this into sample-size tables: at an average competence of .50, about 30 informants are needed per group. In sensory science, where consumers sort or map food products, resampling studies across many datasets find that stability depends on how different the products are, and recommend around 50 consumers for widely different samples [@vidal_stability_2014]. In usability testing, @schmettow_sample_2012 showed that heterogeneity between participants makes "magic numbers" unreliable. None of this work has been applied to card sorting, and no card sort study derives its sample size from an explicit model of how individual sorts arise.
 
-# Framework {#sec-framework}
+## This paper
 
-## The chance model
+This paper makes two claims. The first is a critique: the resampling analysis measures how well part of a dataset agrees with the whole of it, not how well the data recover the structure in the population. It returns an answer even when there is no structure at all, so its output cannot be read as evidence of how many participants a card sort needs. This does not mean the published numbers are wrong. For many real card sorts, agreement is high and the numbers land in a sensible range. The problem is that the method cannot tell anyone whether they are in that situation. The second claim is constructive: the sample size question can be answered by a design analysis, in which one specifies a model of how participants sort, simulates studies of different sizes, and scores them against the decisions the card sort is meant to inform.
 
-By *chance duplication* we mean duplication under the following null model: each unit's reported values are estimates from an independent sample, reported accurately, and the samples come from populations that are similar on the quantities estimated. Units are whatever is being compared, such as the groups in a table or the studies in a forest plot.
+@sec-critique sets out the resampling procedure, derives its behaviour under random sorting, and applies the result to the published studies. @sec-alternative describes a generative model of card sorting calibrated to real data and estimands tied to information architecture decisions. @sec-results reports what the model implies for closed and open sorts. @sec-guidance turns the results into guidance for people designing card sort studies, and @sec-discussion discusses limitations.
 
-This is a deliberately favourable null. Assuming identical populations maximises chance matches, because differences between populations spread the estimates and make coincidences rarer. An observation that is surprising under it is therefore more surprising under any more realistic model with heterogeneous populations, and we treat heterogeneity as a refinement that strengthens a conclusion already reached. Two caveats apply. Discreteness of the data and dependence between values both *raise* chance matches, so ignoring them errs in the other direction; we treat both explicitly. And for choosing a screening rule, the favourable null overstates the false-positive rate, which is the cautious direction for someone building a tool.
+# Why the resampling analysis cannot answer the question {#sec-critique}
 
-## What can be duplicated by chance {#sec-scope}
+## The procedure
 
-We consider duplications of statistics that *estimate* population quantities: means, SDs and Cohen's $d$. Under the null model of independent, error-free samples, these are random variables with known sampling distributions. Given the population and the design, the probability that two samples report the same values can therefore be derived or simulated from first principles. Each is reported rounded to some unit $u$: 0.1 at 1 decimal place (dp), 0.01 at 2 dp, and so on. Rounding is what makes a duplication possible at all, because two continuous values almost never coincide exactly.
+@tullis_how_2004 and every later empirical study follow the same steps:
 
-The same reasoning covers means and SDs of Likert-type scores, once the discreteness of the data is taken into account (@sec-discrete), and other approximately normal estimates on a continuous scale. Some reported numbers need separate comment.
+1. Collect one dataset of M participants.
+2. For each candidate sample size n < M, draw many random subsets of n participants and compute each subset's co-assignment matrix: for every pair of cards, the share of participants who put the two cards in the same group.
+3. Correlate each subset's matrix with the matrix from all M participants, usually with a Mantel (matrix) correlation.
+4. Find the n at which the mean correlation crosses a threshold, usually .90 or .95, and recommend it.
 
-- *Derived statistics.* A statistic computed from others adds little as a match. If Cohen's $d$ is recomputed from the reported, already rounded, means and SDs, as it is by the software behind most forest plots, then two studies with identical descriptives and sample sizes necessarily have identical values of $d$. If $d$ was computed from unrounded data and rounded separately, a match on the descriptives makes a match on $d$ likely but not certain, and requiring it reduces the chance probability by at most a factor of about two (Appendix A). In both cases $d$ is more useful as a check of internal consistency, of the kind included in trustworthiness assessments such as INSPECT-SR [@wilkinson_inspect-sr_2025], than as an additional matching value. We therefore treat $d$ as a single value, which is how readers of a forest plot encounter it.
+The reference in step 3 is not the population. It is the same participants plus some others. A subset of n participants is part of the full-sample matrix, so as n approaches M the correlation approaches 1 as a matter of arithmetic, whatever the population looks like. The resulting curve always rises to 1 at n = M and so must cross any threshold below 1 on the way. A recommendation from this procedure is therefore guaranteed to exist, and its existence is not evidence that anything has been recovered.
 
-- *Sample sizes.* $N$ is a feature of a study's design and recruitment, not an estimate of a population parameter. It is shaped by power analyses, recruitment targets and resources, by conventions and round numbers (e.g., 20, 30 or 50 per group), and by attrition and exclusions. There is no sampling model from which the probability that two studies share the same $N$ could be derived, and sample sizes probably cluster on a small number of common values. Their base rate of duplication is an empirical question. Sample size still enters our analyses, because it determines how precise the estimates are and therefore how often they coincide. Results for samples of equal size give the base rate of duplicated estimates *conditional on* matching sample sizes.
-- *Proportions and counts.* These are discrete: a proportion from $n$ participants is a multiple of $1/n$, and the number of possible values, not the rounding unit, often limits how many distinct values can occur. Their chance of duplication can be computed exactly from the binomial distribution, but it behaves differently from that of continuous estimates, and we do not treat it here.
+## A negative control: participants who sort at random
 
-- *Correlation coefficients.* These are bounded and their sampling SD depends on the population correlation. They could be treated with the same approach after a Fisher transformation, but we do not do so here.
+A simple way to test whether a method measures what it claims to measure is to apply it where the answer is known to be "nothing". If participants sort cards completely at random, there is no shared structure in the population, and a valid method of judging when structure has been recovered should never report that it has, at any sample size.
 
-## Units, elements, tuples and comparable pairs
+Under random sorting the behaviour of the resampling procedure can be derived exactly. Suppose each participant contributes independent noise with variance $\sigma^2$ to each cell of the co-assignment matrix. A subset's matrix averages n participants and the full matrix averages M, and the two share only the n participants in the subset. The variance of a cell in the subset matrix is $\sigma^2$/n, the variance in the full matrix is $\sigma^2$/M, and their covariance is (n/M)($\sigma^2$/n) = $\sigma^2$/M. The expected correlation is therefore
 
-Four terms keep the bookkeeping straight. A *unit* is the thing whose values are compared: a group, or a study. An *element* is one reported number of a unit: a mean, an SD, a Cohen's $d$. A *tuple* is the set of elements that must all match for two units to count as duplicates: a single mean; a group's mean and SD; both groups' means and SDs. Two units form a *comparable pair* on an element if it estimates the same quantity on the same scale in both, so that under the chance model their values come from similar distributions. Only comparable pairs can match by chance with appreciable probability, and only they count. In a baseline table of $V$ variables and $G$ groups, for example, there are $V\binom{G}{2}$ comparable pairs of means, because the mean of one variable is compared with the mean of the same variable in another group and never with that of a different variable.
-
-@fig-matrix shows the structure that every analysis below refers to: pairs of units as rows, elements as columns, and matches as filled cells. Under chance, filled cells are scattered. Reuse of data produces full or nearly full rows. The three ways of evaluating duplication correspond to three ways of reading the matrix. *Tuple matching* asks whether any row is complete. *Partial matching* asks whether any row is unusually full. *Counting* asks whether there are more filled cells than chance predicts.
-
-```{r}
-#| label: fig-matrix
-#| fig-cap: "Schematic of the three patterns of duplication. Rows are pairs of units (e.g., pairs of groups or studies), columns are elements (reported values), and filled cells are identical values. Left: matches scattered as expected by chance. Centre: a partial match, with one pair of units matching on most elements. Right: a full match."
-#| fig-width: 6.5
-#| fig-height: 2.6
-fm <- rbind(data.table(panel = 1, pair = c(2, 5, 7, 9), element = c(3, 7, 1, 5)),
-            data.table(panel = 2, pair = c(2, 8, 10, rep(5, 6)), element = c(6, 2, 4, 1, 2, 3, 5, 6, 8)),
-            data.table(panel = 3, pair = c(1, 4, 9, rep(6, 8)), element = c(4, 7, 2, 1:8)))[, match := TRUE]
-gm <- merge(CJ(panel = 1:3, pair = 1:10, element = 1:8), fm, by = c("panel", "pair", "element"), all.x = TRUE)
-gm[is.na(match), match := FALSE]
-gm[, panel_f := factor(panel, 1:3, c("Scattered single matches", "Partial match", "Full match"))]
-ggplot(gm, aes(element, pair, fill = match)) +
-  geom_tile(colour = "grey55", linewidth = 0.3) +
-  facet_wrap(~panel_f) +
-  scale_y_reverse(breaks = 1:10, expand = c(0, 0)) + scale_x_continuous(breaks = 1:8, expand = c(0, 0)) +
-  scale_fill_manual(values = c(`FALSE` = "white", `TRUE` = "#0072B2"), guide = "none") +
-  coord_equal() +
-  labs(x = "Element (reported value)", y = "Pair of units") +
-  theme(panel.grid = element_blank(), axis.line = element_blank())
-```
-
-## What a departure from chance can mean
-
-Rejecting the chance model licenses one conclusion: these numbers are not independent draws. It does not by itself license a conclusion about error or misconduct. Several mechanisms produce duplicated values, they leave different signatures, and some are benign (@tbl-mechanisms). The signatures determine which patterns are worth testing, namely full rows, nearly full rows and an overall excess, and the benign mechanisms have to be excluded before any inference about integrity is drawn.
-
-| Mechanism | Typical signature | Problematic? |
-|---|---|---|
-| Same study entered twice (e.g., two language versions) | Full row, including $n$, across two units | Error in the synthesis |
-| Same data published twice, undeclared | Full or nearly full rows across articles | Yes |
-| Reused comparison group | One group's M, SD and $n$ repeated across units | Legitimate in multi-arm trials if declared and handled |
-| Overlapping samples (subsets, interim and final reports) | Many near matches, some exact | Depends on declaration |
-| Copy-paste or extraction error | A run of identical cells in adjacent rows or columns | Error |
-| Carried-forward or imputed values | Identical values across time points within a unit | Usually benign |
-| Fabrication by copying and editing | Partial matches clustered in one pair of units | Yes |
-| Shared constants (normative values, a fixed dose) | The same value across many units | Benign, and not an estimate |
-
-: Mechanisms that produce duplicated values, and their signatures. {#tbl-mechanisms}
-
-Any probability also depends on the *search*: the set of comparisons in which a duplicate would have been noticed and reported. The search has two parts. One is the pairs scanned: within a table, across the tables of an article, across the articles of a research group. The other is the patterns that would have counted: a full row, a nearly full row, a repeated value. A duplicate found by scanning must be judged against everything scanned, not against the one pair in which it was found.
-
-# Base rates for one pair of values {#sec-approx}
-
-Two samples report the same value when their estimates fall in the same rounding cell. Let $\pi_c$ be the probability that a sample's estimate falls in cell $c$. The probability that two independent samples from the same population match is the *collision probability* $p = \sum_c \pi_c^2$, and we define the *effective number of values* of the statistic as its inverse,
 $$
-D = \frac{1}{p} = \frac{1}{\sum_c \pi_c^2}.
-$$ {#eq-D}
-$D$ is the number of equally likely "birthdays" that would give the same match rate. Readers may know it as the inverse Simpson index of the distribution of reported values. The definition holds for any distribution, continuous or discrete, and everything that follows about searches, tuples and counts depends on the statistic only through $D$. The normal case is its most useful special case.
-
-## One pair of values
-
-Suppose a statistic $X$ (a Cohen's $d$, a mean or an SD) is approximately normally distributed across samples, with sample $i$'s value $X_i \sim N(\mu_i, s_i^2)$, and is reported rounded to a unit $u$. When $u$ is small relative to the spread $s$, the probability that two independent samples report the same rounded value is
+r = \frac{\sigma^2/M}{\sqrt{(\sigma^2/n)(\sigma^2/M)}} = \sqrt{\frac{n}{M}},
 $$
-p_{ij} \approx u \cdot \phi\!\left(\mu_i - \mu_j;\; s_i^2 + s_j^2\right) = \frac{u}{\sqrt{2\pi(s_i^2+s_j^2)}}\exp\!\left(-\frac{(\mu_i-\mu_j)^2}{2(s_i^2+s_j^2)}\right),
-$$ {#eq-pair}
-where $\phi(x; v)$ is the normal density with variance $v$ (Appendix A). For samples whose statistics have the same distribution, this simplifies to
+
+so the procedure recommends n* = r²M: 81% of the dataset at a threshold of .90, and 90% at .95. This result does not depend on the number of cards, the number of categories or the size of the dataset. Whatever was collected, the procedure recommends a fixed share of it.
+
+I confirmed this by simulation. I generated a dataset of 1,000 participants who each put 40 cards into eight categories at random, and ran the published procedure as if data collection had stopped at M = 30, 60, 120, 250, 500 or 1,000, using the first M participants each time. In every case the curve crossed .90 at 81% of M (24, 49, 97, 202, 405 and 810 participants respectively) and .95 at 90% of M (@fig-random). For comparison I also correlated two independent samples of n participants, which share no one. This correlation stayed at approximately zero at every n, as it should when there is nothing to agree on.
+
+![Participants sorting at random. Coloured lines show the published procedure: the correlation between a subset of n participants and the full dataset of M participants it was drawn from. Dots mark the "recommended" n at r = .90, which is 81% of M in every case. The black line shows the correlation between two independent samples of n participants, which stays near zero because there is no structure to recover.](figures/fig1_random_sorting.png){#fig-random}
+
+## What random sorting would have produced in the published studies
+
+Because r²M is what each published analysis would have returned if its participants had sorted at random, it gives a benchmark for interpreting each published recommendation (@tbl-benchmark). A published recommendation below this benchmark shows that the dataset contained some structure. It says nothing about how much structure, or about how many participants are needed to recover it.
+
+| Study | Dataset size M | Published recommendation | Random-sorting benchmark, r = .90 (0.81M) | r = .95 (0.90M) |
+|---|---|---|---|---|
+| @tullis_how_2004 | 168 | 20–30 (r $\approx$ .93–.95); @nielsen_card_2004: 15 (r = .90) | 136 | 151 |
+| @pechlevanoudis_how_2023 | 203 and 210 | 15–20 | 164 and 170 | 183 and 189 |
+| @dougalis_how_2025 | 191 | 8–12 | 155 | 172 |
+| @dougalis_determining_2026 | 185 | 8–12 | 150 | 167 |
+| @kuric_card_2026, within condition | 40 per group | 5–25 (r $\geq$ .90); 8–31 (r $\geq$ .95) | 32 | 36 |
+
+: Published recommendations and the recommendation the same procedure would have produced had participants sorted at random. {#tbl-benchmark}
+
+*Note.* The benchmark assumes subsampling without replacement, as in Tullis and Wood; studies that resampled differently would have a somewhat different null value. @lantz_card_2019 is omitted because its dataset sizes could not be checked.
+
+Most published recommendations sit well below their benchmarks, which is reassuring as far as it goes: those datasets were not noise. Kuric et al.'s [-@kuric_card_2026] hardest condition, card subsets of a banking site, is an exception. Its recommendations of 25 participants at r $\geq$ .90 and 31 at r $\geq$ .95, from 40 participants per group, sit close to the values random sorting would have produced (32 and 36).
+
+## The obvious objection: real participants are not random
+
+A reader may reasonably reply that real participants agree with each other, and ask whether the procedure works when they do. To check, I repeated the analysis on simulated populations with real structure, using the generative model described in @sec-alternative at three levels of agreement: agreement calibrated to two published closed sorts, and two progressively noisier populations. Because the population is known in simulation, the procedure's recommendation can be compared with the true answer, the n at which a single sample correlates .90 with the population matrix.
+
+At calibrated agreement the procedure happened to land near the truth: it recommended 4–5 participants across all dataset sizes, against a true value of 5. As agreement fell, the recommendation began to track the size of the dataset. In the low-agreement population it ranged from 14 (M = 30) to 33 (M = 1,000) against a true value of 36. In the very-low-agreement population it ranged from 20 to 114 depending only on when data collection stopped, against a true value of 134 (Supplementary Figure S1). The procedure was always too low, because each subset is part of its own reference: the published correlation overstated true recovery in almost every combination of M and n I simulated, by up to .16, and the gap closed only as M grew.
+
+The more important point is that a researcher holding one real dataset cannot tell which of these situations they are in. All four populations, including the one with no structure at all, produce a curve that rises smoothly to 1 and crosses .90. Nothing in that curve distinguishes a case where the answer is about right from one where it is too low by a factor of several, or from one where there is nothing to find. The method is also least informative exactly when the stakes are highest: low agreement is when a study needs more participants, and it is also when overlap inflation dominates the curve.
+
+## Correlation thresholds are not decisions
+
+Even with the overlap removed, a whole-matrix correlation of .90 is a convention rather than a criterion tied to any decision. What a given correlation means depends on how much the co-assignment matrix varies: in a card set with a few very clear groups, a correlation of .90 can coexist with several cards being placed in the wrong category. @sec-lenient shows that this is typical. The question a card sort study actually has to answer is whether the decisions taken from it (where to put each card, which cards to group, which labels to rename) are likely to be right. Answering that requires a model of how individual participants produce their sorts.
+
+# A simulation-based alternative {#sec-alternative}
+
+## Design analysis
+
+A design analysis answers the sample size question the same way a power analysis does. One specifies a plausible population, simulates many studies of each candidate size from it, scores each simulated study on the decision it would lead to, and finds the smallest size at which those decisions are good enough with a stated probability [@gelman_beyond_2014; @morris_using_2019]. The population in this case is a data-generating process (DGP): a model of how a participant produces a card sort. The DGP has to represent the different sources of disagreement between participants, because they respond differently to a larger sample. Some disagreement is momentary noise in how a person reads a card, and averages away quickly. Some comes from people holding genuinely different mental models, so that their disagreements are correlated across cards and average away more slowly. Some comes from cards that are genuinely ambiguous, where more participants only confirm that the population is split. I report the simulations following the ADEMP structure for simulation studies [aims, data-generating mechanisms, estimands, methods, performance measures, @morris_using_2019; @siepe_simulation_2024].
+
+## Why a simple model is not enough
+
+The simplest DGP for a closed sort treats every response as an independent draw: each card has a probability of being placed in each category, and each participant's placement of each card is a fresh draw from those probabilities (for example, from a Dirichlet-multinomial model). My first simulations used such a model. It fits the distribution of agreement across cards well, but it has no people in it: every participant is exchangeable noise.
+
+Raw data from two published closed sorts [a travel site, N = 185, 38 cards, 8 categories, and an e-commerce site, N = 191, 45 cards, 7 categories, @dougalis_how_2025; @dougalis_determining_2026] reject that assumption. I compared two statistics with a permutation null that shuffles each card's placements across participants, which keeps every card's distribution exactly and destroys only structure within people. First, participants differ reliably in how closely they follow the consensus: the spread of participant-level consensus was 1.5 to 2.0 times its null value. Second, borderline cards "travel together" within a person: when someone puts one ambiguous card in an unexpected category, they tend to put its neighbours there too. The spread of co-assignment beyond what independent placements predict was 1.7 to 2.7 times its null value. Both statistics were beyond the null's 99th percentile in both datasets. The independent-response model can match the agreement distribution but produces only a third to a half of the observed excess co-assignment and no more variation in participant consensus than the null (Supplementary Table S1).
+
+## A latent-space model of card sorting
+
+I therefore built a DGP in which people, cards and categories share a common "meaning space" (Supplementary Materials give the formal model). Its intuition is simple. Each category is a point (a prototype) in that space, and each card sits near the category it was written for, though some drift towards a boundary between categories. Each participant perceives every card with some noise, and holds their own slightly shifted version of the category prototypes. In a closed sort, a participant puts each card into the category whose prototype is nearest to where they perceive the card. In an open sort, each participant decides how many groups to form (some people lump, others split) and groups the cards as they perceive them. Formally the closed-sort model is a Thurstonian (multinomial probit) choice model with random effects for participants [@thurstone_law_1927].
+
+The model separates six sources of disagreement, each with a parameter that a researcher can reason about before a study (@tbl-sources). Two operate at the level of the card set: card-set clarity ($\tau$), which controls how far cards drift from the category they were written for, and the share of genuinely contested cards ($\pi_c$) that sit midway between two categories. Four operate at the level of people: momentary within-person noise ($\sigma_w$), heterogeneity in how careful participants are ($\kappa$), idiosyncratic between-person variation in where each person draws category boundaries ($\sigma_b$), and a minority subgroup (a share $\psi$ of participants) that holds a shared alternative mental model, displaced from the majority's by an amount s. The independent-response model contains only the analogues of $\tau$ and $\sigma_w$.
+
+| Source | Parameter | What it represents | Signature in data | Does more N help? |
+|---|---|---|---|---|
+| Card-set clarity | $\tau$ | How far cards drift from the category they were written for | Spread of agreement across cards | Yes; it sets how many cards have small margins |
+| Contested cards | $\pi_c$ | Cards that genuinely sit between two categories (e.g. "Travel insurance" between Finance and Travel) | Agreement near 50/50 on a card, unrelated to how the same person sorts other cards | Rarely needed: either category is acceptable |
+| Within-person noise | $\sigma_w$ | Momentary noise in how a person reads a card | Binomial-like scatter around each card's placement shares | Yes; ordinary sampling error |
+| Carefulness heterogeneity | $\kappa$ | Some participants are more careful than others | Participants differ in how often they match the consensus | Yes |
+| Between-person variation | $\sigma_b$ | Each person's category boundaries are shifted in their own direction | Borderline cards travel together within a person | Yes, but more slowly, because disagreements are correlated within people |
+| Minority subgroup | $\psi$, s | A share of participants holds the same alternative model (e.g. experts vs. novices) | Participants cluster into types who disagree on the same cards | Only partly; the minority still disagrees. Segment the analysis instead |
+
+: Sources of disagreement in card sort data, how each shows up, and whether a larger sample helps. {#tbl-sources}
+
+## Calibration
+
+I fitted the four main parameters ($\tau$, $\sigma_w$, $\sigma_b$, $\kappa$) to each of the two closed-sort datasets by simulated method of moments, matching eight summary statistics: four quantiles of card agreement, two quantiles of the margin between each card's top two categories, and the two dependence statistics described above. Each candidate parameter set was evaluated on 16 freshly simulated card sets of the observed size. Both datasets pointed to the same region for the person-level parameters: $\sigma_w$ $\approx$ 0.2–0.3, $\sigma_b$ $\approx$ 0.1–0.3 and $\kappa$ $\approx$ 0.4–0.8, with the e-commerce data showing more between-person variation than the travel data. Card-set clarity was weakly identified ($\tau$ between 0.3 and 0.7 fitted about equally well), because within-person noise can partly substitute for it. Unlike the independent-response model, the best-fitting latent-space parameters reproduced both dependence statistics as well as the agreement distribution (Supplementary Table S1).
+
+This calibration is thin. It rests on two closed sorts, run by one research group, with participants from one country. I am not aware of other public, participant-level card sort datasets suitable for calibration. Where the data run out, the simulations below vary the parameters over ranges that I consider plausible, and I report how the answer depends on them rather than a single number. The open-sort component of the model has not yet been calibrated; a public open sort of 44 food products by 168 participants [@fletcher_dimensions_2025] will be used for this in a later version.
+
+## Estimands tied to information architecture decisions
+
+A card sort is run to make decisions, so the estimands score the decisions.
+
+**Closed sorts.** After a closed sort, a researcher typically puts each card in the category most participants chose. I score that choice by its *regret*: the share of the population given up by choosing the sample's most popular category instead of the population's. If two categories are within a tolerance $\varepsilon$ of each other in the population, either is an acceptable choice. This is the indifference-zone formulation of selecting the most probable category of a multinomial [@bechhofer_single-sample_1954; @bechhofer_single-sample_1959]. In practical terms, $\varepsilon$ is the smallest difference in agreement between two candidate categories that would change where the researcher puts a card. I use $\varepsilon$ = 0.10 as the default and vary it from 0.05 to 0.15. Two criteria follow:
+
+- *$\varepsilon$-correct placement rate*: the share of cards placed in an acceptable category. The required sample size N* is the smallest N at which this averages at least 95%.
+- *All-cards assurance*: the probability that every card is placed in an acceptable category. N* is the smallest N at which this is at least 80%, by analogy with conventional power.
+
+**Open sorts.** For open sorts the decision is about grouping, so the estimand is pairwise: for each pair of cards whose population co-assignment is more than $\varepsilon$ away from 50%, does the sample correctly say whether most people group the two together? I report the accuracy among pairs that most people group together (N* at 95%) and the assurance that every such decisive pair is called correctly (N* at 80%). I also report the adjusted Rand index (ARI) between a hierarchical clustering of the sample's co-assignment matrix and that of the population, cut at the true number of categories, because that is how many practitioners summarise an open sort.
+
+The Mantel correlation with the population matrix (N* where it reaches .90) is kept for comparison with the literature. These estimands cover purpose B in @tbl-purposes fully and purpose A partly. They do not address diagnosing problem cards, comparing schemes or segments, or harvesting terminology, each of which needs its own estimand.
+
+## Simulation design
+
+The simulations had two parts. The first was a focused grid around the calibrated values. Within-person noise and carefulness heterogeneity were fixed at $\sigma_w$ = 0.25 and $\kappa$ = 0.6. Card-set clarity ($\tau$ = 0.3, 0.5, 0.7) and between-person variation ($\sigma_b$ = 0, 0.2, 0.4) were crossed with the number of cards (K = 20, 40, 80), the number of categories (C = 5, 8) and 13 sample sizes from 5 to 300. Each cell used 200 card sets for closed sorts and 120 for open sorts (K = 20 and 40 only). The second part was a broad sweep of closed sorts over 320 conditions sampled at random from wide ranges of every parameter (K 15–80, C 4–10, $\tau$ 0.2–0.7, $\sigma_w$ 0.1–0.4, $\sigma_b$ 0–0.4, $\kappa$ 0–1, $\pi_c$ 0–0.3, $\psi$ 0–0.4, s 0.2–1.0), with 80 card sets per condition, sample sizes up to 500, and each condition scored at $\varepsilon$ = 0.05, 0.10 and 0.15. In both parts, the population quantities for each card set were computed from 10,000 (closed) or 2,000 (open) simulated participants. All code, cached results and reports are openly available (see Open Materials).
+
+# Results {#sec-results}
+
+## There is no single sample size; it depends on the question
+
+At the calibrated values for a 40-card closed sort with eight categories ($\tau$ = 0.5, $\sigma_b$ = 0.2), the Mantel correlation with the population reached .90 at about N = 10. Placing 95% of cards in an acceptable category took about N = 15. Placing *every* card in an acceptable category with 80% assurance took about N = 100 (@fig-criteria). Across the focused grid, the $\varepsilon$-correct rate reached 95% at N = 5–30, but all-cards assurance took N = 50–150 for 40 cards, and N = 20–200 across card set sizes. The all-cards criterion was the only one on which card count mattered much: every extra card is another chance for one card to sit just outside the indifference zone.
+
+![Three criteria for "enough participants" in a closed sort with eight categories, by between-person variation (columns), card-set clarity (colour) and number of cards (line type). Dashed horizontal lines mark Mantel r = .90, an $\varepsilon$-correct placement rate of 95%, and all-cards assurance of 80%.](figures/fig2_criteria.png){#fig-criteria}
+
+Between-person variation moved the required sample size more than card-set clarity did. With 40 cards and eight categories, increasing $\sigma_b$ from 0 to 0.4 doubled the all-cards N* (from 75 to 150), whereas varying $\tau$ across its range changed it much less. This is because a participant whose category boundary is shifted moves several cards at once, so their disagreements do not average out as quickly as independent noise.
+
+## Mantel r $\geq$ .90 is too lenient {#sec-lenient}
+
+The legacy criterion was satisfied early and said little about decisions. In every cell of the focused grid, the Mantel correlation with the population crossed .90 at N = 5–15. At that sample size, typically 89–96% of cards were placed in an acceptable category, so in a 40-card sort two to four cards were still in a clearly worse category, and the probability that all cards were acceptably placed was usually below 20%. A correlation threshold that looks demanding is a weak guarantee about the decisions a card sort supports.
+
+## What drives the required sample size
+
+The broad sweep confirmed that these patterns hold across a much wider range of conditions. At $\varepsilon$ = 0.10, 95% of cards were acceptably placed by N = 10–30 in 80% of conditions (median 20). Placing every card acceptably with 80% assurance needed a median of 129 participants, with 10th and 90th percentiles of 61 and 191 (@tbl-sweep, @fig-sweep). Only 5 of the 320 conditions reached that criterion with the 15–30 participants usually recommended, and these were small card sets with little noise of either kind.
+
+| $\varepsilon$ | Criterion | 10th pct | 25th pct | Median | 75th pct | 90th pct |
+|---|---|---|---|---|---|---|
+| 0.05 | 95% of cards acceptably placed | 14 | 23 | 35 | 49 | 62 |
+| 0.05 | All cards, 80% assurance | 137 | 229 | 330 | 473 | >500 |
+| 0.10 | 95% of cards acceptably placed | 10 | 14 | 20 | 26 | 29 |
+| 0.10 | All cards, 80% assurance | 61 | 88 | 129 | 161 | 191 |
+| 0.15 | 95% of cards acceptably placed | 7 | 10 | 13 | 16 | 19 |
+| 0.15 | All cards, 80% assurance | 37 | 48 | 67 | 81 | 92 |
+
+: Distribution of the required sample size across 320 sampled closed-sort conditions. {#tbl-sweep}
+
+![Cumulative distribution of the required sample size across 320 sampled closed-sort conditions, for three indifference zones. Left: 95% of cards acceptably placed. Right: every card acceptably placed with 80% assurance. Values beyond 500 are shown at the right edge.](figures/fig3_sweep_distribution.png){#fig-sweep}
+
+To see which factors drive the required sample size, I regressed log N* (all-cards criterion) on all factors jointly. The additive model explained 93% of the variance across conditions, so the required sample size is predictable from a handful of quantities. @tbl-drivers shows the multiplicative change in N* when each factor moves from the bottom to the top of its range with the others held fixed.
+
+The two largest influences were choices the researcher controls. Going from 15 to 80 cards multiplied N* by about 3.0, and halving the tolerance from $\varepsilon$ = 0.10 to 0.05 multiplied it by about 2.6. The latter is an underestimate, because 19% of conditions at $\varepsilon$ = 0.05 needed more than 500 participants and were capped there. Among properties of users and card sets, between-person variation mattered most (×1.8 across its range), followed by within-person noise (×1.45) and card-set clarity (×1.36). Contested cards and a minority subgroup each added about a third (×1.4 and ×1.3). Contested cards cost less than one might expect because the indifference zone forgives near-ties: a card the population splits 45/45 can go in either category. The number of categories barely mattered (×1.1) once the other factors were held fixed. Heterogeneity in carefulness slightly *reduced* N* (×0.9), because with mean noise held fixed, a spread of carefulness means most participants are somewhat better than average.
+
+| Factor (range) | N* multiplier |
+|---|---|
+| Cards, K (15 → 80) | 2.98 |
+| Indifference zone, $\varepsilon$ (0.10 → 0.05) | 2.56 |
+| Between-person variation, $\sigma_b$ (0 → 0.4) | 1.80 |
+| Within-person noise, $\sigma_w$ (0.1 → 0.4) | 1.45 |
+| Contested cards, $\pi_c$ (0 → 0.3) | 1.38 |
+| Card-set clarity, $\tau$ (0.2 → 0.7) | 1.36 |
+| Minority subgroup share, $\psi$ (0 → 0.4, at s = 1) | 1.32 |
+| Categories, C (4 → 10) | 1.08 |
+| Carefulness heterogeneity, $\kappa$ (0 → 1) | 0.90 |
+| Indifference zone, $\varepsilon$ (0.10 → 0.15) | 0.53 |
+
+: Multiplicative effect of each factor on the sample size needed to place every card acceptably with 80% assurance ($\varepsilon$ = 0.10 unless stated), from a regression of log N* on all factors across 320 conditions (R² = .93). {#tbl-drivers}
+
+## Open sorts
+
+Pair decisions in open sorts behaved much like placements in closed sorts. Pairs that most people group together were called correctly 95% of the time by N = 15–25, but getting every decisive pair right with 80% assurance took N = 40–150, and more for larger card sets.
+
+Hierarchical clusterings converged more slowly and less predictably. The mean ARI between the sample's clustering and the population's reached .90 anywhere from N = 20 to beyond 300, and at N = 300 it was still only .89 to .97. When two merges in the population dendrogram are nearly tied, the cut at a given number of groups flips between alternatives until the sample is very large. A single dendrogram from an open sort can therefore be unstable at sample sizes well above current recommendations. Because the open-sort part of the model is not yet calibrated, and the sweep varied only $\tau$ and $\sigma_b$ for open sorts, these results are more provisional than those for closed sorts.
+
+# Practical guidance for card sort study designers {#sec-guidance}
+
+The numbers in @sec-results should not simply replace the old rules of thumb. They come from a model calibrated to two datasets, and their main value is in showing which features of a study drive the answer and by how much. With that caveat, the results support the following guidance.
+
+**Decide what the sort is for.** Getting most cards into a sensible category, getting every card into a sensible category, and producing a stable dendrogram need very different sample sizes, and diagnosing problem cards, comparing schemes or segments, and harvesting terminology need analyses this paper does not provide (@tbl-purposes). Write down the decision the sort will inform before choosing N.
+
+**Set the smallest difference that matters.** For a closed sort, ask: what gap in agreement between two candidate categories would change where I put a card? If two categories are chosen by 45% and 40% of users, does it matter which one the card goes in? That gap, $\varepsilon$, is the single most influential choice in the planning, and it is the researcher's to make, not the data's.
+
+**Use a planning rule for closed sorts.** For a card whose two leading categories are chosen by proportions $p_1$ and $p_2$ of the population, separated by $\delta$ = $p_1$ − $p_2$, a normal approximation gives the sample size needed to pick the better category with probability 1 − $\beta$:
+
 $$
-p \approx \frac{u}{2\sqrt{\pi}\,s} = \frac{1}{D}, \qquad D = \frac{2\sqrt{\pi}\,s}{u} \approx 3.5\,\frac{s}{u}.
-$$ {#eq-equal}
-For a normal statistic, then, $D$ is roughly the number of rounding units the statistic is spread over. It does not depend on the statistic's mean, and it depends on the spread and the rounding only through their ratio $s/u$. Each additional decimal place multiplies $D$ by 10. Larger samples shrink $s$ and so make chance duplications *more* likely.
-
-The approximation assumes that the density of the difference is roughly constant within one rounding unit. Its relative error is about $u^2/(12(s_i^2+s_j^2))$, about 4% even when $s = u$ (Appendix A). It breaks down when the statistic varies less than one rounding unit across samples, in which case nearly every sample reports the same value. Discrete data, whose possible values may be spaced more widely than the rounding unit, need the corrections of @sec-discrete.
-
-## The spread of common estimates
-
-For $n$ participants per group, an outcome with population SD $\sigma$ (in the units in which it is reported) and a true standardised effect $\delta$ between two groups, the sampling SDs are approximately
+N \approx z_{1-\beta}^2\,\frac{p_1 + p_2 - \delta^2}{\delta^2} \;\le\; z_{1-\beta}^2\,\frac{1 - \delta^2}{\delta^2}.
 $$
-s_d \approx \sqrt{\frac{2}{n} + \frac{\delta^2}{4n}}, \qquad s_M = \frac{\sigma}{\sqrt n}, \qquad s_{SD} \approx \frac{\sigma}{\sqrt{2(n-1)}}
-$$ {#eq-se}
-[@hedges_statistical_1985]. The expression for the SD is a large-sample approximation. In small samples the SD's sampling distribution is right-skewed: for normal data its skewness is about 0.17 at $n = 20$ and 0.41 at $n = 5$. The match probability is insensitive to modest skew, however, because it depends only on the overlap of the two densities. The exact distribution of the SD (a scaled $\chi$ distribution) gives a closed-form match probability that differs from the normal approximation by less than 1% for $n \geq 15$ and by about 4% at $n = 5$ (Appendix A). We use the exact form throughout. Non-normal data such as Likert responses are treated in @sec-discrete. Differences between populations (e.g., between-study heterogeneity in a meta-analysis) add the variance of the true values to $s^2$, which spreads the statistic and makes duplication *less* likely. The true effect enters $s_d$ only through the small term $\delta^2/4n$, so it barely affects duplication of Cohen's $d$.
-
-## Discrete data {#sec-discrete}
-
-Many outcomes in psychology and medicine are Likert items or sums and means of them. For such data @eq-equal understates chance matches, for three reasons, each of which has a simple correction (derivations in Appendix A).
-
-*The mean lies on a lattice.* The mean of $n$ scores that are spaced $c$ apart ($c = 1$ for single items and sum scores, $c = 1/L$ for the mean of $L$ items) can only take values spaced $g = c/n$ apart. When this lattice is coarser than the rounding unit, it is the lattice and not the rounding that limits the number of distinct values, and the match probability is that of @eq-equal with $u$ replaced by $g$. With 20 participants, the mean of a single item moves in steps of 0.05, so reporting it to 2 or 3 dp adds no resolution. In general $u$ is replaced by an effective unit $u^* = g\,\{\lfloor r \rfloor^2 (1 - \varphi) + \lceil r \rceil^2 \varphi\}/r$, where $r = u/g$ and $\varphi$ is its fractional part; $u^* = g$ when $g \geq u$ and $u^* = u$ when $u$ is a whole multiple of $g$. One consequence reverses the rule for continuous data. While the lattice is coarser than the rounding unit, $D \propto \sqrt{n}$, so larger samples make chance matches *less* likely. Matches are least likely near $n \approx c/u$ (100 participants for a single item at 2 dp) and become more likely again beyond it.
-
-*The SD varies less than under normality.* Bounded scales are light-tailed, and the sampling SD of an SD depends on the kurtosis $\kappa$ of the scores: $s_{SD} \approx \sigma\sqrt{(\kappa - 1)/(4n)}$, which reduces to the normal result at $\kappa = 3$. Likert-type scores typically have $\kappa$ of about 2.2 to 2.5, which makes identical SDs roughly 10 to 30% more likely than the normal formula implies.
-
-*Given the mean, the SD also lies on a lattice.* When two samples of integer scores have the same mean, their sums of squares can differ only in steps of 2, so their SDs can differ only in steps of about $g_{SD} = c^2/\{(n-1)\sigma\}$. The probability that both the mean and the SD match is therefore the product of the two match probabilities with $u$ replaced by its effective value for $g_{SD}$ in the second. Skewed scores add a small further factor $1/\sqrt{1 - r_{M,SD}^2}$, because the mean and SD of a skewed sample are correlated, $r_{M,SD} \approx \gamma/\sqrt{\kappa - 1}$ for skewness $\gamma$. For a single item with 20 participants this lattice matters more than anything else: a joint match of mean and SD is three to seven times as likely as the product of the separate probabilities, depending on the scale.
-
-We checked these corrections against the match probabilities of `r nrow(unique(dis[, .(type, shape)]))` combinations of scale and response distribution (1, 3, 5 or 10 items; 5 or 7 response options; mean or sum scoring; a centred and a floor-heavy response distribution) at five sample sizes from 10 to 200 (simulation S4; Appendix B). At 2 dp the uncorrected normal formula understated the probability of a joint match of mean and SD by a median factor of `r sprintf("%.1f", median(dis_ok[dp == 2, r_j0]))` and by up to `r fmt_int(max(dis_ok[dp == 2, r_j0]))`. With the corrections, the ratio of simulated to approximate probability ranged from `r rng(dis_ok[dp == 2, r_m1])` for the mean and from `r rng(dis_ok[dp == 2, r_j1])` for the joint match, across all conditions (@fig-limits B). The corrected marginal probability for the SD was within `r pct(max(abs(1 - dis_ok[dp == 2 & n >= 50 & items > 1, r_s1])))` for multi-item scales with $n \geq 50$, and was too low for single items in very small samples, where the SD itself takes few distinct values. Discrete data therefore fit within the same framework: only the calculation of $D$ changes. For cases outside the range we checked, $D$ can be estimated directly by drawing samples of the single statistic from the score distribution (Appendix D), which takes about a second and does not require simulating studies or searches.
-
-## Typical values of $D$
-
-@tbl-D gives $D$ for single means, SDs and values of Cohen's $d$ at 2 dp. Three features matter for everything that follows. First, the numbers are small: a single estimate has only some `r fmt_int(min(D_tab_num))` to `r fmt_int(max(D_tab_num))` effective values, far fewer than the range of values that could in principle be reported. Second, for means and SDs, $D$ is proportional to the outcome's SD $\sigma$ in the units in which it is reported. "Narrow" metrics such as item means and single items have $\sigma$ of about 1; "wide" metrics such as sum scores have $\sigma$ of about 10. This one number captures most of the difference between outcome scales. Cohen's $d$ is the exception: it is standardised, so its $D$ does not depend on the scale. Third, larger samples have fewer effective values, and each decimal place of precision changes $D$ tenfold.
-
-```{r}
-#| label: tbl-D
-#| tbl-cap: "Effective number of values $D$ (@eq-equal) of a single reported mean, SD or Cohen's $d$ at 2 decimal places, by the outcome's SD in reported units ($\\sigma$) and the sample size per group ($n$). Multiply by 10 for 3 decimal places and divide by 10 for 1. For Cohen's $d$, $D$ does not depend on $\\sigma$."
-ns <- c(20, 50, 100, 200); u2 <- 0.01
-Drow <- function(f) c(sapply(ns, function(n) f(n, 1)), sapply(ns, function(n) f(n, 10)))
-D_tab_num <- rbind(Drow(function(n, s) D_normal(se_m(n, s), u2)),
-                   Drow(function(n, s) 1 / p_sd_exact(n, n, s, u2)),
-                   Drow(function(n, s) D_normal(se_d(n, 0), u2)))
-D_tab <- data.table(Statistic = c("Mean", "SD", "Cohen's $d$"), matrix(fmt_int(D_tab_num), 3))
-kable(D_tab, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = paste0("l", strrep("r", 8)),
-      col.names = c("Statistic", rep(paste0("$n = ", ns, "$"), 2))) |>
-  kableExtra::add_header_above(c(" " = 1, "Narrow metric (SD = 1)" = 4, "Wide metric (SD = 10)" = 4)) |>
-  kableExtra::kable_styling(font_size = 9)
-```
-
-# Searching, and the size of the tuple {#sec-search}
 
-## Many pairs: the birthday paradox
+@tbl-planning gives conservative values. Resolving a 20-point gap for one card with 95% confidence needs about 65 participants; resolving a 10-point gap needs about 270. The usual 15–30 participants are enough to resolve gaps of roughly 30 points or more. Applying the rule to the hardest card that still matters, with a correction for the number of such cards, gives a quick upper bound that agrees in order of magnitude with the simulations.
 
-A set of $m$ values of the same statistic from independent samples contains $\binom{m}{2}$ pairs. Treating rare matches across pairs as approximately independent [@arratia_poisson_1990],
-$$
-P(\geq 1 \text{ duplicated pair}) \approx 1 - \exp(-\lambda), \qquad \lambda = \sum_{i<j} p_{ij} = \tbinom{m}{2}\,\bar p,
-$$ {#eq-plot}
-where $\lambda$ is the expected number of duplicated pairs and $\bar p$ is the average of $p_{ij}$ over pairs. A duplication becomes more likely than not at about $m \approx 1.2\sqrt{D}$ values; with $D = 365$ this gives the birthday paradox's 23.
+| Gap to resolve ($\delta$) | 80%, one card | 95%, one card | 95%, each of 5 cards (Bonferroni) |
+|---|---|---|---|
+| 0.10 | 71 | 268 | 536 |
+| 0.15 | 31 | 118 | 236 |
+| 0.20 | 17 | 65 | 130 |
+| 0.25 | 11 | 41 | 82 |
+| 0.30 | 8 | 28 | 55 |
+| 0.40 | 4 | 15 | 29 |
 
-Only pairs of comparable values contribute appreciably to $\lambda$: the same statistic of the same variable, on the same scale, in samples from similar populations. For pairs of values whose expected difference is many times their spread, the exponential term in @eq-pair makes $p_{ij}$ negligible. The number of comparable pairs is therefore what matters, not the number of values reported. The same logic applies to the number of pairs *searched*: a duplication found by scanning a large table, many tables or many articles should be judged against the base rate for everything scanned, not for the one pair in which it was found.
+: Conservative sample size needed to pick the better of two categories separated by $\delta$. {#tbl-planning}
 
-We checked the step from pairs to searches by drawing sets of $m$ rounded normal values directly (simulation S2; Appendix B). Across `r nrow(any_chk)` combinations of $m$ from 5 to 500 and $D$ from 30 to $10^6$ with $\lambda$ between 0.01 and 5, the simulated probability of at least one duplicate was `r rng(any_chk$ratio)` times that given by @eq-plot.
+**Adjust for the card set and the users.** More cards need more participants if every card matters. Diverse users need more participants than homogeneous ones, and more than ambiguous cards do. If users may hold genuinely different models of the domain, such as experts and novices, more participants will not resolve the disagreement: recruit and analyse the segments separately.
 
-## Joint matches
+**Check existing data with disjoint split halves.** Anyone reanalysing an existing card sort to judge whether it was large enough should correlate two non-overlapping groups of participants rather than subsets with the whole. A disjoint split cannot be inflated by overlap: it stays at zero for random sorting and rises only as structure is actually recovered (@fig-random). It is conservative, because both halves are noisy, so two groups of n reach r = .90 at roughly twice the n that one group needs to match the population. It also fixes only the overlap, not the lack of a decision-based criterion.
 
-More generally, suppose two samples report a set of $j$ estimates, and the vector of differences between them, $\boldsymbol\Delta$, is approximately multivariate normal with mean $\boldsymbol\mu_\Delta$ and covariance matrix $\Sigma_\Delta$. The probability that all $j$ rounded estimates match is then approximately
-$$
-P(\text{all } j \text{ match}) \approx u^j\,\phi_j(\boldsymbol\mu_\Delta;\,\Sigma_\Delta),
-$$ {#eq-joint}
-the multivariate analogue of @eq-pair. When the estimates are independent, this is the product of their individual probabilities, so the effective numbers of values multiply. Under normality, the mean and SD of a sample are independent, so the probability that two groups match on both is $p_M \, p_{SD}$. Two independent groups each contribute a mean and an SD, so matching both groups' means and SDs has probability about $p_M^2\,p_{SD}^2$.
+**Treat a single dendrogram with caution.** For open sorts, report how stable the clustering is, for example by bootstrapping participants and showing how often each group appears, rather than presenting one dendrogram as the answer.
 
-When the elements of a tuple are correlated, for example several outcomes measured in the same participants, the multiplication is weakened only by a bounded factor: for correlated normal elements with correlation matrix $R$, the joint probability is the product of the individual probabilities times $1/\sqrt{\det R}$ (@sec-limits). This factor is small next to $D$ unless correlations are very high, so the conclusion stands: each element added to the tuple divides the chance rate by roughly its $D$, which at 2 dp is one to three orders of magnitude.
+**Sample the right population.** A larger sample buys precision, not validity. A convenience sample of colleagues or panel members estimates the wrong population, however large it is.
 
-## The cost of a large tuple
+# Discussion {#sec-discussion}
 
-Larger tuples are not free. A rule that demands a complete tuple catches whole-row copies, but misses copies in which some values were edited, re-extracted from a different source, or reported at a different precision. If each element of a copied row survives intact with probability $1 - \varepsilon$, a tuple of $j$ elements survives with probability $(1 - \varepsilon)^j$: with $\varepsilon = 0.1$, a rule requiring four identical values misses a third of copied rows, and one requiring twelve misses nearly three-quarters. The size of the tuple therefore trades false positives against missed cases. Partial matching (@sec-evaluate) avoids the trade-off, because it does not require the investigator to decide in advance which elements must be identical.
+The resampling analysis behind current card sort sample-size guidance asks how well part of a dataset agrees with the whole of it. That question has an arithmetic answer, r = $\sqrt{n/M}$ when there is no structure, and its answer is always available whether or not the data contain anything worth recovering. The analysis therefore cannot tell a researcher how many participants their card sort needs. A design analysis can, and its answer is "it depends, in predictable ways": on what the sort is for, on how small a difference matters, on the number of cards, and on how much users differ from one another.
 
-## How large a tuple does a search need?
+These results help explain why practice has not obviously failed. Under realistic levels of agreement, 15–30 participants are enough to place most cards in a sensible category, and the resampling curves of published studies happen to land in that range. What those numbers do not provide is confidence that every card is well placed, a stable dendrogram, or any of the other purposes in @tbl-purposes. And because the resampling curve looks equally reassuring whether agreement is high, low or absent, no published study could have told its readers which situation they were in.
 
-@fig-core shows the screening result in one picture: the probability that error-free data contain at least one duplicate, as a function of the number of units searched, for tuples of one, two and four values. For a single mean on a narrow metric, a chance duplicate is more likely than not among `r ceiling(k50_of(tup[sigma == 1 & tuple == 1, D[1]]))` groups, and near-certain among 30. Requiring a group's mean and SD to match moves the curve to the right: a chance duplicate becomes likely only among about `r fmt_int(k50_of(tup[sigma == 1 & tuple == 2, D[1]]))` groups on a narrow metric and about `r fmt_int(k50_of(tup[sigma == 10 & tuple == 2, D[1]]))` on a wide one. Requiring both groups' means and SDs moves it out of the range of any search within an article or a meta-analysis: on a narrow metric a chance duplicate becomes likely only among about `r fmt_int(k50_of(tup[sigma == 1 & tuple == 4, D[1]]))` studies, and on a wide metric among about `r fmt_int(k50_of(tup[sigma == 10 & tuple == 4, D[1]]))`. The simulated points lie on the analytic curves: across the `r nrow(tup_ok)` simulated conditions with probabilities between 0.01 and 0.99, the ratio of approximate to simulated probability ranged from `r rng(tup_ok$ratio)`.
+This critique is not a criticism of the researchers who used the resampling design. It was the established method, it is intuitive, and the studies that used it collected and in some cases shared the data that made the calibration here possible [@dougalis_how_2025]. @kuric_card_2026 already move towards modelling by fitting a parametric curve to their resampling results, and their comparison of full and partial card sets is an important practical question. The point is that the next step should be a generative model rather than another dataset run through the same procedure. The lesson parallels the debate about "magic numbers" in usability testing, where heterogeneity between participants turned a single recommended sample size into a function of the study [@nielsen_mathematical_1993; @schmettow_sample_2012].
 
-```{r}
-#| label: fig-core
-#| fig-cap: "Probability that error-free data contain at least one duplicate, by the number of comparable units searched (log scale) and the number of values that must match jointly. Units are two-group studies with $n = 50$ per group, reported to 2 decimal places, on a narrow metric (outcome SD of 1 reported unit) or a wide metric (SD of 10). Lines are the analytic approximation (@eq-plot); points are simulated (S2). The dashed line marks a probability of 50%."
-#| fig-width: 6.5
-#| fig-height: 3.2
-tuple_labels <- c(`1` = "One value (a mean)", `2` = "Two values (a group's mean and SD)",
-                  `4` = "Four values (both groups' means and SDs)")
-k50_of <- function(D) 0.5 + sqrt(0.25 + 2 * log(2) * D)
-core_lines <- unique(tup[, .(sigma, tuple, D)])[, .(m = 10^seq(log10(2), log10(2e5), length.out = 300)), by = .(sigma, tuple, D)]
-core_lines[, p := 1 - exp(-m * (m - 1) / 2 / D)]
-lab_sigma <- function(s) factor(s, c(1, 10), c("Narrow metric (SD = 1)", "Wide metric (SD = 10)"))
-ggplot(core_lines, aes(m, p, colour = factor(tuple))) +
-  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
-  geom_line(linewidth = 0.6) +
-  geom_point(data = tup, aes(y = p_sim), size = 1.2) +
-  facet_wrap(~lab_sigma(sigma)) +
-  scale_x_log10(breaks = 10^(1:5), labels = c("10", "100", "1,000", "10,000", "100,000")) +
-  scale_y_continuous(labels = percent, limits = c(0, 1)) +
-  scale_colour_manual(values = c(`1` = "#0072B2", `2` = "#E69F00", `4` = "#D55E00"), labels = tuple_labels) +
-  labs(x = "Number of comparable units searched", y = "P(at least one chance duplicate)", colour = NULL) +
-  theme(legend.position = "bottom")
-```
-
-@tbl-bench turns this into benchmarks for searches of typical size, as the expected number of chance duplicates $\lambda$. For small $\lambda$, the probability of at least one chance duplicate is approximately $\lambda$ itself. Three conclusions follow. A single repeated mean or SD is expected in almost every search on a narrow metric, and in many on a wide one. A group's repeated mean and SD is rare enough to mean something within a single table or a small forest plot on a wide metric, but not on a narrow metric, and not in searches across a research group's output. Both groups' means and SDs are rare in any search short of a whole literature. These benchmarks are for 2 dp. At 1 dp every $\lambda$ is larger by a factor of 10 per value in the tuple, so that even four matching values become unremarkable on a narrow metric (multiply the last narrow-metric column by $10^4$).
-
-```{r}
-#| label: tbl-bench
-#| tbl-cap: "Expected number of chance duplicates $\\lambda$ in searches of typical size, for tuples of one value (a mean), two values (a group's mean and SD) and four values (both groups' means and SDs), at 2 decimal places and $n = 50$ per group. For one and two values the units compared are groups; for four values they are two-group studies. All units are assumed comparable (same measure, similar populations), which gives an upper bound. The probability of at least one chance duplicate is $1 - e^{-\\lambda}$, approximately $\\lambda$ when $\\lambda$ is small."
-D1 <- function(s) D_normal(se_m(50, s), 0.01); D2 <- function(s) D1(s) / p_sd_exact(50, 50, s, 0.01)
-bench <- data.table(
-  Search = c("Baseline table, two arms, 20 variables", "Three time points, within arms$^a$",
-             "Forest plot, 10 studies", "Forest plot, 20 studies", "Forest plot, 50 studies",
-             "A research group's 30 studies", "A literature of 10,000 studies"),
-  pairs_g = c(20, 6, 4 * choose(c(10, 20, 50), 2), choose(60, 2), choose(2e4, 2)),
-  pairs_s = c(NA, NA, choose(c(10, 20, 50), 2), choose(30, 2), choose(1e4, 2)))
-infl1 <- c(1, 1 / sqrt(1 - 0.5), rep(1, 5)); infl2 <- c(1, 1 / sqrt((1 - 0.5) * (1 - 0.25)), rep(1, 5))
-bt <- bench[, .(Search, Pairs = formatC(pairs_g, format = "d", big.mark = ","),
-                n1 = fmt_lam(pairs_g * infl1 / D1(1)), n2 = fmt_lam(pairs_g * infl2 / D2(1)), n4 = fmt_lam(pairs_s / D2(1)^2),
-                w1 = fmt_lam(pairs_g * infl1 / D1(10)), w2 = fmt_lam(pairs_g * infl2 / D2(10)), w4 = fmt_lam(pairs_s / D2(10)^2))]
-bt[7, Pairs := "$2 \\times 10^{8}$"]
-kable(bt, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "lrrrrrrr",
-      col.names = c("Search", "Pairs of groups", rep(c("1 value", "2 values", "4 values"), 2))) |>
-  kableExtra::add_header_above(c(" " = 2, "Narrow metric (SD = 1)" = 3, "Wide metric (SD = 10)" = 3)) |>
-  kableExtra::kable_styling(font_size = 8, latex_options = "scale_down") |>
-  kableExtra::footnote(alphabet = "Identical values of the same arm at two time points, for a measure with correlation .5 between time points and no true change (see the section on limits).", threeparttable = TRUE, escape = FALSE)
-```
-
-# Evaluating an observation {#sec-evaluate}
-
-The previous section asked how often error-free data would be flagged. This section asks how improbable a particular observation is under chance. There are three patterns, corresponding to the three readings of @fig-matrix: an excess count of repeats, a partial match within one pair of units, and a full match.
-
-## An excess count of repeats
-
-Among $m$ comparable values, the expected number of matching pairs is $\lambda = \binom{m}{2}/D$. An observed count well above $\lambda$ is evidence that the values are not independent, even when each is a single statistic. This is the sense in which single values can carry evidence: one repeat cannot, but an excess of repeats can.
-
-The reference distribution for the count needs care. The number of matching pairs $W$ is approximately Poisson when matches are rare, and this is accurate for its mean and for the probability of at least one match. It is not accurate for the upper tail when $m$ is not small relative to $D$, because $W$ is clumped: a value that appears three times makes three pairs, and one that appears four times makes six. For rounded normal values the variance of $W$ exceeds its mean by a factor of about $1 + \{0.31(m-2) - 1\}/D$ (Appendix A). In simulation S2 a Poisson reference rejected too often: tests with a nominal size of 1% had true sizes of up to `r pct(0.01 * size_max("size_pairs_pois", 0.01), 1)`, and tests with a nominal size of 0.1% had true sizes of up to `r pct(0.001 * size_max("size_pairs_pois", 0.001), 1)`, so that the evidence was overstated by a factor of up to `r round(size_max("size_pairs_pois", 0.001))` (@fig-limits D). We recommend two alternatives. The first is to obtain the tail probability directly, by drawing sets of $m$ values from the fitted chance model, rounding them, and counting. This is exact for the model, takes under a second, and can be applied to any count statistic. The second, for mental arithmetic, is to count *repeats*, the number of values minus the number of distinct values, so that a value appearing three times counts twice, and to refer the count to a Poisson distribution with mean $\lambda$. In S2 this never rejected too often, and it was very conservative when $m$ was large relative to $D$.
-
-## A partial match within a pair of units
-
-Reuse of data typically shows up as one pair of units that agree on many elements, not all of them. For one pair of units compared on $J$ elements with match probabilities $p_e = 1/D_e$, the number of matching elements under chance has a Poisson-binomial distribution, and the probability of $x$ or more matches, $P_{\text{pair}}(\geq x)$, is its upper tail. It is computed exactly by a short recursion and needs only the $D_e$. For a pair chosen before looking, this is the evidence. For a pair found by scanning $N$ pairs of units, the probability that some pair shows $x$ or more matches is
-$$
-P(\text{some pair matches on} \geq x \text{ of } J) \approx 1 - \exp\{-N \cdot P_{\text{pair}}(\geq x)\}.
-$$ {#eq-partial}
-In simulation S3, with 4 to 40 independent elements and 1, 45 or 1,225 pairs searched, the simulated probabilities were `r rng(par_ok[rho == 0, ratio])` times those given by @eq-partial. When the elements are correlated within a unit, the product form understates the chance probability, by a factor that is bounded by $1/\sqrt{\det R_x}$, where $R_x$ is the correlation matrix of the $x$ matching elements (@sec-limits). The bound should be reported as a sensitivity analysis whenever elements share participants.
-
-## A full match
-
-A full match of a tuple is the special case $x = J$. Its per-pair probability is the product $\prod_e 1/D_e$, and the expected number of chance full matches among $N$ pairs searched is $\lambda = N \prod_e 1/D_e$.
-
-## Accounting for the search, and what a flag is worth
-
-When the search is known, the search-adjusted probability above is the quantity to report. Often it is not known: a duplicate is noticed, and it is unclear how many comparisons would have been reported had they matched. A summary that does not depend on the search is $N^* = 1/p_{\text{pattern}}$, the number of comparable pairs that one would have to search to expect one such match by chance. The reader can compare $N^*$ with any plausible search. A pattern with $N^*$ of a few hundred is unremarkable in any real search; one with $N^*$ of $10^{9}$ would remain surprising had the whole literature been scanned.
-
-The same quantities show what a flag is worth. Suppose a search covers $N$ comparable pairs, that each is a real duplicate with prior probability $\pi$, and that a pair of independent units matches by chance with probability $p$. The expected number of real duplicates is $\kappa = N\pi$ and the expected number of chance matches is $\lambda = Np$. The probability that a given flagged pair is real is then approximately
-$$
-\frac{\kappa}{\kappa + \lambda} = \frac{\pi}{\pi + p}.
-$$ {#eq-ppv}
-The size of the search cancels. Wide searches make flags less trustworthy because $\pi$ falls as the search widens, two arbitrary studies in a literature being much less likely to be copies of each other than two rows of one table, and not because of multiplicity as such. It follows that $\lambda$ is a *break-even prevalence*: a flag is more likely real than chance only if more than $\lambda$ real duplicates are expected in a search of that kind. This is useful without committing to a prior. For a match on both groups' means and SDs at 2 dp in a forest plot of 20 studies on a narrow metric, $\lambda$ is about `r sci(choose(20, 2) / D2(1)^2)` (@tbl-bench), so the flag is credible unless double-counted studies occur in fewer than about one in `r fmt_int(D2(1)^2 / choose(20, 2))` such forest plots. For a repeated mean in the same plot, $\lambda$ is about `r round(4 * choose(20, 2) / D1(1))`, so the flag is worth nothing unless one expects many real duplicates per plot. We do not go further than this. A posterior probability that a case is problematic requires a prevalence that base rates cannot supply.
-
-## Worked examples
-
-Four examples illustrate the calculations (@tbl-examples). Each follows the same steps: define the units, elements and search; obtain $D$ for each element; compute the relevant quantity; vary the inputs; and consider benign explanations.
-
-**A full-row match in a meta-analysis.** In the meta-analysis of @zhao_effect_2023, two of the 11 included studies had identical means, SDs and sample sizes in both arms, with 95 and 87 participants. The units are studies, the tuple is both groups' means and SDs, and the search is the 55 pairs of studies. We do not have the outcome's SD or the reporting precision to hand, so we give a range. For a depression sum score with an SD of 10 reported to 2 dp, the per-pair probability of a full match is about `r sci(zh_mid$p)`, and the expected number of chance matches among the 55 pairs is `r sci(zh_mid$lambda)`. In the least favourable case we considered, an SD of 5 reported to 1 dp, $\lambda$ is still only `r sci(zh_worst$lambda)`. The match was therefore credible as a real duplicate under any reasonable prior, and the authors confirmed it: the same study had been published in Chinese and in English. Here the benign-sounding explanation and the problematic one coincide, since a study counted twice is an error in the synthesis whatever its cause.
-
-**A partial match between two trials.** @bolland_identical_2021 examined two trials in rats, reported as independent, with groups of 10. The trials shared 39 variable-by-group cells, each with a mean and an SD. As reported, 10 means and 12 SDs were identical, six cells on both. Bolland and colleagues simulated the probability of an identical mean, SD or both for the 16 cells with any match. @eq-equal and the exact match probability for SDs reproduce their 32 simulated probabilities of an identical mean or SD closely (median ratio of approximation to simulation `r bol_med`; `r bol_n_within` of 32 within 10%; Appendix B), so each of these probabilities takes one line of arithmetic. The evidence, however, is in the pattern as a whole: one pair of units, $J = 78$ elements, $x = 22$ matches. The denominator must be all 39 cells and not the 16 that matched, because selecting cells for having matched conditions on the outcome. We have match probabilities for 16 cells and assume that the other 23 resemble them on average, which gives an expected `r sprintf("%.1f", bol_exp)` matching statistics under chance. The Poisson-binomial probability of 22 or more is about `r sci(bol_tail)`. Halving every SD, which doubles every match probability, gives `r sci(bol_tail2)`. The variables were measured in the same animals, so their match events are not independent; even the bound for 22 elements with a common correlation of .5, a factor of about `r fmt_int(bol_infl)`, leaves the probability negligible. No search could account for it: $N^*$ exceeds any number of pairs of trials that exist. The inference this licenses is that the two reports do not describe independent samples. Which of the mechanisms in @tbl-mechanisms is responsible is a separate question.
-
-**Repeated effect sizes in a forest plot (hypothetical).** Suppose a forest plot shows 30 values of Cohen's $d$ at 2 dp, with an SD across studies of 0.30. Taking the spread of the reported values as the estimate of $s$ (@sec-limits) gives $D \approx `r round(ex3_D)`$ and $\lambda = \binom{30}{2}/D \approx `r sprintf("%.1f", ex3_lam)`$ matching pairs. Under the fitted chance model the expected number of repeats is `r sprintf("%.1f", ex3_mean)`, and four or more repeats occur in `r pct(ex3_p4)` of plots. Four repeated effect sizes in this plot would be entirely unremarkable. Ten repeats would not be: they occur in about `r sci(ex3_p10, 1)` of plots under chance. An excess of that size would indicate that the effect sizes are not independent draws. It would not say which are problematic, and the next step would be to compare the studies' descriptive statistics for partial or full matches.
-
-**A baseline table.** Consider a two-arm trial with 100 participants per arm and a baseline table of 20 continuous variables, of which eight are reported coarsely ($D \approx 3.5$; for example, an SD of 10 reported to whole numbers), eight moderately ($D \approx 35$) and four finely ($D \approx 350$). These values are illustrative. The expected number of variables with identical means in the two arms is the sum of $1/D_v$, here `r sprintf("%.1f", ex4_lam)` of the 20. Identical baseline means in two or three variables are what an error-free trial of this kind should show.
-
-```{r}
-#| label: tbl-examples
-#| tbl-cap: "Worked examples. $N^*$ is the number of comparable pairs that would have to be searched to expect one such pattern by chance. Probabilities are orders of magnitude; see text for the inputs and their sensitivity."
-ex <- data.table(
-  Example = c("Two rows of a meta-analysis (Zhao et al.)", "Two animal trials (Bolland et al.)",
-              "Forest plot, 30 effect sizes (hypothetical)", "", "Baseline table, 20 variables (illustrative)"),
-  Observed = c("Full match on 4 values", "22 of 78 values match", "4 repeats", "10 repeats", "2 or 3 identical means"),
-  Search = c("55 pairs of studies", "1 pair of trials", "all 435 pairs", "all 435 pairs", "20 pairs of values"),
-  Chance = c(paste0("$\\lambda \\approx$ ", sci(zh_mid$lambda)), paste0("$P \\approx$ ", sci(bol_tail)),
-             paste0("$P = ", sprintf("%.2f", ex3_p4), "$"), paste0("$P \\approx$ ", sci(ex3_p10, 1)),
-             paste0("$\\lambda = ", sprintf("%.1f", ex4_lam), "$")),
-  Nstar = c(sci(1 / zh_mid$p), sci(1 / bol_tail), "--", "--", "--"),
-  Reading = c("Not chance", "Not chance", "Expected", "Not chance", "Expected"))
-kable(ex, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "llllll",
-      col.names = c("Example", "Observed", "Search", "Under chance", "$N^*$", "Reading")) |>
-  kableExtra::kable_styling(font_size = 8, latex_options = "scale_down")
-```
+## Limitations
 
-# Limits of the approximations {#sec-limits}
+The most important limitation is calibration. The model was fitted to two closed sorts, from one research group and one country, and I am not aware of other public participant-level card sort data that could extend it. The ranges in the broad sweep are my judgement of what is plausible, not estimates. The open-sort component, including how people decide how many groups to make, is a plausible model that has not yet been fitted to data, and the open-sort results vary only two parameters. Some modelling choices were fixed: a three-dimensional meaning space and an equal number of cards written for each category. A higher-dimensional space would give each category more neighbours and spread confusions more widely. The indifference zone $\varepsilon$ is a researcher's choice rather than a statistical one; results scale smoothly with it, but they cannot say what it should be. Finally, the estimands cover placement decisions and pairwise grouping. Diagnosing problem cards, comparing schemes or segments, and harvesting terminology each need their own estimand, although the same framework extends to them directly.
 
-The results above rest on approximations. This section states where each fails and in which direction, with one check for each (@fig-limits; details in Appendices A and B).
+## Future work
 
-```{r}
-#| label: fig-limits
-#| fig-cap: "Limits of the approximations. A: ratio of the approximate to the exact-sampling probability that two studies report the same Cohen's $d$, by the ratio of sampling SD to rounding unit (S1). B: ratio of simulated to approximate match probability for Likert-type scores at 2 decimal places, for the normal formula and for the corrected formula, by sample size (S4; each point is one scale and response distribution). C: ratio of simulated to approximate probability of $x$ or more matching elements, by the correlation between elements within a unit; lines are the bound $1/\\sqrt{\\det R_x}$ (S3). D: true size of a test of an excess count with nominal size 1%, relative to nominal, for three reference distributions (S2); values below 0.02 are plotted at 0.02. E: estimated relative to true expected number of chance duplicates $\\lambda$ (median and 5th to 95th percentile), when $\\lambda$ is computed from the reported sample sizes ignoring heterogeneity or from the observed spread of the values (S6). Log scales on all vertical axes."
-#| fig-width: 6.5
-#| fig-height: 7.8
-tt <- theme(plot.title = element_text(size = 9, face = "bold"), legend.position = "bottom",
-            legend.key.size = unit(0.8, "lines"), legend.margin = margin(0, 0, 0, 0))
-h1 <- geom_hline(yintercept = 1, colour = "grey45", linewidth = 0.3)
-pA <- ggplot(idl[, .(su = se_d(n, delta) / u, ratio = a_d / p_d, dp = paste(dp, "dp"))], aes(su, ratio, colour = dp)) +
-  h1 + geom_point(size = 1) + scale_x_log10() + scale_y_log10(limits = c(0.8, 1.25)) +
-  scale_colour_manual(values = c("#D55E00", "#0072B2", "#009E73")) +
-  labs(x = "Sampling SD / rounding unit", y = "Approximate / exact", colour = NULL, title = "A. Coarse rounding") + tt
-dC <- par_ok[x >= 2]
-bC <- CJ(rho = c(0.5, 0.8), x = 2:7)[, bound := cs_infl(x, rho)]
-pC <- ggplot(dC, aes(x, ratio, colour = factor(rho))) + h1 +
-  geom_line(data = bC, aes(y = bound), linewidth = 0.4) + geom_point(size = 1) +
-  scale_y_log10() + scale_x_continuous(breaks = 2:7) +
-  scale_colour_manual(values = c(`0` = "grey30", `0.5` = "#E69F00", `0.8` = "#D55E00")) +
-  labs(x = "Matching elements (x)", y = "Simulated / approximate", colour = "Correlation", title = "C. Dependence") + tt
-dD <- melt(cnt_t[alpha == 0.01], id.vars = c("m", "D"), measure.vars = c("size_pairs_pois", "size_pairs_nb", "size_repeats_pois"))
-dD[, ref := factor(variable, c("size_pairs_pois", "size_pairs_nb", "size_repeats_pois"),
-                   c("Pairs, Poisson", "Pairs, dispersion-corrected", "Repeats, Poisson"))]
-pD <- ggplot(dD, aes(m / D, pmax(value / 0.01, 0.02), colour = ref, shape = ref)) + h1 + geom_point(size = 1.2) +
-  scale_x_log10() + scale_y_log10() +
-  scale_colour_manual(values = c("#D55E00", "#E69F00", "#0072B2")) +
-  labs(x = "Values searched / D", y = "True / nominal size", colour = NULL, shape = NULL, title = "D. Count tails") + tt +
-  guides(colour = guide_legend(nrow = 3))
-dB <- melt(dis_ok[dp == 2], id.vars = c("type", "shape", "n"), measure.vars = c("r_m0", "r_m1", "r_s0", "r_s1", "r_j0", "r_j1"))
-dB[, `:=`(stat = factor(substr(variable, 3, 3), c("m", "s", "j"), c("Mean", "SD", "Mean and SD")),
-          method = factor(substr(variable, 4, 4), c("0", "1"), c("Normal formula", "Corrected")))]
-pB <- ggplot(dB, aes(factor(n), value, colour = method)) + h1 +
-  geom_point(size = 0.8, alpha = 0.7, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.6)) +
-  facet_wrap(~stat) + scale_y_log10() +
-  scale_colour_manual(values = c("#D55E00", "#0072B2")) +
-  labs(x = "n per group", y = "Simulated / approximate", colour = NULL, title = "B. Discrete data") + tt
-inp[, lab := factor(paste0(ifelse(stat == "d", "Cohen's d", "Mean"), ifelse(tau == 0, ", homogeneous", ", heterogeneous")),
-                    c("Cohen's d, homogeneous", "Cohen's d, heterogeneous", "Mean, homogeneous", "Mean, heterogeneous"))]
-pE <- ggplot(inp, aes(factor(m), q50, ymin = q05, ymax = q95, colour = method)) + h1 +
-  geom_pointrange(size = 0.25, linewidth = 0.4, position = position_dodge(width = 0.5)) +
-  facet_wrap(~lab, nrow = 1) + scale_y_log10() +
-  scale_colour_manual(values = c(reported = "#0072B2", spread = "#E69F00"),
-                      labels = c(reported = "From reported n (no heterogeneity)", spread = "From observed spread")) +
-  labs(x = "Number of values (m)", y = "Estimated / true", colour = NULL, title = "E. Estimated inputs") + tt
-(pA + pC + pD) / pB / pE + plot_layout(heights = c(1, 1, 0.9))
-```
+Three extensions would make design analysis practical for card sort studies. First, more public participant-level datasets, across domains and populations, would make calibration much stronger, and are the single most useful contribution the field could make. Second, because the closed-sort model is a multinomial probit with random effects, it can be fitted directly by likelihood, so that a small pilot sort could provide estimates of card-set clarity and between-person variation for a specific study. Sample size could then be planned by simulating from those estimates. Third, the strong fit of a simple additive model to the sweep results (R² = .93) suggests that a calculator taking the number of cards, the number of categories, $\varepsilon$ and an expected level of user diversity could return a planning range without any simulation by the user.
 
-## Coarse rounding
+# Conclusion
 
-@eq-pair assumes that the rounding unit is small relative to the spread of the statistic. Its relative error is of order $u^2/\{12(s_i^2 + s_j^2)\}$, a few percent even when $s = u$. In an exact-sampling check (S1), the approximation for Cohen's $d$ was within a few percent of the simulated probability at every precision, including 1 dp, where the sampling SD is only one to three rounding units (@fig-limits A). The approximation fails when the statistic varies by less than about one rounding unit across samples. Nearly all samples then report the same one or two values, $D$ approaches 1, and a match carries no information at all.
+We should stop asking how many participants card sorting needs in general. The analysis that produced the familiar answers cannot distinguish a structured population from random sorting, so it cannot support them. The better question is how many participants a specific decision needs, and that question can be answered with a model.
 
-## Discrete data
+# Open materials {.unnumbered}
 
-For Likert-type scores the normal formula understates chance matches, slightly for single means and SDs in large samples and by one to two orders of magnitude for joint matches of mean and SD in small samples (@fig-limits B). The corrections of @sec-discrete remove nearly all of the discrepancy. They are less accurate at 1 dp in large samples, where the statistic varies by less than a rounding unit and the coarse-rounding limit applies (ratios of `r rng(dis_ok[dp == 1, r_j1])` for the joint match), and for the marginal SD of single items in samples of 20 or fewer.
+All code, cached simulation results and rendered reports are available at https://github.com/ianhussey/card-sort-power-analysis and will be archived with a DOI on publication. The closed-sort calibration data [@dougalis_how_2025] are downloaded at run time from the authors' repository because they carry no licence. The open-sort data [@fletcher_dimensions_2025] are redistributed under CC BY 4.0.
 
-## Dependence between values {#sec-corr}
+# Supplementary materials {.unnumbered}
 
-Many studies report the same groups at several time points, and many tables report several outcomes from the same participants. Estimates from the same participants are correlated, and correlation raises chance matches in two ways (derivations and an exact-sampling check in Appendix A).
+- Supplementary Figure S1. The resampling procedure's recommended sample size against dataset size, in populations with calibrated, low and very low agreement (from `code/simulation_resampling_critique.qmd`, §5).
+- Supplementary Table S1. Observed dependence statistics in the two closed-sort datasets, their permutation nulls, and the best fits of the independent-response and latent-space models (from `code/simulation_latent_space_dgp.qmd`, §1–2).
+- Supplementary Text S1. Formal specification of the latent-space model and the calibration procedure.
+- Supplementary Table S2. Practitioner sources: purposes described and sample sizes recommended (from `reports/literature_review_sample_size.md`, §2b).
 
-*Across samples*, correlation between the elements of a tuple makes a joint match more likely than the product of the individual probabilities, by the factor $1/\sqrt{\det R}$, where $R$ is the correlation matrix of the differences between the two units' elements. For means, this is the correlation matrix of the outcomes themselves; for SDs of normal data, its entries are squared. The factor is modest unless correlations are high: for two elements with correlation .5 it is 1.15, and for three with correlation .9 about 6. Each additional element still divides the probability by its $D$, which is typically in the dozens to hundreds, so correlated elements make joint matches much rarer, only somewhat less so than independent ones. The same factor bounds the effect on partial matches. In simulation S3, the probability of $x$ or more matching elements exceeded the independence result by a factor close to $1/\sqrt{\det R_x}$ for the $x$ matching elements: `r rng(par_ok[rho == 0.5 & x >= 2, ratio], 1)` times for a correlation of .5 and `r rng(par_ok[rho == 0.8 & x >= 2, ratio], 1)` times for .8, with $x$ from 2 to 7 (@fig-limits C).
-
-*Within a sample*, a value may be identical at two time points of the same group, for example an identical mean at baseline and follow-up. If the measure has correlation $\rho$ between time points and there is no true change, such a match is $1/\sqrt{1-\rho}$ times as likely for a mean as a match between independent groups, and $1/\sqrt{1-\rho^2}$ times for an SD: 1.4 and 1.2 times for $\rho = .5$, and 3.2 and 2.3 times for $\rho = .9$. A true change reduces the probability (@eq-within). Stable measures with little change over time therefore produce identical means and SDs across time points more often than intuition suggests, and such matches are not in themselves suspicious (@tbl-bench).
-
-## Clumping in counts
-
-As described in @sec-evaluate, the number of matching pairs is overdispersed relative to a Poisson distribution when the number of values is not small relative to $D$. The predicted variance-to-mean ratio matched the simulated one closely (Appendix B). The practical consequences are shown in @fig-limits D: with a Poisson reference for the number of pairs, a test with nominal size 1% had a true size of up to `r sprintf("%.1f", size_max("size_pairs_pois", 0.01))` times nominal; a negative binomial reference with the predicted dispersion reduced this to at most `r sprintf("%.1f", size_max("size_pairs_nb", 0.01))` times; and a Poisson reference for the number of repeats never exceeded nominal size. For tuples and wide metrics, where $m$ is much smaller than $D$, clumping is negligible and all three agree.
-
-## Estimated inputs
-
-Users of these results have estimates of $\sigma$ and $n$, not their true values, and usually no estimate of the heterogeneity between populations. Two points follow.
-
-First, errors compound across a tuple. If each element's $D$ is uncertain by a factor $1 + e$, the $D$ of a tuple of $J$ elements is uncertain by $(1 + e)^J$: an error of 25% per element becomes a factor of 2.4 for four elements and about 36 for sixteen. Probabilities for tuples and partial matches should therefore be reported as orders of magnitude, with the inputs varied (for example, every SD halved and doubled, or the next coarser precision), as in the worked examples. Where precision differs between two reports, the coarser governs.
-
-Second, when $m$ comparable values are at hand, such as a column of a table or the effect sizes of a forest plot, their spread can serve as the estimate of $s$: $D \approx 3.5\,SD_{\text{obs}}/u$, where $SD_{\text{obs}}$ is the SD of the reported values. This needs no sample sizes or population SDs and includes heterogeneity automatically. In simulation S6, with sample sizes varying across units, $\lambda$ computed from the reported sample sizes alone was accurate for homogeneous populations and too large by a factor of `r rng(inp[method == "reported" & tau > 0, q50], 1)` for heterogeneous ones, which is the cautious direction when judging a case. $\lambda$ computed from the observed spread was nearly unbiased in both (median ratio to the true value `r rng(inp[method == "spread" & m >= 10, q50])` for $m \geq 10$), but imprecise for small $m$: its 5th to 95th percentile range was `r rng(inp[method == "spread" & m == 10, c(min(q05), max(q95))], 1)` times the true value for 10 values and `r rng(inp[method == "spread" & m == 20, c(min(q05), max(q95))], 1)` for 20 (@fig-limits E). We suggest using the observed spread when there are at least 10 comparable values, and treating the result as accurate to within a factor of about two.
-
-# Discussion
-
-Whether a duplicated summary statistic is evidence of error, undeclared reuse or fabrication depends on how often such duplications occur by chance. For approximately normal estimates the answer follows from three quantities: the effective number of values of each statistic ($D \approx 3.5\,s/u$), the number of values that must match jointly, and the number of comparable pairs searched. Each additional independent value that must match divides the chance base rate by roughly its $D$, one to three orders of magnitude at 2 dp. The same quantities answer two different questions. The probability of at least one chance match describes the false-positive rate of a screening rule. Tail probabilities for an observed count of repeats, or for a partial or full match within a pair of units, describe the evidence in a particular observation.
-
-**A single repeated value is not evidence; an excess of repeated values can be.** A single estimate has only some `r fmt_int(min(D_tab_num))` to `r fmt_int(max(D_tab_num))` effective values at 2 dp, so a chance duplicate is likely among a handful to a few dozen comparable values. In a forest plot of 20 studies of 50 participants per group, about `r round(choose(20, 2) / D_normal(se_d(50, 0), 0.01), 1)` pairs of studies are expected to share a Cohen's $d$, and counter to intuition better-powered studies make this *more* likely. A repeated value should not be flagged as suspicious on its own. That does not make single values uninformative in aggregate: the expected number of repeats is known, and a count far above it is evidence that the values are not independent. The count has to be judged against the right reference distribution, because repeats arrive in clumps and a Poisson reference for the number of matching pairs overstates the evidence.
-
-**A duplicated pair of values, a group's mean and SD, is informative only on some metrics.** On narrow metrics such as item-mean scores, single items, or any outcome whose SD is about 1 to 2 units of the reported scale, chance duplications of a group's mean and SD are common enough in searches of a few dozen groups that they cannot, on their own, indicate a reused control group. On wide metrics such as sum scores, or any outcome whose SD is about 10 or more reported units, they are rare enough to warrant follow-up in a table or a small forest plot. For Likert-type outcomes in small samples they are considerably more common than the normal formula suggests, because the mean and the SD both lie on lattices.
-
-**A duplicated set of four values is strong evidence at typical reporting precision.** At 2 dp, the expected number of chance duplications of both groups' means and SDs is below 0.001 in a forest plot of 50 studies even on a narrow metric, and many orders of magnitude lower on a wide one. This supports using full-row duplication as a signal of a problem, as in the @zhao_effect_2023 example. A derived statistic such as Cohen's $d$ adds little or nothing to such a match and is better used as a check of internal consistency.
-
-**Partial matches capture what full matches miss.** Data that have been reused and edited, or reported at different precisions, rarely produce complete identical rows, and a rule that insists on them misses such cases. The number of matching values within a pair of units, judged against its Poisson-binomial distribution and adjusted for the pairs searched, uses all the evidence without requiring the investigator to guess which values were copied.
-
-**Correlated estimates change the numbers only modestly.** Repeated measures of the same participants make joint matches across independent samples more likely than for independent estimates, but only by a factor of about 1.2 to 6 for two or three time points with correlations up to .9. The same correlations make a duplicated value *within* a sample, between time points, more likely: by a factor of $1/\sqrt{1-\rho}$ when nothing changes, about three times for highly stable measures. Identical baseline and follow-up means in an arm with little change are therefore not in themselves suspicious, especially on narrow scales.
-
-**What the base rates add to the interpretation of @bolland_identical_2021.** Their conclusion that an identical mean and SD are uncommon in two independent groups agrees with our pairwise probabilities: on the variables and rounding they examined, $p_M\,p_{SD}$ was at most about 0.25%. Our results explain several of their findings. Their observation that rounding matters more than the size of the SD is the ratio $s/u$: each significant figure changes $D$ tenfold, whereas SDs of comparable variables rarely differ by that much. The rates they observed in published trials are of the size the base rates predict: a match rate of about 13% for baseline means corresponds to an average $D$ of 7 or 8, which is what coarsely reported baseline variables have (an SD of 10 reported to whole numbers with 100 participants per arm has $D \approx 3.5$; at one decimal place, 35). That 5.1% of variables matched on both the mean and the SD, when the product of the two marginal rates is about 2%, is what pooling over variables with very different $D$ produces, because the coarsely reported variables match on both. This shows why pooled proportions are hard to interpret. It also suggests why the *proportion* of identical statistics failed to distinguish datasets with integrity concerns from controls. Single identical means or SDs are common by chance, so the proportion is dominated by chance and by the mix of reporting precisions. The evidence lies in the excess over the expected count and in clustering within pairs of units, as their own case analysis of the two animal trials illustrates and as the partial-match calculation quantifies.
-
-**Reporting precision matters as much as the outcome metric.** At 1 dp, every value in a tuple has a tenth as many effective values, so a tuple of four is $10^4$ times as likely to match by chance. On a narrow metric this makes even a full-row match unremarkable in a forest plot of a few dozen studies, whereas on a wide metric it remains rare. For discrete outcomes in small samples, finer reporting does not help, because the lattice of the data and not the rounding limits how many distinct values can occur. Investigators should note the precision at which duplicated statistics were reported, which may differ between the original articles and a meta-analysis that extracted them.
-
-**What about matching sample sizes?** Observed duplications often include identical sample sizes, as in the @zhao_effect_2023 example. All of our results are conditional on the sample sizes of the units compared, and so give the base rate of duplicated estimates *given that* two units have the sample sizes they have. A matching $N$ adds evidence beyond this only to the extent that two studies having the same $N$ would itself be surprising. Sample sizes are chosen, not sampled, and probably cluster on common values, so a matching $N$ may often not be very surprising. Its evidential value is an empirical question that our analyses do not address (@sec-limitations).
-
-**What a rejected chance model does and does not show.** An improbable pattern shows that the values are not independent draws. It does not show why. Shared control groups, overlapping samples, carried-forward values and extraction errors all produce duplicates (@tbl-mechanisms), and they have to be excluded by reading the reports and, where possible, asking the authors. Nor does a small probability under chance give the probability that a case is problematic. That requires a prevalence, and the most that base rates provide is the prevalence a flag must exceed to be credible (@eq-ppv).
-
-**Recommendations for investigators.**
-
-- Match the strength of the inference to the base rate of the pattern observed. A repeated single value warrants no concern on its own. A group's repeated mean and SD warrants concern mainly on wide metrics. Repeated full rows warrant concern in almost any context at 2 dp or finer.
-- Compare what was observed with what was expected. For counts, compute $\lambda$ and a tail probability for the number of repeats. For a pair of units that agree on several values, compute the partial-match probability.
-- State the search, and adjust for it. Where it cannot be reconstructed, report $N^*$.
-- Report probabilities for tuples and partial matches as orders of magnitude, with the inputs varied, and allow for dependence between values that share participants.
-- Exclude benign mechanisms before drawing conclusions about integrity.
-
-**Recommendations for duplication-checking tools.**
-
-- Do not flag single repeated values. Flag tuples of several independent values, or pairs of units with an improbable number of matching values.
-- Take the outcome's scale, the reporting precision and the discreteness of the data into account. The same pattern of matches is far more diagnostic for sum scores reported to 2 dp than for item means reported to 1 dp.
-- Report the expected number of chance matches and a tail probability for what was found, based on the number of comparable pairs searched, in place of a binary flag. For approximately normal estimates these are cheap to compute, and for Likert-type data the corrections given here make them so.
-- Treat derived statistics such as Cohen's $d$ as consistency checks, not as additional matches.
-
-More generally, error-detection heuristics should be validated against their null distribution before they are used. Intuitions about coincidences, like intuitions about shared birthdays, can be badly miscalibrated.
-
-## Limitations and future directions {#sec-limitations}
-
-1. **The chance model is a model.** We characterise the null only. We have no model of how data are fabricated or reused, so we can say how improbable a pattern is under chance but not how probable it is under any particular alternative. The favourable null (identical populations) makes our probabilities upper bounds for normal estimates, but only if discreteness and dependence are allowed for.
-2. **Statistics and dependence outside our scope.** We did not treat proportions and counts, correlation coefficients, medians or sample sizes (@sec-scope). The base rate of duplicated sample sizes in particular is unknown, and estimating it empirically would show how much additional evidence a matching $N$ provides. For correlated values we derived results for compound symmetry and gave a bound for the general case; estimates that share participants in other ways, such as overlapping subgroups or a total and its subgroups, need their dependence modelled.
-3. **Discrete data.** The corrections for Likert-type data were checked for scales of 1 to 10 items, 5 or 7 response options, two response distributions and samples of 10 to 200. Other discrete outcomes, and strongly bimodal or ceiling-bound distributions, may behave differently and should be checked by direct calculation (Appendix D).
-4. **Mixed measures and precisions.** Real tables and forest plots combine variables, instruments and reporting precisions. Chance duplications arise among comparable values only, so the relevant search is the number of units per instrument and population, and each element needs its own $D$. Values of Cohen's $d$ recomputed by meta-analysts from rounded descriptives add a further layer of rounding.
-5. **The search is rarely documented.** The adjusted probabilities assume that the search has been described honestly, including the patterns that would have counted. $N^*$ reduces but does not remove this dependence.
-6. **Near matches.** Values that differ by one or two rounding units may also indicate edited copies. We did not treat them. Each tolerance multiplies the chance probabilities by a known factor (about 3 for one unit either side), so the framework extends, but the tolerance would have to be fixed in advance.
-7. **No test against real data.** We did not apply the approximations to a corpus of published data, beyond noting that the rates observed by @bolland_identical_2021 are of the expected size. A per-variable comparison of predicted and observed match rates in such a corpus would be a natural test of the chance model.
-
-## Code and data availability
-
-All code is available in the project folder. `approx_heuristics.R` implements the analytic approximations, the corrections for discrete data, the reference distribution for counts and the partial-match probabilities. The validation simulations are `sim_idealised.R` and `sim_correlated.R` (S1), `sim_search.R` (S2), `sim_partial.R` (S3), `sim_discrete.R` (S4) and `sim_inputs.R` (S6). `sim_main.R` and `sim_extensions.R` (with shared functions in `sim_functions.R`) run the forest-plot simulations (S5; Appendix C). This manuscript is a reproducible Quarto document that generates all tables and figures from the saved results. An interactive Shiny app (`app/`) computes the approximations for user-specified designs.
 
 # References {.unnumbered}
 
 ::: {#refs}
 :::
-
-\newpage
-
-# Appendix A: Derivation and accuracy of the approximations {.unnumbered}
-
-This appendix sketches the derivations behind the equations of the main text and checks the pairwise approximations against an exact-sampling simulation (S1). The results used are elementary, so we give derivations with citations for the standard components rather than formal proofs.
-
-**Rounded values.** Let $X_i$ and $X_j$ be independent, with $\Delta = X_i - X_j$ having density $f_\Delta$. Both are rounded to the nearest multiple of $u$. If the position of $X_i$ within its rounding cell is approximately uniform and independent of $\Delta$, which holds when the spread of $X_i$ is not small relative to $u$, then two values a distance $|\Delta| < u$ apart fall in the same cell with probability $1 - |\Delta|/u$. Hence
-$$
-P(\text{same rounded value}) \approx \int f_\Delta(t)\left(1 - \frac{|t|}{u}\right)_{+} dt \approx u\, f_\Delta(0),
-$$
-where the second step holds when $f_\Delta$ is nearly linear over $(-u, u)$. For normal $X_i \sim N(\mu_i, s_i^2)$ and $X_j \sim N(\mu_j, s_j^2)$, $\Delta \sim N(\mu_i - \mu_j, s_i^2 + s_j^2)$, which gives @eq-pair. A second-order Taylor expansion shows that the relative error of the second step is of order $u^2 / \{12(s_i^2 + s_j^2)\}$, which is about 4% even when $s_i = s_j = u$. This is why the approximations remained accurate at 1 dp. The discrete analogue is the birthday problem with unequal probabilities, in which the probability that two people share a birthday is $\sum_c p_c^2$ rather than $1/365$, and is always larger [@munford_note_1977].
-
-**Searches.** Let $W$ be the number of matching pairs among the $\binom{m}{2}$ pairs of units, with expectation $\lambda = \sum_{i<j} p_{ij}$. When the $p_{ij}$ are small and the dependence between pairs (which arises only through shared units) is weak, $W$ is approximately Poisson, so $P(W \geq 1) \approx 1 - e^{-\lambda}$ [@arratia_poisson_1990; @diaconis_methods_1989]. This gives @eq-plot. For identically distributed units $\lambda = \binom{m}{2}/D$, and setting $P(W \geq 1) = 0.5$ gives $m \approx \tfrac12 + \sqrt{\tfrac14 + 2D\ln 2} \approx 1.18\sqrt{D}$.
-
-**Dispersion of the number of matching pairs.** Let $I_{ij}$ indicate that units $i$ and $j$ match. Indicators for disjoint pairs are independent. For two pairs that share a unit, $\mathrm{Cov}(I_{ij}, I_{ik}) = \sum_c \pi_c^3 - (\sum_c \pi_c^2)^2$, which is zero when all cells are equally likely and positive otherwise. For rounded normal values, $\sum_c \pi_c^3 \approx u^2\int f^3 = u^2/(2\sqrt{3}\,\pi s^2)$ and $(\sum_c \pi_c^2)^2 \approx u^2/(4\pi s^2)$, so the covariance is about $0.155/D^2$. There are $m(m-1)(m-2)$ ordered pairs of pairs that share a unit, so
-$$
-\frac{\mathrm{Var}(W)}{E(W)} \approx 1 - \frac{1}{D} + \frac{2(m-2)\,0.155}{D} = 1 + \frac{0.31(m-2) - 1}{D}.
-$$
-Higher moments are inflated further, which is why a negative binomial reference with this variance still understates the far tail.
-
-**Sampling SDs.** For two groups of $n$, the large-sample variance of Cohen's $d$ is $2/n + \delta^2/(4n)$ [@hedges_statistical_1985]. The variance of a group mean is $\sigma^2/n$. Under normality, $SD = \sigma\sqrt{\chi^2_{n-1}/(n-1)}$, and since $\mathrm{Var}\{\chi^2_{\nu}/\nu\} = 2/\nu$, the delta method gives $\mathrm{Var}(SD) \approx \sigma^2/\{2(n-1)\}$. Because the SD is skewed in small samples, we instead use its exact density with $\nu = n - 1$,
-$$
-f_\nu(x) = \frac{2}{\Gamma(\nu/2)}\left(\frac{\nu}{2\sigma^2}\right)^{\nu/2} x^{\nu-1}\exp\!\left(-\frac{\nu x^2}{2\sigma^2}\right).
-$$
-For two SDs from populations with the same $\sigma$, $\int f_{\nu_i} f_{\nu_j}\,dx$ reduces to a gamma integral, giving
-$$
-p_{SD} \approx u \int f_{\nu_i}(x) f_{\nu_j}(x)\,dx = \frac{u}{2}\, c_{\nu_i} c_{\nu_j}\, \Gamma\!\left(\frac{\nu_i+\nu_j-1}{2}\right) a^{-(\nu_i+\nu_j-1)/2},
-$$
-where $c_\nu = 2(\nu/2\sigma^2)^{\nu/2}/\Gamma(\nu/2)$ and $a = (\nu_i + \nu_j)/(2\sigma^2)$. For $\nu_i = \nu_j$, the ratio of this to the normal approximation is $1.041$ at $n = 5$, $1.016$ at $n = 10$, $1.007$ at $n = 20$ and $1.001$ at $n = 100$. The mean and SD of a normal sample are independent, so their joint match probability is the product of their separate match probabilities. If a study's true value varies across studies with SD $\tau$, the statistic's marginal variance is $s^2 + \tau^2$, so $s_i^2 + s_j^2$ in @eq-pair becomes $s_i^2 + s_j^2 + 2\tau^2$. When studies differ in $n$, @eq-pair is averaged over pairs of studies.
-
-**Discrete data.** *Lattice of the mean.* Suppose a statistic takes values on a lattice with spacing $g$, with probabilities approximately $g f(x)$ for a smooth density $f$. A rounding cell of width $u$ contains $k$ lattice points, where $k$ is $\lfloor r \rfloor$ or $\lceil r \rceil$ with $r = u/g$, and has probability approximately $k g f$. Summing squared cell probabilities, and noting that a fraction $\varphi = r - \lfloor r \rfloor$ of cells contain $\lceil r \rceil$ points, gives $\sum_c \pi_c^2 \approx u^* \int f^2$ with $u^* = g\{\lfloor r \rfloor^2(1-\varphi) + \lceil r \rceil^2\varphi\}/r$. *Kurtosis.* For independent scores with variance $\sigma^2$ and kurtosis $\kappa$, $\mathrm{Var}(S^2) \approx \sigma^4(\kappa - 1)/n$, and the delta method gives $\mathrm{Var}(SD) \approx \sigma^2(\kappa-1)/(4n)$. *Correlation of mean and SD.* $\mathrm{Cov}(M, S^2) = \mu_3/n$, so $\mathrm{Corr}(M, SD) \approx \gamma/\sqrt{\kappa-1}$ for skewness $\gamma$, and by @eq-joint the joint match probability is inflated by $1/\sqrt{1 - \mathrm{Corr}^2}$. *Lattice of the SD given the mean.* For scores that are multiples of $c$, $(\sum x^2)/c^2$ has the same parity as $(\sum x)/c$. Given the sum, the sum of squares therefore moves in steps of $2c^2$, and $SD = \sqrt{(\sum x^2 - nM^2)/(n-1)}$ moves in steps of about $2c^2/\{2(n-1)\,SD\} \approx c^2/\{(n-1)\sigma\}$.
-
-**Group matches.** A pair of studies contributes four pairs of groups: control–control, treatment–treatment and two control–treatment pairs. In the main simulation's realistic heterogeneity condition, the study baseline means vary with SD $\tau_\mu$ and the effects with SD $\tau_\delta$ (latent SD units), so in the outcome's units:
-
-- the difference between two control means has variance $2s_M^2 + 2\tau_\mu^2\sigma^2$;
-- the difference between two treatment means has variance $2s_M^2 + 2(\tau_\mu^2 + \tau_\delta^2)\sigma^2$;
-- the difference between a control and a treatment mean has expectation $\delta\sigma$ and variance $2s_M^2 + (2\tau_\mu^2 + \tau_\delta^2)\sigma^2$.
-
-The expected number of matching groups per pair of studies is $p_{SD}$ times the sum of the four mean-match probabilities from @eq-pair, and this replaces $p_{ij}$ in @eq-plot.
-
-**Four and five statistics.** The two mean differences of a pair of studies share the baseline heterogeneity, so the probability that both means match is $u^2 / (2\pi\sqrt{\det \Sigma})$, where $\Sigma$ is the covariance matrix of the control and treatment mean differences (covariance $2\tau_\mu^2\sigma^2$). Without heterogeneity this is $p_M^2$. Given that the four descriptives fall in the same rounding cells, their unrounded within-cell differences are approximately triangular on $(-u, u)$ with variance $u^2/6$. The resulting difference in Cohen's $d$ is approximately
-$$
-\Delta_d \approx \frac{\Delta_{M_2} - \Delta_{M_1}}{\sigma} - \frac{d\,(\Delta_{SD_1} + \Delta_{SD_2})}{2\sigma}, \qquad \mathrm{SD}(\Delta_d) \approx \frac{u}{\sigma}\sqrt{\frac{1 + d^2/4}{3}}.
-$$
-Two values of $d$ a distance $\Delta_d$ apart share a rounding cell of width $u_d$ with probability $(1 - |\Delta_d|/u_d)_+$. Treating $\Delta_d$ as normal with SD $r u_d$,
-$$
-q_d = 2\Phi(1/r) - 1 - r\sqrt{2/\pi}\left(1 - e^{-1/(2r^2)}\right) \approx 1 - r\sqrt{2/\pi}.
-$$
-When the means and $d$ are reported to the same precision ($u = u_d$) and $d$ is small, $r \approx 1/(\sqrt3\,\sigma)$, giving $q_d \approx 1 - 0.46/\sigma$.
-
-**Derived statistics.** A statistic derived from others, such as Cohen's $d$ computed from two groups' means and SDs, adds less. Matching rounded descriptives can hide unrounded differences of up to one rounding unit, which can still change the rounded $d$, so a matching $d$ is not guaranteed. If $q_d$ is the probability that Cohen's $d$ also matches given that the four descriptives do, then matching all five has probability about $p_M^2\,p_{SD}^2\,q_d$. When the means and $d$ are reported to the same precision, $q_d \approx 1 - 0.46/\sigma$: about one half for $\sigma = 1$, and close to 1 for $\sigma \geq 10$; this is the factor $q_d$ derived above.
-
-**Partial matches.** For one pair of units, the match indicators of independent elements are independent Bernoulli variables with probabilities $p_e$, so their sum is Poisson-binomial. Its distribution is obtained by convolving the $J$ two-point distributions in turn. Over $N$ pairs of units, the number of pairs with $x$ or more matches is approximately Poisson with mean $N \cdot P_{\text{pair}}(\geq x)$ when that probability is small, which gives @eq-partial. If the elements are correlated, the probability that a given set of $x$ elements all match is, by @eq-joint, $\prod p_e/\sqrt{\det R_x}$, where $R_x$ is the correlation matrix of the differences in those elements. Summing over sets of size $x$ shows that the tail probability is inflated by at most about the largest such factor.
-
-**Break-even prevalence.** With $N$ pairs, each independently a real duplicate with probability $\pi$ (matching with probability near 1) or a chance match with probability $p$, the expected numbers of flagged pairs of the two kinds are $N\pi$ and $N(1-\pi)p \approx Np$, and the proportion of flagged pairs that are real is $\pi/(\pi + p)$ to first order.
-
-**Accuracy.** We checked the pairwise approximations against an exact-sampling simulation of idealised studies (`sim_idealised.R`). For each of 32 conditions crossing the true effect $\delta$ (0, 0.2, 0.5, 0.8), $n$ per group (20, 50, 100, 200) and $\sigma$ (1, 10), 4 million studies were drawn from the exact sampling distributions of the group means and SDs and rounded to 1, 2 and 3 dp. The pairwise probability was estimated from the counts $c_v$ of each distinct rounded value (or combination of values) as $\sum_v c_v(c_v - 1)/\{N(N-1)\}$, which is equivalent to comparing all $\approx 8 \times 10^{12}$ pairs. @tbl-appendix-check shows that the approximations were accurate to within a few percent for Cohen's $d$, and to within about 30% for all five statistics, with the largest errors at 1 dp, where the SDs of large samples are narrower than the rounding unit. The same simulation shows that the true effect barely matters: from $\delta = 0$ to $\delta = 0.8$, the pairwise probability of a duplicated Cohen's $d$ fell by only `r pct_drop_delta` on average.
-
-```{r}
-#| label: tbl-appendix-check
-#| tbl-pos: "H"
-#| tbl-cap: "Ratio of the analytic approximation to the exact-sampling estimate of the pairwise probability of a duplication: range across the 16 conditions ($\\delta \\times n$) for each $\\sigma$ and precision. For all five statistics, only estimates based on at least 100 matching pairs of simulated studies are included; the number of included conditions is given in brackets."
-chk <- idl[, .(
-  d = sprintf("%.2f–%.2f", min(a_d / p_d), max(a_d / p_d)),
-  all = {
-    ok <- n_matching_pairs_all >= 100
-    if (any(ok)) sprintf("%.2f–%.2f (%d)", min((a_all / p_all)[ok]), max((a_all / p_all)[ok]), sum(ok)) else "– (0)"
-  }), by = .(sigma, dp)]
-setorder(chk, sigma, dp)
-chk[, `:=`(sigma = ifelse(dp == 1, as.character(sigma), ""), dp = paste(dp, "dp"))]
-kable(chk, booktabs = TRUE, escape = FALSE, align = "llrr",
-      col.names = c("$\\sigma$", "Precision", "Cohen's $d$", "Both groups' M/SD + Cohen's $d$"))
-```
-
-**Correlated estimates.** *Across independent samples.* Two independent studies (or groups) each report the group's means at all $T$ time points. The differences between their means have correlation matrix $R$, with $\rho$ off the diagonal, so by @eq-joint the probability that all $T$ means match is $p_M^T/\sqrt{\det R}$. Sample SDs (and variances) from bivariate normal data correlate about $\rho^2$, so the probability that all $T$ SDs match is $p_{SD}^T/\sqrt{\det R^{(2)}}$, where $R^{(2)}$ has $\rho^2$ off the diagonal. Means and SDs remain independent of each other. Correlation therefore makes joint matches more likely than for independent estimates, by the inflation factors in @tbl-corr. These are modest unless correlations are high: for two time points and $\rho = .5$, joint matches of means are only 15% more likely than for independent estimates, and for three time points and $\rho = .9$ about six times more likely. Since each additional time point divides the probability by about $D$, which is typically in the dozens to hundreds, correlated time points still make joint matches much rarer.
-
-*Within a sample.* A duplication may also occur between time points of the same group, for example an identical mean at baseline and follow-up. If the true change is $\Delta\mu$, the difference between the two sample means has variance $2s_M^2(1-\rho)$, so
-$$
-p_{\text{within}} \approx u \cdot \phi\!\left(\Delta\mu;\; 2 s_M^2 (1-\rho)\right),
-$$ {#eq-within}
-and for SDs, with no true change in SD, $p_{SD}/\sqrt{1-\rho^2}$. Without true change, a within-group match of means is therefore $1/\sqrt{1-\rho}$ times as likely as a match between independent groups: 1.4 times for $\rho = .5$ and 3.2 times for $\rho = .9$ (@tbl-corr). A true change reduces it, through the exponential term in @eq-within, once the change is large relative to $s_M\sqrt{2(1-\rho)}$. Stable measures with little change over time therefore produce identical means and SDs across time points more often than intuition might suggest.
-
-For a group of $n$ measured at $T$ time points with correlation matrix $\sigma^2 R$, the vector of sample means is $N(\boldsymbol\mu, \sigma^2 R/n)$ and is independent of the sample covariance matrix. The difference between two independent samples' mean vectors is therefore $N(\mathbf 0, 2\sigma^2 R/n)$, and @eq-joint gives $u^T \phi_T(\mathbf 0; 2\sigma^2 R/n) = p_M^T/\sqrt{\det R}$. For bivariate normal data, the large-sample correlation between two sample variances is $\rho^2$, and so approximately is that between two sample SDs, which gives $p_{SD}^T/\sqrt{\det R^{(2)}}$. For compound symmetry, $\det R = (1-\rho)^{T-1}(1+(T-1)\rho)$. Within a sample, the difference between two time points' means has variance $2\sigma^2(1-\rho)/n$, which gives @eq-within, and the difference between their SDs has variance about $2 s_{SD}^2(1-\rho^2)$.
-
-```{r}
-#| label: tbl-corr
-#| tbl-cap: "Inflation of chance duplication by correlation between repeated measures, relative to independent estimates, for $T$ time points with correlation $\\rho$ between any two. Across samples: the probability that two independent samples match on all $T$ means (or all $T$ SDs) of a group, divided by the probability for $T$ independent estimates. Within a sample: the probability that the same group's mean (or SD) is identical at two time points, with no true change, divided by the probability for two independent groups."
-corr_tab <- CJ(rho = c(0.3, 0.5, 0.7, 0.9), T = 2:3)[, .(
-  means = inflation_means(T, rho), sds = inflation_sds(T, rho)), by = .(rho, T)]
-corr_w <- dcast(corr_tab, rho ~ T, value.var = c("means", "sds"))
-corr_w[, `:=`(within_m = 1 / sqrt(1 - rho), within_s = 1 / sqrt(1 - rho^2))]
-num_cols <- setdiff(names(corr_w), "rho")
-corr_w[, (num_cols) := lapply(.SD, function(x) sprintf("%.2f", x)), .SDcols = num_cols]
-corr_w[, rho := sprintf("%.1f", rho)]
-setcolorder(corr_w, c("rho", "means_2", "means_3", "sds_2", "sds_3", "within_m", "within_s"))
-kable(corr_w, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "crrrrrr",
-      col.names = c("$\\rho$", "$T = 2$", "$T = 3$", "$T = 2$", "$T = 3$", "Mean", "SD")) |>
-  kableExtra::add_header_above(c(" " = 1, "All means" = 2, "All SDs" = 2, " " = 2)) |>
-  kableExtra::add_header_above(c(" " = 1, "Across independent samples" = 4, "Within a sample" = 2)) |>
-  kableExtra::kable_styling(font_size = 9)
-```
-
-We checked these approximations by exact sampling (`sim_correlated.R`). For each condition, 2 million pairs of independent samples were drawn, with sample mean vectors from their multivariate normal distribution and sample covariance matrices from the Wishart distribution, which is exact under multivariate normality. @tbl-appendix-corr shows the ratios of simulated to approximate probabilities.
-
-```{r}
-#| label: tbl-appendix-corr
-#| tbl-pos: "H"
-#| tbl-cap: "Exact-sampling check of the approximations for correlated estimates: ratio of simulated to approximate probability (2 million sample pairs per condition), for a group of $n$ measured at $T$ time points with correlation $\\rho$ and no true change. Across samples: all $T$ means (or SDs) of two independent samples match. Within a sample: the same sample's mean (or SD) is identical at times 1 and 2."
-cc <- cor_chk[, .(n, T, rho = sprintf("%.1f", rho), dp,
-                  am = sprintf("%.2f", r_am), as = sprintf("%.2f", r_as),
-                  wm = sprintf("%.2f", r_wm), ws = sprintf("%.2f", r_ws))]
-kable(cc, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "rrrrrrrr",
-      col.names = c("$n$", "$T$", "$\\rho$", "dp", "Means", "SDs", "Mean", "SD")) |>
-  kableExtra::add_header_above(c(" " = 4, "Across samples" = 2, "Within a sample" = 2)) |>
-  kableExtra::kable_styling(font_size = 9)
-```
-
-At 2 dp, all ratios were within Monte Carlo error of 1. At 1 dp with three time points, the approximations overstated the probabilities by up to `r corr_max_1dp`, because the rounding unit is then not small relative to the spread of the estimates.
-
-An exact-sampling check of these approximations, for $n = 20$ to 100 and $\rho = .3$ to $.8$, agreed with them to within Monte Carlo error at 2 dp (ratios of `r corr_rng_2dp`), and to within `r corr_max_1dp` at 1 dp with three time points. The approximations assume compound symmetry and multivariate normality. Other correlation structures can be handled through @eq-joint with the appropriate $\Sigma_\Delta$.
-
-\newpage
-
-# Appendix B: Validation simulations {.unnumbered}
-
-Each simulation addresses one link in the argument. S1 (pairwise probabilities for normal estimates) is reported in Appendix A, and S5 (composite forest plots) in Appendix C.
-
-**Reproducing published simulations.** @tbl-bolland compares the simulated probabilities of @bolland_identical_2021 for two independent groups of 10 animals with @eq-equal and the exact match probability for SDs, using their population SDs and the reported rounding of each statistic. Their probabilities of both an identical mean and SD rest on only a handful of simulated matches each, and agreed approximately.
-
-```{r}
-#| label: tbl-bolland
-#| tbl-cap: "Probability (%) that two independent groups of 10 animals report an identical mean, an identical SD, or both, for the 16 variables of the two trials examined by @bolland_identical_2021: their simulations (Sim., 100,000 replications) and our approximation (Approx.). SD is the population SD of the variable used in their simulations; $u_M$ and $u_{SD}$ are the rounding units of the reported means and SDs (the finer of the two trials' when they differed)."
-bol_show <- bol[, .(Variable = gsub("%", "\\%", variable, fixed = TRUE), SD = formatC(sd, format = "fg", digits = 3),
-                    uM = formatC(u_m, format = "fg"), uSD = formatC(u_sd, format = "fg"),
-                    bm = sprintf("%.2f", b_m), am = sprintf("%.2f", 100 * a_m),
-                    bs = sprintf("%.2f", b_sd), as = sprintf("%.2f", 100 * a_sd),
-                    bb = b_both_txt, ab = sprintf("%.3f", 100 * a_m * a_sd))]
-kable(bol_show, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "lrrrrrrrrr",
-      col.names = c("Variable (group)", "SD", "$u_M$", "$u_{SD}$", rep(c("Sim.", "Approx."), 3))) |>
-  kableExtra::add_header_above(c(" " = 4, "Mean" = 2, "SD" = 2, "Mean and SD" = 2)) |>
-  kableExtra::kable_styling(font_size = 8, latex_options = "scale_down")
-```
-
-**S2: from pairs to searches.** Sets of $m$ values were drawn from a normal distribution with a given $D$ and rounded, for $m$ = 5, 10, 20, 50, 100 and 500 and $D$ = 30, 100, $10^3$, $10^4$ and $10^6$ (200,000 sets per condition; 40,000 for $m$ = 500). @tbl-s2 gives the dispersion of the number of matching pairs and the true size of tests of an excess count at a nominal 1%, for conditions with $\lambda$ between 0.5 and 200. The critical value of each test was the smallest count whose tail probability under the reference distribution was at most 1%. The simulated reference used critical values from one half of the simulated sets and was evaluated in the other half. For @fig-core, sets of $m$ two-group studies were drawn from the exact sampling distributions of their means and SDs.
-
-```{r}
-#| label: tbl-s2
-#| tbl-pos: "H"
-#| tbl-cap: "Simulation S2: variance-to-mean ratio (VMR) of the number of matching pairs, simulated and predicted, and true size (%) of tests of an excess count with nominal size 1%, for four reference distributions."
-t2 <- cnt_t[alpha == 0.01, .(m, D = formatC(D, format = "d", big.mark = ","), lambda = sprintf("%.1f", lambda),
-                             vmr = sprintf("%.2f", vmr_pairs), pred = sprintf("%.2f", vmr_pred),
-                             a = sprintf("%.2f", 100 * size_pairs_pois), b = sprintf("%.2f", 100 * size_pairs_nb),
-                             c = sprintf("%.2f", 100 * size_pairs_sim), d = sprintf("%.2f", 100 * size_repeats_pois))]
-kable(t2, format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "rrrrrrrrr",
-      col.names = c("$m$", "$D$", "$\\lambda$", "Simulated", "Predicted", "Poisson", "Neg. binomial", "Simulated", "Poisson")) |>
-  kableExtra::add_header_above(c(" " = 3, "VMR of pairs" = 2, "Pairs" = 3, "Repeats" = 1)) |>
-  kableExtra::kable_styling(font_size = 8)
-```
-
-**S3: partial matches.** Units reported $J$ = 4, 8, 16 or 40 normal elements with $D_e$ spaced evenly on a log scale from 30 to 1,000, independent or with a common correlation of .5 or .8 within a unit. We simulated one pair of units (2 million pairs) and the most similar pair among 10 or 50 units (45 or 1,225 pairs; 20,000 sets each). @tbl-s3 summarises the ratio of the simulated probability of $x$ or more matching elements to @eq-partial, for results based on at least 50 simulated events and approximate probabilities below 0.2.
-
-```{r}
-#| label: tbl-s3
-#| tbl-pos: "H"
-#| tbl-cap: "Simulation S3: ratio of the simulated probability of $x$ or more matching elements to the Poisson-binomial approximation assuming independent elements (range across numbers of elements and of pairs searched; number of conditions in brackets), by the correlation between elements within a unit, with the bound $1/\\sqrt{\\det R_x}$."
-t3 <- par_ok[x >= 2 & x <= 6, .(v = sprintf("%.2f--%.2f (%d)", min(ratio), max(ratio), .N), bound = sprintf("%.2f", bound[1])), by = .(rho, x)]
-t3w <- dcast(t3, x ~ rho, value.var = c("v", "bound"))
-kable(t3w[, .(x, v_0, v_0.5, bound_0.5, v_0.8, bound_0.8)], format = "latex", booktabs = TRUE, escape = FALSE, linesep = "", align = "rrrrrr",
-      col.names = c("$x$", "Ratio", "Ratio", "Bound", "Ratio", "Bound")) |>
-  kableExtra::add_header_above(c(" " = 1, "Independent" = 1, "Correlation .5" = 2, "Correlation .8" = 2)) |>
-  kableExtra::kable_styling(font_size = 9)
-```
-
-**S4: discrete data.** Scores were generated by thresholding latent normal variables (multi-item scales: one factor, inter-item latent correlation .5), for scales of 1, 3, 5 or 10 items with 5 or 7 response options, scored as the item mean or the sum, with a centred response distribution or one shifted 1.5 latent SDs towards the floor. For each of the resulting `r nrow(unique(dis[, .(type, shape)]))` score distributions and each $n$ (10, 20, 50, 100, 200), one million samples were drawn and the match probabilities of the rounded mean, SD and both were estimated from the counts of each distinct value, as in S1. @tbl-s4 compares them with the normal formula and the corrected formula. Conditions in which a single statistic matched with probability above 0.5 (saturated), or with fewer than 100 simulated joint matches, were excluded.
-
-```{r}
-#| label: tbl-s4
-#| tbl-pos: "H"
-#| tbl-cap: "Simulation S4: ratio of simulated to approximate match probability for Likert-type scores (median and range across scales and response distributions), for the normal formula and the corrected formula, by reporting precision and sample size."
-q3 <- function(x) sprintf("%.2f (%.2f--%.2f)", median(x), min(x), max(x))
-q3b <- function(x) sprintf("%s (%s--%s)", fmt_lam(median(x)), fmt_lam(min(x)), fmt_lam(max(x)))
-t4 <- dis_ok[dp <= 2, .(m0 = q3b(r_m0), m1 = q3(r_m1), s0 = q3(r_s0), s1 = q3(r_s1), j0 = q3b(r_j0), j1 = q3(r_j1)), by = .(dp, n)]
-setorder(t4, dp, n); t4[, dp := ifelse(n == 10, paste(dp, "dp"), "")]
-kable(t4, format = "latex", booktabs = TRUE, escape = FALSE, linesep = c("", "", "", "", "\\addlinespace"), align = "lrrrrrrr",
-      col.names = c("", "$n$", rep(c("Normal", "Corrected"), 3))) |>
-  kableExtra::add_header_above(c(" " = 2, "Mean" = 2, "SD" = 2, "Mean and SD" = 2)) |>
-  kableExtra::kable_styling(font_size = 7, latex_options = "scale_down")
-```
-
-**S6: estimated inputs.** Sets of $m$ = 5, 10, 20 or 50 values of Cohen's $d$ or of a group mean (2 dp) were generated with sample sizes varying across units (lognormal, median 40 per group, range 10 to 500), with or without heterogeneity between populations (SD of true effects 0.2; SD of true means 0.25 population SDs), 20,000 sets per condition. For each set, $\lambda$ was computed from the reported sample sizes (and, for means, each unit's reported SD) ignoring heterogeneity, and from the observed spread of the $m$ values. @tbl-s6 gives the distribution of the ratio of each estimate to the true $\lambda$, the mean number of matching pairs across sets.
-
-```{r}
-#| label: tbl-s6
-#| tbl-pos: "H"
-#| tbl-cap: "Simulation S6: ratio of the estimated to the true expected number of chance duplicates $\\lambda$ (median, with 5th and 95th percentiles), when $\\lambda$ is computed from the reported sample sizes ignoring heterogeneity, or from the observed spread of the values."
-t6 <- dcast(inp[, .(stat, tau, m, lambda, method, v = sprintf("%.2f (%.2f--%.2f)", q50, q05, q95))],
-            stat + tau + m + lambda ~ method, value.var = "v")
-setorder(t6, stat, tau, m)
-t6[, `:=`(Statistic = ifelse(m == 5 & tau == 0, ifelse(stat == "d", "Cohen's $d$", "Mean"), ""),
-          Het = ifelse(m == 5, ifelse(tau == 0, "None", "Yes"), ""), lambda = sprintf("%.2f", lambda))]
-kable(t6[, .(Statistic, Het, m, lambda, reported, spread)], format = "latex", booktabs = TRUE, escape = FALSE,
-      linesep = c("", "", "", "\\addlinespace"), align = "llrrrr",
-      col.names = c("Statistic", "Heterogeneity", "$m$", "True $\\lambda$", "From reported $n$", "From observed spread")) |>
-  kableExtra::kable_styling(font_size = 9)
-```
-
-\newpage
-
-# Appendix C: Composite searches in simulated forest plots {.unnumbered}
-
-Simulation S5 checks that the pieces compose in a realistic search, in which sample sizes vary across units, populations are heterogeneous, and groups are compared within and across arms. It uses whole simulated forest plots of two-group studies, the setting with the most comparable pairs.
-
-A meta-analysis's forest plot is the setting with the most comparable pairs. Every study estimates the same quantity in samples from similar populations, and forest plots commonly include 10 to 50 studies or more. A forest plot of two-group comparisons on a continuous outcome typically reports each group's mean, SD and sample size, together with Cohen's $d$. We organise duplications in forest plots by the number of estimates that match jointly:
-
-1. **One estimate:** two studies report the same Cohen's $d$; or two groups from different studies report the same mean, or the same SD.
-2. **Two estimates:** two groups from different studies report the same mean *and* SD. This is what a reused control (or intervention) group would look like.
-3. **Four estimates:** two studies report the same M1, SD1, M2 and SD2.
-4. **Five estimates:** two studies report the same M1, SD1, M2, SD2 and Cohen's $d$. This is what a study entered twice would look like.
-
-**Factors.** The main simulation fully crosses the following factors, each at $k$ = 10, 20 and 50 and at three reporting precisions (1, 2, 3 dp).
-
-*Outcome type* (5 levels; @tbl-outcomes). Likert responses were generated by thresholding latent normal variables, using a moderately skewed response distribution. Multi-item scales had a one-factor structure with inter-item latent correlation .5. Effects were shifts in the latent mean, so observed Cohen's $d$ is slightly attenuated relative to the latent $\delta$.
-
-```{r}
-#| label: tbl-outcomes
-#| tbl-cap: "Outcome types in the main simulation."
-data.table(
-  Label = type_labels_tex,
-  Outcome = c("Normal outcome, population SD 1", "Normal outcome, population SD 10",
-              "Single 1–7 Likert item", "5-item 1–7 Likert scale scored as the item mean",
-              "10-item 1–5 Likert scale scored as the sum"),
-  `SD of reported score` = c("1.0", "10.0", "1.6", "1.2", "8.6")
-) |>
-  kable(booktabs = TRUE, escape = FALSE, align = c("l", "l", "r"))
-```
-
-*Sample size* (3 levels): fixed at $n = 20$ per group, fixed at $n = 100$ per group, or varying across studies within a forest plot (lognormal, median 40, range 10–500).
-
-*Between-study heterogeneity* (2 levels): either *none*, where every study has the same latent baseline mean and $\delta = 0.3$; or *realistic*, where study baseline means vary with SD 0.25 and study effects vary around $\delta = 0.3$ with SD 0.2, both in latent SD units. The realistic level reflects that different samples differ in their baseline levels as well as in their treatment effects.
-
-**Procedure.** For each of the 30 conditions, `r format(R_MAIN, big.mark = ",")` forest plots of 50 studies were simulated. The $k$ = 10 and 20 results use the first 10 and 20 studies of each plot (nested subsets).
-
-- *Likert outcomes.* Each participant's score is an independent draw from a known population distribution, so each group's category counts were drawn exactly from the corresponding multinomial distribution, without simulating individual participants.
-- *Continuous outcomes.* Group means and SDs were drawn from their exact sampling distributions under normality: $M \sim N(\mu, \sigma^2/n)$ and $SD = \sigma\sqrt{\chi^2_{n-1}/(n-1)}$. Cohen's $d$ was computed with the pooled SD.
-- *Counting duplications.* All statistics were rounded to 1, 2 and 3 dp in turn (the same simulated studies at each precision), and duplications of each of the six kinds were counted directly within each forest plot. Duplicated means, SDs, and means and SDs were counted when any two groups from different studies, in either arm, shared them. Duplicated sets of four or five estimates were counted arm to arm (control with control, treatment with treatment).
-- *Uncertainty.* 95% Clopper–Pearson intervals quantify Monte Carlo error. When no duplications occurred in `r format(R_MAIN, big.mark = ",")` forest plots, the upper bound is about $`r signif(qbeta(0.975, 1, R_MAIN), 1) * 1e5` \times 10^{-5}$.
-
-For continuous outcomes, the analytic approximations closely matched the simulated probabilities (@fig-approx; analytic details for forest plots are given under "Group matches" and "Four and five statistics" in Appendix A). Across the `r nrow(cmp_ok)` combinations of condition, precision, $k$ and type of duplication with at least 100 forest plots with, and at least 100 without, a duplication (so that Monte Carlo error is about 10% or less and the probability is not saturated at 1), the ratio of approximate to simulated probability had a median of `r sprintf("%.2f", median(cmp_ok$ratio))` and ranged from `r sprintf("%.2f", min(cmp_ok$ratio))` to `r sprintf("%.2f", max(cmp_ok$ratio))`. This held even at 1 dp, where the rounding unit is not small relative to the spread of the means and SDs. In the `r nrow(cmp_zero)` combinations where no duplication was observed, the approximations predicted probabilities of at most `r fmt_p(max(cmp_zero$p_approx))`, consistent with the simulation's upper bound. The approximations can therefore stand in for simulation for continuous outcomes, including for probabilities too small to simulate.
-
-```{r}
-#| label: fig-approx
-#| fig-cap: "Analytic approximations versus simulated probabilities of at least one duplication per forest plot, for the continuous outcomes of the main simulation (all conditions, precisions and $k$ with at least 100 forest plots with, and 100 without, a duplication). The diagonal marks perfect agreement; the dotted lines mark ratios of 0.8 and 1.25. Log scales."
-#| fig-width: 5
-#| fig-height: 3.6
-ggplot(cmp_ok, aes(p, p_approx, colour = outcome_f, shape = factor(paste(dp, "dp")))) +
-  geom_abline(slope = 1, intercept = 0, colour = "grey40") +
-  geom_abline(slope = 1, intercept = log10(c(0.8, 1.25)), colour = "grey60", linetype = "dotted") +
-  geom_point(size = 1.8, alpha = 0.8) +
-  scale_x_log10(labels = label_log()) + scale_y_log10(labels = label_log()) +
-  scale_colour_manual(values = setNames(outcome_cols, outcome_labels)) +
-  coord_equal() +
-  labs(x = "Simulated probability", y = "Approximate probability", colour = NULL, shape = NULL) +
-  theme(legend.position = "right")
-```
-
-@tbl-range summarises the simulated probabilities across all conditions, including the Likert outcomes. The pattern is that of @tbl-bench: single duplicated values were common under every condition, a group's duplicated mean and SD was common on narrow metrics and rare on wide ones, and duplication of both groups' means and SDs was rare at 2 dp and common on narrow metrics at 1 dp. The Likert conditions exceeded the continuous ones, as the corrections of @sec-discrete predict. Full results for every condition are in the project repository.
-
-```{r}
-#| label: tbl-range
-#| tbl-cap: "Range (minimum–maximum) of the probability of at least one duplicated pair per forest plot across the 30 conditions of the main simulation (outcome type $\\times$ sample size $\\times$ heterogeneity), by reporting precision. The number of estimates matched jointly is given in brackets. 0 means no duplications were observed in any condition."
-dup_tex <- paste0(outcome_tex, " (", n_est, ")"); names(dup_tex) <- names(outcome_tex)
-rng <- res_all[, .(r = fmt_range(p)), by = .(dp, outcome, k)]
-rng <- dcast(rng, outcome + dp ~ paste0("$k$ = ", k), value.var = "r")
-rng[, outcome := factor(outcome, names(dup_tex))]
-setorder(rng, outcome, dp)
-rng[, `:=`(Duplication = ifelse(dp == 1, dup_tex[as.character(outcome)], ""),
-           Precision = paste(dp, "dp"), outcome = NULL, dp = NULL)]
-setcolorder(rng, c("Duplication", "Precision", "$k$ = 10", "$k$ = 20", "$k$ = 50"))
-kable(rng, format = "latex", booktabs = TRUE, escape = FALSE, align = "llrrr", linesep = c("", "", "\\addlinespace"))
-```
-
-# Appendix D: Direct calculation of $D$ for discrete data {.unnumbered}
-
-For data outside the range in which the corrections of @sec-discrete were checked, $D$ can be estimated directly from the score distribution, without simulating studies or searches. Let the possible scores have probabilities $q_1, \dots, q_C$ in the population under the chance model. The steps are:
-
-1. draw $B$ vectors of category counts from the multinomial distribution with $n$ trials and probabilities $q$;
-2. compute each sample's mean and SD from its counts, and round them;
-3. count the number of samples $b_v$ with each distinct rounded value (or pair of values) $v$;
-4. estimate the collision probability as $\hat p = \sum_v b_v(b_v - 1)/\{B(B-1)\}$, and $D = 1/\hat p$.
-
-The estimator uses all $B(B-1)/2$ pairs of samples, so with $B = 10^6$ it is based on $5 \times 10^{11}$ comparisons and is precise for probabilities as small as $10^{-8}$. It takes about a second (`p_discrete_mc` in `approx_heuristics.R`). For single items in small samples the count vectors can also be enumerated exactly. The population probabilities $q$ are not known in practice; the observed response distribution, or a plausible distribution with the reported mean and SD, can be used, and the sensitivity of $D$ to that choice should be reported.
