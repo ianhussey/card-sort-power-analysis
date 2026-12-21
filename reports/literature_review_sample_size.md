@@ -18,7 +18,7 @@ I found **no study that derives card sort sample size from an explicit data-gene
 | **Nielsen (2004)** | Alertbox column, Nielsen Norman Group | Reuses Tullis & Wood's curve; no new data | r ≈ .75 at 5 users, .90 at 15, .95 at 30, .98 at 60. Recommends 15 users, or 30 for large, well-funded projects. Notes it is "always better to have data from multiple companies." |
 | **Spencer & Warfel (2004)** | *Boxes and Arrows* practitioner guide | None (expert opinion) | Individual sorts: "seven to ten"; group sorts: "five groups of three participants" (15 people). |
 
-The "r = .90 is good enough" threshold, used by almost every later study and by `simulation_card_sort.qmd`, comes from Nielsen's reading of this one curve and is not derived from any loss function or decision analysis.
+The "r = .90 is good enough" threshold, used by almost every later study, comes from Nielsen's reading of this one curve and is not derived from any loss function or decision analysis.
 
 ## 2. How the norms spread
 

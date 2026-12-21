@@ -9,7 +9,6 @@ Organised following [psychdsish](https://github.com/ianhussey/psychdsish).
 
 ```
 code/                     Quarto reports (.qmd + rendered .html) and R scripts
-  simulation_card_sort.qmd              original Dirichlet DGP simulation
   simulation_latent_space_dgp.qmd       latent-space DGP, calibrated to raw closed-sort data
   simulation_resampling_critique.qmd    critique: rule-of-thumb sources; resampling recommends N even for random sorts
   R/                                    DGP functions and simulation runners
