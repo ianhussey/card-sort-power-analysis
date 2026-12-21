@@ -1,0 +1,260 @@
+---
+title: "The analysis used to set card sort sample sizes does not measure card sort structure"
+subtitle: "Where the rules of thumb come from, and a negative control they fail"
+author: ""
+date: today
+format:
+  html:
+    toc: true
+    toc_float: true
+    code-fold: true
+    code-overflow: wrap
+    code-tools: true
+    warning: false
+    df-print: kable
+    theme:
+      light: cosmo
+      dark: darkly
+    include-in-header:
+      text: |
+        <style>
+          .kable-table table { width: 80%; margin: 0 auto; }
+        </style>
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+source("R/latent_dgp.R")
+if (!file.exists("../data/outputs/results/resampling_critique.rds")) source("R/run_resampling_critique.R")
+res  <- readRDS("../data/outputs/results/resampling_critique.rds")
+demo <- res$demo
+pars <- res$params
+theme_set(theme_linedraw(base_size = 11) + theme(legend.position = "bottom"))
+
+scen_levels <- c("Calibrated agreement", "Low agreement", "Very low agreement", "No shared structure")
+demo <- demo |> mutate(scenario = factor(scenario, levels = scen_levels))
+
+resamp_lab <- "Resampling (vs. own full sample)"
+true_lab   <- "True recovery (vs. population)"
+repl_lab   <- "Independent replication (two fresh samples of n)"
+
+# Mean curve over card sets
+curves <- demo |>
+  group_by(scenario, curve, M, n) |>
+  summarise(r = mean(r), .groups = "drop")
+
+# The N the procedure "recommends" for each scenario and dataset size
+nstar <- curves |>
+  group_by(scenario, curve, M) |>
+  summarise(`r >= .90` = interp_nstar(n, r, .90),
+            `r >= .95` = interp_nstar(n, r, .95), .groups = "drop") |>
+  pivot_longer(c(`r >= .90`, `r >= .95`), names_to = "threshold", values_to = "nstar")
+
+ns_null <- nstar |> filter(scenario == "No shared structure", curve == resamp_lab,
+                           threshold == "r >= .90")
+ratio_null <- median(ns_null$nstar / ns_null$M)
+```
+
+::: {.callout-important}
+## Key result
+The resampling analysis used in research to date to choose card sort sample sizes (Tullis & Wood, 2004, and every study since) measures how well part of a dataset agrees with the whole dataset. That is not the same as how well the data recover the true card sort structure. **When participants sort completely at random, so there is no structure to recover and no amount of data could reveal one, the analysis still recommends a sample size: exactly `r round(100 * ratio_null)`% of whatever was collected (at r = .90), or 90% (at r = .95).** Its output is set by arithmetic and by the size of the dataset. Whether it also lands near the true answer depends on how much structure is present, which is the thing it cannot tell you.
+:::
+
+# 1. Where the rules of thumb come from
+
+Practitioner guidance recommends 15, 15–30, 20–30 or 30–50 participants. Every one of these numbers traces back to a single analysis, or to none:
+
+| Number | Where it is stated | Where it comes from |
+|---|---|---|
+| 20–30 | Tullis & Wood (2004), UPA conference presentation; never peer reviewed | One open sort, 168 Fidelity Investments employees, analysed with the resampling procedure below |
+| 15 (30 for large projects) | Nielsen (2004), NN/g Alertbox | Read off the Tullis & Wood curve at r = .90 |
+| 15–30 | Hudson (IxDF encyclopedia); Lyssna; User Interviews; Maze; Mathis (2011); Shopify | Cite Nielsen and/or Tullis & Wood, or nothing |
+| 30–50 ("quantitative") | Tankala & Sherwin (2024, NN/g); Optimal Workshop; UserTesting; dscout | Cite Tullis & Wood and Lantz et al. (2019), neither of which derives it, or nothing |
+| 8–12, 10–15, 15–20, 25–35 | Lantz et al. (2019); Pechlevanoudis et al. (2023); Dougalis & Katsanos (2025, 2026); Kuric et al. (2026) | The same resampling procedure, re-run on a new single dataset |
+
+The only practitioner sources that break the pattern are Sauro (2012), who reasons from a binomial margin of error for single placements, and Spencer (2009), who declines to give a number. The UXPA *Usability Body of Knowledge* concludes that "no clear evidence exists on an appropriate number of participants to use."
+
+The same numbers are applied whatever the sort is for: discovering structure, placing cards in given categories, flagging problem cards, comparing two schemes, comparing user groups, or harvesting terminology. The resampling analysis correlates whole co-assignment matrices, so at best it is a proxy for the first of these and says nothing about the others. Sources and details are in `reports/literature_review_sample_size.md` (§1–3) and the manuscript (§1.2).
+
+# 2. The procedure
+
+Tullis & Wood (2004) and every later empirical study follow the same steps:
+
+1. Collect one dataset of M participants.
+2. For each candidate n < M, draw random subsets of n participants and compute each subset's co-assignment matrix.
+3. Correlate each subset matrix with the matrix from **all M participants** (Mantel r).
+4. Read off the n at which the mean correlation crosses .90 or .95, and recommend it.
+
+The reference in step 3 is not the population. It is the same participants plus a few more. A subset of n is literally part of the full-sample matrix, so as n approaches M the correlation approaches 1 **by arithmetic**, whatever the population looks like.
+
+# 3. Negative control: participants sorting at random
+
+If participants sort at random there is no population structure, so a valid method should never report that structure has been recovered, at any sample size. This is the negative control.
+
+We simulate one dataset of `r max(pars$M_vals)` participants who each put every one of `r pars$K` cards into one of `r pars$C` categories at random. We then run the published procedure as if data collection had stopped at M = `r paste(pars$M_vals, collapse = ", ")`, using the first M participants each time, with `r pars$n_draws` random subsets per (M, n) as in the literature, averaged over `r pars$n_sets` replicate datasets. As an honest comparison we also correlate **two independent samples of n**, which cannot be inflated by overlap.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+null_c <- curves |> filter(scenario == "No shared structure")
+null_pts <- ns_null |> mutate(r = .90)
+ggplot() +
+  geom_hline(yintercept = .90, linetype = "dashed", colour = "grey40") +
+  geom_line(data = filter(null_c, curve == resamp_lab),
+            aes(n, r, colour = factor(M)), linewidth = 0.9) +
+  geom_line(data = filter(null_c, curve != resamp_lab),
+            aes(n, r), colour = "black", linewidth = 1.1) +
+  geom_point(data = null_pts, aes(nstar, r, colour = factor(M)), size = 3) +
+  annotate("text", x = 12, y = 0.07, label = "Two independent samples of n: r ≈ 0 at every n",
+           hjust = 0, vjust = 0, size = 3.5) +
+  scale_x_log10(breaks = c(2, 5, 10, 30, 100, 300, 1000)) +
+  scale_colour_viridis_d(end = 0.9) +
+  labs(x = "Subsample size n (log scale)", y = "Mantel r",
+       colour = "Size of the dataset you collected (M)",
+       title = "Participants sorting at random: the procedure still finds a sample size",
+       subtitle = "Coloured: subsample vs. its own full dataset (the published method). Dots: the 'recommended' n at r = .90.\nBlack: two independent samples of n, which never agree because there is nothing to agree on.")
+```
+
+Every coloured curve crosses .90, and where it crosses depends only on M. Two independent groups of any size agree at r ≈ 0.
+
+## Why: the answer is exactly r² of the dataset
+
+Under random sorting the result is exact. Let each participant contribute independent noise with variance $\sigma^2$ to each cell of the co-assignment matrix. The subset matrix averages n participants and the full matrix averages M, and they share only the n overlapping participants:
+
+$$
+\operatorname{Var}(\hat\Omega^{(n)}) = \frac{\sigma^2}{n}, \qquad
+\operatorname{Var}(\hat\Omega^{(M)}) = \frac{\sigma^2}{M}, \qquad
+\operatorname{Cov}(\hat\Omega^{(n)}, \hat\Omega^{(M)}) = \frac{n}{M}\cdot\frac{\sigma^2}{n} = \frac{\sigma^2}{M},
+$$
+
+$$
+r = \frac{\sigma^2/M}{\sqrt{(\sigma^2/n)(\sigma^2/M)}} = \sqrt{\frac{n}{M}}
+\quad\Longrightarrow\quad
+n^*_{\text{null}} = r_{\text{thr}}^2 \, M .
+$$
+
+This does not depend on the number of cards, the number of categories, or how many participants were collected. The simulation agrees:
+
+```{r}
+ns_null |>
+  select(M, nstar) |>
+  left_join(nstar |> filter(scenario == "No shared structure", threshold == "r >= .95",
+                            curve == resamp_lab) |>
+              select(M, nstar95 = nstar), by = "M") |>
+  transmute(`Dataset size M` = M,
+            `n at r = .90` = round(nstar), `n / M (.90)` = sprintf("%.2f", nstar / M),
+            `n at r = .95` = round(nstar95), `n / M (.95)` = sprintf("%.2f", nstar95 / M)) |>
+  kable(caption = "Random sorting: the sample size the procedure recommends is a fixed share of the dataset (theory: .81 and .90).")
+```
+
+# 4. What random sorting would have produced in the published studies
+
+$r^2 M$ is what each published analysis would have returned if its participants had sorted at random. A published recommendation below this benchmark shows that the dataset contained *some* structure. It says nothing about *how much*, or about how many participants are needed to recover it.
+
+| Study | Dataset size M | Published recommendation | Random-sorting benchmark at r = .90 (0.81 M) | at r = .95 (0.90 M) |
+|---|---|---|---|---|
+| Tullis & Wood (2004) | 168 | 20–30 (r ≈ .93–.95); Nielsen (2004): 15 (r = .90) | 136 | 151 |
+| Pechlevanoudis et al. (2023) | 203 and 210 | 15–20 | 164 and 170 | 183 and 189 |
+| Dougalis & Katsanos (2025) | 191 | 8–12 | 155 | 172 |
+| Dougalis & Katsanos (2026) | 185 | 8–12 | 150 | 167 |
+| Kuric et al. (2026), within-condition | 40 per group | 5–25 (r ≥ .90); 8–31 (r ≥ .95) | 32 | 36 |
+
+The benchmark assumes subsampling without replacement, as in Tullis & Wood; studies that resample differently would have a somewhat different null value. Lantz et al. (2019) is omitted because its dataset sizes were not available to check. Kuric et al.'s hardest condition (card subsets of a banking site: 25 at r ≥ .90 and 31 at r ≥ .95, from 40 participants) sits close to the value that random sorting would produce.
+
+# 5. The obvious objection: real card sorts are not random
+
+Random sorting shows that the procedure *can* return an answer with no structure behind it. A reader can reasonably reply that real participants agree, and ask whether the procedure works when they do. To check, we repeat the same analysis on populations with real structure, using the latent-space DGP (`simulation_latent_space_dgp.qmd`) at three agreement levels:
+
+* **Calibrated agreement:** parameters fitted to raw closed-sort data (τ = 0.5, σ_w = 0.25, σ_b = 0.2, κ = 0.6).
+* **Low agreement:** the same card sets, with participants who perceive cards much less consistently (σ_w = 1).
+* **Very low agreement:** noisier again (σ_w = 2).
+
+Because the population is known, we can compare the procedure's recommendation with the true answer: the n at which one sample of n correlates .90 with the population matrix.
+
+*In the manuscript, the figure in §3 (random sorting) is a main-text figure; the figure below is supplementary material only (Supplementary Figure S1).*
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5.5
+truth_lines <- nstar |>
+  filter(curve == true_lab, threshold == "r >= .90", is.finite(nstar))
+resamp_pts <- nstar |> filter(curve == resamp_lab, threshold == "r >= .90")
+ggplot(resamp_pts, aes(M, nstar, colour = scenario)) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey70") +
+  geom_hline(data = truth_lines, aes(yintercept = nstar, colour = scenario),
+             linetype = "dashed", linewidth = 0.6) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.2) +
+  scale_x_log10(breaks = pars$M_vals) +
+  scale_y_log10(breaks = c(3, 10, 30, 100, 300, 1000)) +
+  scale_colour_manual(values = c("#1b9e77", "#d95f02", "#7570b3", "#e7298a")) +
+  guides(colour = guide_legend(nrow = 2)) +
+  labs(x = "Size of the dataset you collected (M, log scale)",
+       y = "Recommended n at r = .90 (log scale)",
+       colour = "Population",
+       title = "With real structure, the recommendation still depends on when you stopped collecting",
+       subtitle = "Points: the published procedure. Dashed: the true answer, which does not depend on M.\nGrey diagonal: n = M. Random sorting (pink) has no true answer; the procedure gives one anyway.")
+```
+
+```{r}
+nstar |>
+  filter(curve == resamp_lab, threshold == "r >= .90") |>
+  select(scenario, M, nstar) |>
+  mutate(nstar = round(nstar)) |>
+  pivot_wider(names_from = M, values_from = nstar, names_prefix = "M = ") |>
+  left_join(nstar |> filter(threshold == "r >= .90", curve == true_lab) |>
+              transmute(scenario, `True n` = round(nstar)), by = "scenario") |>
+  kable(caption = "n at which Mantel r reaches .90. 'M = ...' columns: the published procedure applied to the first M participants of one dataset. True n: one sample of n vs. the population. NA: no structure to recover.")
+```
+
+```{r}
+cal_r  <- nstar |> filter(scenario == "Calibrated agreement", threshold == "r >= .90")
+cal_rs <- cal_r |> filter(curve == resamp_lab)
+vlow   <- nstar |> filter(scenario == "Very low agreement", threshold == "r >= .90", curve == resamp_lab)
+vlow_true <- nstar |> filter(scenario == "Very low agreement", threshold == "r >= .90", curve == true_lab) |> pull(nstar)
+
+# How far the published r overstates true recovery, for the same subsample sizes
+bias <- curves |>
+  filter(curve == resamp_lab, scenario != "No shared structure") |>
+  select(scenario, M, n, r_pub = r) |>
+  inner_join(curves |> filter(curve == true_lab) |> select(scenario, n, r_true = r),
+             by = c("scenario", "n")) |>
+  mutate(bias = r_pub - r_true)
+all_positive <- all(bias$bias > 0)
+bias_show <- bias |> filter(n %in% c(10, 30), M %in% c(60, 250, 1000))
+```
+
+What this adds to the negative control:
+
+* **At realistic agreement the procedure happens to land near the truth.** At the calibrated values it recommends `r round(min(cal_rs$nstar))`–`r round(max(cal_rs$nstar))` across M, against a true `r round(filter(cal_r, curve == true_lab)$nstar)`. So the published numbers are not necessarily wrong.
+* **As agreement falls, the answer tracks the dataset.** In the very-low-agreement population the procedure recommends anywhere from `r round(min(vlow$nstar))` to `r round(max(vlow$nstar))` depending only on when data collection stopped, against a true `r round(vlow_true)`. It is always too low, because the subset is part of its own reference: the published r overstates true recovery at `r if (all_positive) "every" else "almost every"` (M, n) we simulated, by up to `r sprintf("%.2f", max(bias_show$bias))` in the cases shown below, and the gap closes only as M grows.
+* **One dataset cannot tell you which population you are in.** All four populations produce a curve that rises smoothly to 1 and crosses .90. Nothing in that curve distinguishes the calibrated case, where the answer is about right, from the low-agreement cases, where it is too low, or from random sorting, where there is nothing to find.
+
+```{r}
+bias_show |>
+  transmute(Population = scenario, `Dataset size M` = M, `Subsample n` = n,
+            `Published r` = sprintf("%.2f", r_pub),
+            `True recovery r` = sprintf("%.2f", r_true),
+            `Overstatement` = sprintf("%+.2f", bias)) |>
+  arrange(Population, `Subsample n`, `Dataset size M`) |>
+  kable(caption = "The published r (subset vs. its own full dataset) against true recovery (the same n vs. the population).")
+```
+
+# 6. A cheap fix for existing data
+
+Correlating two *disjoint* groups of participants (the independent-replication comparison above) cannot be inflated by overlap: it stays at 0 for random sorting and rises only as structure is actually recovered. It is conservative, because both sides are noisy, so two groups of n reach r = .90 at roughly twice the n that one group needs to match the population. Any reanalysis of existing card sort data should use disjoint splits rather than subsets of the reference.
+
+This fixes the overlap but not the deeper problems: a whole-matrix correlation threshold is not tied to any decision a researcher makes, and one convenience dataset still says little about other card sets or populations. Those are addressed by the design analysis in `simulation_latent_space_dgp.qmd`.
+
+# Reproducing
+
+`code/R/run_resampling_critique.R` writes `data/outputs/results/resampling_critique.rds` (about 15 minutes on one core). This document renders from that file and reruns the script only if the file is missing.
+
+This report replaces two earlier ones: `simulation_resampling_demo.qmd` (the same simulation) and `simulation_resampling_confounds.qmd`, which measured the same overlap bias across independently drawn datasets under the original Dirichlet DGP. That report framed the problem as two biases pulling in opposite directions: overlap inflation, and attenuation from a noisy reference. In its own results the published r overstated true recovery in every condition, and the same holds here, so the attenuation half does not change the conclusion.

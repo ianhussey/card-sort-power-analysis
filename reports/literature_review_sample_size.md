@@ -118,7 +118,7 @@ Related evidence on reliability (no sample-size recommendation):
 
 ### What the resampling studies have in common
 
-These points are also the motivation for `simulation_resampling_confounds.qmd`:
+These points are also the motivation for `code/simulation_resampling_critique.qmd`:
 
 1. **The estimand is agreement with the full sample, not with the population.** The full sample is itself an estimate, so agreement approaches 1 as *n* approaches N_full by construction, and the curve's shape depends on N_full.
 2. **One dataset per curve.** Each recommendation is bound to one card set, one category scheme, one participant pool and one agreement level. The spread of recommendations (8–12 for closed sorts, 15–20 for open sorts, 25–35 for card subsets) is consistent with N* depending strongly on how much participants agree, which no study manipulates.
