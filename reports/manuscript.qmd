@@ -44,6 +44,7 @@ Sources in this repo:
 - Card sorting is a standard information architecture (IA) method; every study has to choose N, and N is the main cost.
 - Practitioners want a number. Textbooks, NN/g, Optimal Workshop and the UXPA Body of Knowledge give one (15; 15–30; 30–50).
 - Open with a short scenario: a team planning a 40-card closed sort of a website's navigation, reading the guidance, getting 15–50.
+- Gap statement, early: to my knowledge, no power analysis or design analysis for card sorting exists. A search of the HCI, classification, psychology methods and sensory science literatures (lit review §5) found only single-dataset resampling studies; the nearest principled approaches are in neighbouring fields (Sauro, 2012; Weller, 2007; Vidal et al., 2014).
 
 ## 1.2 What card sorts are for, and what each purpose needs from N
 
@@ -68,9 +69,21 @@ Sources in this repo:
 ## 1.3 Where the numbers come from
 
 - One dataset, one conference presentation, never peer reviewed: Tullis & Wood (2004), 168 Fidelity employees, open sort.
-- Nielsen (2004) read "15 users" off the curve at r = .90. The r = .90 threshold has no decision-theoretic justification.
+- Nielsen (2004) read "15 users" off the curve at r = .90 (30 for large, well-funded projects). The r = .90 threshold has no decision-theoretic justification.
+- The original sources concede the point: Nielsen notes the advice rests on a single study ("it's always better to have data from multiple companies") and that his team has had good results with as few as 12 users.
+- A second, independent origin in the same year: Spencer & Warfel (2004, *Boxes and Arrows*) recommend 7–10 individual sorters, or 5 groups of 3 (15 people), from expert opinion alone. It is cited more often than Tullis & Wood. So the canonical "15" has two origins: one dataset, and opinion.
+- The practitioner research literature repeats rather than tests the numbers. Wood & Wood (2008), a short invited editorial in the *Journal of Usability Studies*, reviews current practice without new data. Righi et al. (2013), the JUS "Card sort analysis best practices" paper from a UXPA workshop, sets no minimum N, says larger online samples give "a measure of statistical validity not provided by small 'n' research", and cites only Tullis & Wood on sample size.
 - Propagation through textbooks and vendors adds no new data (lit review §2 and §2b; one compact table or a citation-lineage figure). Of 16 practitioner sources checked, every number traces to Tullis & Wood, Nielsen, or no source; the exceptions are Sauro (2012), who reasons from a binomial margin of error, and Spencer (2009), who declines to give a number.
-- Since 2019 about five studies have re-run the same design on new datasets (Lantz et al., 2019; Pechlevanoudis et al., 2023; Dougalis & Katsanos, 2025, 2026; Kuric et al., 2026). Their answers range from 8–12 to ~80–90 and each is tied to its dataset.
+- Since 2019, five studies have re-run the same design on new datasets. Each answer is tied to its dataset:
+
+| Study | Venue | Sort type | Dataset | Agreement metric | Recommendation |
+|---|---|---|---|---|---|
+| Lantz et al. (2019) | *Journal of Classification* | Card sort vs pairwise ratings | Two earlier studies, same stimuli | Recovery of the similarity matrix | 10–15 |
+| Pechlevanoudis et al. (2023) | INTERACT 2023 | Open | Two e-commerce sites, N = 203 and 210 | Correlation with full sample | 15–20 |
+| Dougalis & Katsanos (2025) | CHIGreece 2025 | Closed | E-commerce site, N = 191, 45 cards, 7 categories | Correlation with full sample | 8–12 |
+| Dougalis & Katsanos (2026) | HCII 2026 | Closed | Travel site, N = 185 | Mantel r; element-centric similarity | 8–12 |
+| Kuric et al. (2026) | *IJHCI* | Open, full set vs 60% subsets | E-commerce and banking sets, 40 per group | Correlation with full set; bootstrap | 25 (r ≥ .90) to 35 (r ≥ .95) for subsets; ~80–90 for strict agreement |
+
 - Note the UXPA BoK's own conclusion: "no clear evidence exists on an appropriate number of participants."
 
 ## 1.4 This paper
@@ -197,7 +210,7 @@ Sources in this repo:
 
 - Summary: the resampling paradigm cannot answer the sample size question; a DGP-based design analysis can, and its answer is "it depends, in these predictable ways".
 - Reconciling with the literature: published numbers are often adequate for typical cards at realistic agreement, which is why practice has not obviously failed. They are not adequate for getting every card right, and the method could not have told anyone which case they were in.
-- Relation to Kuric et al. (2026) and Dougalis & Katsanos: engage directly and respectfully; their datasets are what made calibration possible. Note the "sole poster" quote in Kuric et al. refers to Tullis & Wood (2005), not 2004 (check before citing).
+- Relation to Kuric et al. (2026) and Dougalis & Katsanos: engage directly and respectfully; their datasets are what made calibration possible. Note the "sole poster" quote in Kuric et al. refers to Tullis & Wood (2005), a card-count poster, not the 2004 sample-size presentation (checked against the arXiv version's reference list).
 - Relation to the "magic number" debate in usability testing (Schmettow, 2012; Nielsen & Landauer, 1993): same lesson about heterogeneity.
 - Limitations:
   - Calibration from two closed sorts, one research group, one country; open-sort DGP not yet calibrated.
@@ -231,7 +244,7 @@ Sources in this repo:
 
 # To do before drafting
 
-- Convert reports/references.md + lit review reference list into references.bib; apply the citation corrections listed in the lit review.
+- Convert reports/references.md + lit review reference list into references.bib (citation corrections from the lit review have been applied to references.md).
 - Open-sort calibration (food data) and broad open-sort sweep.
 - Decide whether to include the original Dirichlet DGP at all (probably supplement only).
 - Decide on calculator scope.
