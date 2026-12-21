@@ -31,10 +31,11 @@ Sources in this repo:
 
 # Abstract (sketch)
 
-- Card sort sample sizes (15, 20–30, 30–50) trace back to one unpublished resampling analysis (Tullis & Wood, 2004), and every empirical study since has repeated its design on a new dataset.
-- We show that this design cannot answer the question it is used for. Applied to participants who sort completely at random, it still recommends a sample size, and that recommendation is a fixed fraction of whatever was collected (81% at r = .90; 90% at r = .95).
-- We propose a design analysis instead: simulate card sorts from a generative model calibrated to real data, and find the N at which the decisions a researcher actually makes (where each card goes, which cards group together) are correct with a stated probability.
-- Key results: there is no single N. Typical cards are placed correctly with 10–30 participants, but placing every card correctly with 80% assurance needs a median of ~130 across a broad range of conditions. The biggest levers are card count and how small a difference the researcher cares about; between-person variation in mental models matters more than card ambiguity.
+- Card sort sample sizes (15, 20–30, 30–50) trace back to one unpublished resampling analysis (Tullis & Wood, 2004), and every empirical study since that I am aware of has repeated its design on a new dataset.
+- I show that this design cannot answer the question it is used for. Applied to participants who sort completely at random, where there is no category structure to recover, it still recommends a sample size, and that recommendation is a fixed fraction of whatever was collected (81% at [specific type of correlation] r = .90; 90% at r = .95).
+- This question can only be appropriately answered through power analysis, for example via simulation study: simulate card sorts from a generative model calibrated to real data, to find the N at which the decisions a researcher actually makes (where each card goes, which cards group together) are correct with a stated probability.
+- Key results: a lack of large scale studies conducted in many different domains make calibration to real data weak. In the absence of such data, I make a series of what I understand to be reasonable assumptions for different scenarios. 
+- Results suggest there is no single N. Typical cards are placed correctly with 10–30 participants, but placing every card correctly with 80% assurance needs a median of ~130 across a broad range of conditions. The biggest levers are card count and how small a difference the researcher cares about; between-person variation in mental models matters more than card ambiguity.
 - Practical outputs: a planning rule, a disjoint split-half check for existing data, and (planned) a calculator.
 
 # 1. Introduction
